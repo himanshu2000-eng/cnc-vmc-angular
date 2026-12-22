@@ -1,0 +1,68 @@
+@use '../../../../../app/shared/styles/record-details' as *;
+
+.payment-details {
+  width: fit-content;
+
+  @media (max-width: 680px) {
+    width: 100%;
+  }
+}
+
+.add-payment-action {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 680px) {
+  .add-payment-action {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .available-credits-section {
+    padding: 0.85rem;
+  }
+
+  .credits-header {
+    align-items: flex-start;
+    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .payment-details {
+    align-items: stretch;
+  }
+
+  .payment-pill-item {
+    width: 100%;
+    box-sizing: border-box;
+    gap: 0.4rem;
+    padding-right: 0.55rem;
+  }
+
+  .payment-pill-name {
+    flex: 0 1 38%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .payment-pill-date {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .payment-pill-date > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .payment-pill-amount {
+    flex: 0 0 auto;
+    margin-left: 0;
+    padding-left: 0.4rem;
+  }
+}

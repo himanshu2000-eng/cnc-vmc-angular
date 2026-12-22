@@ -1,0 +1,345 @@
+@use 'variables' as *;
+
+ngb-modal-backdrop.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: $z-overlay;
+  background: rgba(10, 39, 68, 0.4);
+  opacity: 1;
+  transition: opacity 0.15s linear;
+}
+
+ngb-modal-window.modal {
+  position: fixed;
+  inset: 0;
+  z-index: $z-overlay + 5;
+  overflow-x: hidden;
+  overflow-y: auto;
+  outline: 0;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  box-sizing: border-box;
+
+  .modal-dialog {
+    position: relative;
+    width: 100%;
+    max-width: fit-content;
+    min-width: 0;
+    margin: 0 auto;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    pointer-events: auto;
+    background: transparent;
+    border: none;
+    outline: 0;
+    box-shadow: none;
+    align-items: center;
+  }
+
+  .close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: rgba(9, 78, 144, 0.08) !important;
+    color: $primary !important;
+    cursor: pointer;
+    line-height: 0;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: rgba(9, 78, 144, 0.14) !important;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &.filler-layout-window {
+    .modal-dialog {
+      width: min(1360px, 100%);
+      max-width: 100%;
+      height: min(860px, 90vh);
+      height: min(860px, 90dvh);
+    }
+
+    .modal-content {
+      height: 100%;
+      align-items: stretch;
+    }
+
+    app-filler-layout-modal,
+    .filler-layout-sheet {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      min-height: 0;
+      overflow: hidden;
+    }
+  }
+
+  &.initial-data-template-window {
+    .modal-dialog {
+      width: min(1180px, 100%);
+      max-width: 100%;
+      height: min(860px, 90vh);
+      height: min(860px, 90dvh);
+      align-items: stretch;
+
+      @media (max-width: 768px) {
+        width: 100%;
+        max-width: 100%;
+        height: 94vh;
+        height: 94dvh;
+      }
+
+      @media (max-width: 576px) {
+        height: 100%;
+        max-height: 100%;
+        margin: 0;
+      }
+    }
+
+    .modal-content {
+      flex: 1;
+      height: 100%;
+      align-items: stretch;
+
+      @media (max-width: 576px) {
+        border-radius: 0;
+      }
+    }
+
+    app-initial-data-template-modal {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+  }
+
+  &.cash-return-modal-window {
+    .modal-dialog {
+      width: min(520px, 100%);
+      max-width: 100%;
+    }
+
+    app-cash-return-modal {
+      width: 100%;
+    }
+  }
+
+  &.email-compose-modal-window {
+    overflow: visible !important;
+
+    .modal-dialog {
+      width: min(1080px, 96vw) !important;
+      max-width: min(1080px, 96vw) !important;
+      margin: 1.25rem auto;
+      max-height: calc(100vh - 2.5rem);
+      overflow: visible !important;
+      transform: none !important;
+    }
+
+    .modal-content {
+      align-items: stretch;
+      background: transparent;
+      border: none;
+      max-height: calc(100vh - 2.5rem);
+      overflow: visible !important;
+      transform: none !important;
+    }
+
+    app-email-compose-modal {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+      max-height: calc(100vh - 2.5rem);
+      overflow: visible !important;
+      transform: none !important;
+    }
+  }
+
+  &.payment-proof-modal-window {
+    z-index: $z-overlay + 15;
+
+    .modal-dialog {
+      width: min(580px, 100%);
+      max-width: 100%;
+    }
+
+    app-payment-proof-modal {
+      width: 100%;
+    }
+  }
+
+  &.split-payment-modal-window {
+    z-index: $z-overlay + 10;
+
+    .modal-dialog {
+      width: min(520px, 100%);
+      max-width: 100%;
+    }
+
+    app-split-payment-modal {
+      width: 100%;
+    }
+  }
+
+  .modal-sheet {
+    height: auto;
+    max-width: 100%;
+    max-height: min(920px, 92vh);
+    max-height: min(920px, 92dvh);
+    background: $card;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-shadow: 0 16px 40px rgba(15, 42, 74, 0.18);
+  }
+
+  .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 1060;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 24px;
+    background: $card;
+    border-bottom: 1px solid $border;
+
+    h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: $primary;
+    }
+  }
+
+  .modal-form {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    min-height: unset;
+    overflow: visible;
+  }
+
+  .modal-form-scroll {
+    flex: 0 0 auto;
+    min-height: unset;
+    overflow: visible;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .modal-form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .submit-btn {
+    width: 100%;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: none;
+    border-radius: 12px;
+    background: $primary;
+    color: $primary-foreground;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(9, 78, 144, 0.25);
+    transition: all 0.15s ease;
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    &:disabled {
+      background: #c5ced9;
+      color: #ffffff;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+  }
+
+  @media (max-width: 576px) {
+    padding: 0.65rem;
+
+    .modal-dialog {
+      max-width: 100%;
+      width: 100%;
+    }
+
+    .modal-sheet {
+      border-radius: 12px;
+    }
+
+    .modal-header {
+      padding: 8px 14px;
+
+      h3 {
+        font-size: 1.05rem;
+      }
+    }
+
+    .modal-form-scroll {
+      padding: 1rem 12px;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    padding: 0.4rem;
+
+    .modal-header {
+      padding: 6px 10px;
+
+      h3 {
+        font-size: 0.95rem;
+      }
+    }
+
+    .modal-form-scroll {
+      padding: 0.75rem 8px;
+    }
+
+    .submit-btn {
+      font-size: 0.9rem;
+      min-height: 38px;
+    }
+  }
+}

@@ -1,0 +1,90 @@
+<div class="multi-dropdown" [class.multi-dropdown--open]="isOpen()">
+  @if (label) {
+  <label [for]="triggerId">
+    {{ label }}
+    @if (required) { <span class="multi-dropdown__required">*</span> }
+  </label>
+  }
+
+  <div class="multi-dropdown__control" [class.multi-dropdown__control--opens-up]="opensUp()">
+    <button #trigger type="button" class="multi-dropdown__trigger" [class.multi-dropdown__trigger--invalid]="invalid"
+      [id]="triggerId" [disabled]="isDisabled" role="combobox" aria-haspopup="listbox" [attr.aria-expanded]="isOpen()"
+      [attr.aria-controls]="id + '-menu'" [attr.aria-invalid]="invalid"
+      [attr.aria-describedby]="errorMessage ? errorId : null" (click)="toggle($event)">
+      @if (icon) { <app-icon class="multi-dropdown__icon" [name]="icon" [size]="18" /> }
+      @if (showSelectedAsTags && selectedOptions.length && !isAllSelected()) {
+      <span class="multi-dropdown__selection">
+        @for (option of selectedOptions; track option.id) {
+        <span class="multi-dropdown__tag">
+          <div class="d-flex align-items-center gap-1">
+            <span>{{ option.name }}</span>
+            @if (option.suffix) { <span class="text-muted">{{ option.suffix }}</span> }
+          </div>
+          <button type="button" class="multi-dropdown__tag-clear" (click)="removeOption(option, $event)" aria-label="Remove option">
+            <app-icon name="x" [size]="12"></app-icon>
+          </button>
+        </span>
+        }
+      </span>
+      } @else if (loading) {
+      <span class="multi-dropdown__placeholder">Loading...</span>
+      } @else {
+      <span [class.multi-dropdown__placeholder]="!selectedLabel">
+        {{ selectedLabel || placeholder }}
+      </span>
+      }
+      <app-icon class="multi-dropdown__chevron" name="chevron-down" [size]="16" />
+    </button>
+
+    @if (isOpen()) {
+    <ul class="multi-dropdown__menu" [id]="id + '-menu'" role="listbox" aria-multiselectable="true"
+      [style.max-height.px]="menuMaxHeight()">
+      @if (showSelectionActions) {
+      <li class="multi-dropdown__actions" role="presentation">
+        <button type="button" (click)="selectAll($event)">Select All</button>
+        <button type="button" (click)="clearSelection($event)">Clear Selection</button>
+      </li>
+      }
+      @if (searchable) {
+      <li class="multi-dropdown__search" role="presentation">
+        <input type="search" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)"
+          placeholder="Search..." aria-label="Search options" />
+      </li>
+      }
+      @if (loadFailed) {
+      <li role="presentation">
+        <button type="button" class="multi-dropdown__option multi-dropdown__option--retry"
+          (click)="requestRetry($event)">
+          {{ retryLabel }}
+        </button>
+      </li>
+      } @else if (filteredOptions.length === 0) {
+      <li class="multi-dropdown__empty" role="presentation">{{ emptyMessage }}</li>
+      } @else {
+      @for (option of filteredOptions; track option.id) {
+      <li role="option" [attr.aria-selected]="isSelected(option)">
+        <button type="button" class="multi-dropdown__option"
+          [class.multi-dropdown__option--selected]="isSelected(option)" [disabled]="option.disabled"
+          (click)="toggleOption(option, $event)">
+          <span class="multi-dropdown__check">
+            @if (isSelected(option)) { <app-icon name="check" [size]="14" /> }
+          </span>
+          <span class="multi-dropdown__option-text">
+            <div class="d-flex align-items-center gap-1">
+              <span>{{ option.name }}</span>
+              @if (option.suffix) { <span class="text-muted">{{ option.suffix }}</span> }
+            </div>
+            @if (option.subtitle) { <small>{{ option.subtitle }}</small> }
+          </span>
+        </button>
+      </li>
+      }
+      }
+    </ul>
+    }
+  </div>
+
+  @if (errorMessage) {
+  <span class="multi-dropdown__error" [id]="errorId">{{ errorMessage }}</span>
+  }
+</div>

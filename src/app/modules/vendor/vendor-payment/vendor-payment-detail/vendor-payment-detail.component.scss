@@ -1,0 +1,466 @@
+@use '../../../../../styles/variables' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.payment-detail-page {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+:host ::ng-deep .payment-breadcrumb .app-breadcrumb {
+  position: relative;
+  min-height: 42px;
+}
+
+.journal-entry-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.45rem;
+  border: 1px solid rgba(9, 78, 144, 0.45);
+  border-radius: 6px;
+  background: $card;
+  color: $primary;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: $primary;
+    background: rgba(9, 78, 144, 0.06);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.journal-entry-icon {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: $primary;
+  color: $primary-foreground;
+}
+
+.journal-entry-label {
+  color: $primary;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.payment-details-content {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.payment-status-ribbon {
+  position: absolute;
+  top: 20px;
+  right: -48px;
+  z-index: 1;
+  width: 180px;
+  padding: 9px 0;
+  transform: rotate(45deg);
+  box-shadow: 0 3px 8px rgba(15, 42, 74, 0.22);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+
+  &--draft { background: #64748b; }
+  &--posted { background: #15803d; }
+  &--confirmed { background: #15803d; }
+  &--cancel { background: #dc2626; }
+  &--unknown { background: #64748b; }
+}
+
+.record-content {
+  min-width: 0;
+  min-height: 260px;
+  padding: 24px 18px;
+}
+
+.record-header {
+  padding-bottom: 1.25rem;
+
+  h1 {
+    margin: 0;
+    color: $foreground;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+}
+
+.payment-information {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.information-column {
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+}
+
+.information-item {
+  display: grid;
+  grid-template-columns: minmax(150px, 36%) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.information-label {
+  color: $muted-foreground;
+  font-size: 0.82rem;
+}
+
+.information-value {
+  color: $primary;
+  font-size: 0.92rem;
+}
+
+.direction-radio-display {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.display-radio-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  opacity: 0.45;
+  font-size: 0.88rem;
+  color: var(--text-secondary, #64748b);
+  user-select: none;
+  transition: all 0.15s ease-in-out;
+
+  .display-radio-circle {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border-light, #cbd5e1);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    &::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: transparent;
+      transition: background 0.15s ease-in-out;
+    }
+  }
+
+  .display-radio-text {
+    font-weight: 500;
+  }
+
+  &.selected {
+    opacity: 1;
+    color: var(--brand-blue, #094e90);
+
+    .display-radio-circle {
+      border-color: var(--brand-blue, #094e90);
+
+      &::after {
+        background: var(--brand-blue, #094e90);
+      }
+    }
+
+    .display-radio-text {
+      font-weight: 600;
+      color: var(--brand-blue, #094e90);
+    }
+  }
+}
+
+.payment-credits-section {
+  min-width: 0;
+  margin-top: 1.75rem;
+  padding: 1.1rem;
+  border: 1px solid rgba(9, 78, 144, 0.18);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(248, 251, 255, 0.96), $card 60%);
+}
+
+.credits-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h2 {
+    color: $primary;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin-top: 0.18rem;
+    color: $muted-foreground;
+    font-size: 0.82rem;
+  }
+}
+
+.credits-icon {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: $primary;
+  color: $primary-foreground;
+}
+
+.credit-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 1rem;
+
+  > div {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    border-radius: 9px;
+    background: rgba(9, 78, 144, 0.07);
+  }
+
+  span {
+    color: $muted-foreground;
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+
+  strong {
+    color: $primary;
+    font-size: 1rem;
+  }
+
+  .amount-remaining {
+    background: rgba(250, 204, 21, 0.16);
+  }
+}
+
+.available-invoices-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.1rem;
+
+  h3 {
+    margin: 0;
+    color: $primary;
+    font-size: 0.92rem;
+  }
+}
+
+.available-invoices-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
+  margin-top: 0.6rem;
+  border: 1px solid rgba(9, 78, 144, 0.14);
+  border-radius: 9px;
+}
+
+.available-invoices-table {
+  width: 100%;
+  min-width: 800px;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.7rem 0.8rem;
+    border-bottom: 1px solid rgba(9, 78, 144, 0.1);
+    color: $foreground;
+    font-size: 0.82rem;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th {
+    background: rgba(9, 78, 144, 0.07);
+    color: $primary;
+    font-weight: 700;
+  }
+
+  th:not(:first-child),
+  td:not(:first-child) {
+    text-align: right;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.outstanding-amount {
+  color: $primary !important;
+  font-weight: 700;
+}
+
+.invoice-action-cell {
+  min-width: 86px;
+}
+
+.apply-invoice-btn,
+.retry-invoices-btn {
+  min-height: 32px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+.apply-invoice-btn {
+  padding: 0 0.65rem;
+  border: 1px solid $primary;
+  background: $primary;
+  color: $primary-foreground;
+}
+
+.retry-invoices-btn {
+  padding: 0 0.65rem;
+  border: 1px solid rgba(9, 78, 144, 0.25);
+  background: $card;
+  color: $primary;
+}
+
+.invoices-message {
+  margin: 0.75rem 0 0;
+  color: $muted-foreground;
+  font-size: 0.84rem;
+
+  &--error {
+    color: $destructive;
+  }
+}
+
+.unavailable-card {
+  margin: 1rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(9, 78, 144, 0.15);
+  border-radius: 8px;
+  background: $card;
+
+  p {
+    margin: 0.7rem 0 0;
+    color: $muted-foreground;
+  }
+}
+
+.details-loader {
+  min-height: 320px;
+}
+
+@media (max-width: 680px) {
+  :host ::ng-deep .payment-breadcrumb .app-breadcrumb {
+    min-height: 60px;
+  }
+
+  .payment-details-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .payment-status-ribbon {
+    position: static;
+    order: -1;
+    width: 100%;
+    padding: 6px 12px;
+    transform: none;
+    box-shadow: none;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .status-actions {
+    padding: 0.6rem 0.75rem;
+    gap: 0.45rem;
+  }
+
+  .status-action {
+    padding: 0 10px;
+    font-size: 0.78rem;
+  }
+
+  .journal-entry-button {
+    position: static;
+    margin-left: auto;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .record-content {
+    padding: 1rem;
+  }
+
+  .payment-information {
+    grid-template-columns: 1fr;
+  }
+
+  .credit-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 576px) {
+  :host ::ng-deep .payment-breadcrumb .app-breadcrumb {
+    min-height: 42px;
+  }
+
+  .journal-entry-button {
+    position: absolute;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (max-width: 420px) {
+  .status-actions {
+    gap: 0.35rem;
+  }
+
+  .status-action {
+    padding: 0 8px;
+    font-size: 0.75rem;
+  }
+}

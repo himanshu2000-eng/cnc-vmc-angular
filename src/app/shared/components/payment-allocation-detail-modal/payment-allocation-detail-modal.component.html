@@ -1,0 +1,128 @@
+<div class="modal-sheet payment-allocation-modal" role="dialog" aria-modal="true"
+  aria-labelledby="payment-alloc-modal-title">
+  <div class="modal-header">
+    <div class="modal-header-title">
+      <div class="header-icon-badge">
+        <app-icon name="receipt" [size]="18"></app-icon>
+      </div>
+      <div>
+        <h3 id="payment-alloc-modal-title">{{ showPaymentDetails ? 'Payment Allocation' : (isJournalEntry ? 'Journal Entry Details' : 'Payment Allocation') }}</h3>
+      </div>
+    </div>
+    <button type="button" class="close-btn" (click)="onClose()" aria-label="Close">
+      <app-icon name="x" [size]="20"></app-icon>
+    </button>
+  </div>
+
+  <div class="modal-body-content">
+    <div class="allocation-info-card">
+      @if (showPaymentDetails) {
+      <div class="info-row">
+        <span class="info-label">Payment number</span>
+        <span class="info-value payment-name-tag">{{ payment?.payment_name || '-' }}</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Journal entry number</span>
+        <span class="info-value invoice-name-tag">{{ journalEntryName || '-' }}</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Payment date</span>
+        <span class="info-value">{{ formatPaymentDate(payment?.payment_date) }}</span>
+      </div>
+
+      <div class="info-row highlight">
+        <span class="info-label">Allocated amount</span>
+        <span class="info-value amount">{{ formatAmount(payment?.amount_allocated) }}</span>
+      </div>
+      } @else if (isJournalEntry) {
+      <div class="info-row">
+        <span class="info-label">Journal entry number</span>
+        <span class="info-value payment-name-tag">{{ journalEntryName || payment?.payment_name || '-' }}</span>
+      </div>
+      @if (invoiceName) {
+      <div class="info-row">
+        <span class="info-label">Invoice / Bill number</span>
+        <span class="info-value invoice-name-tag">{{ invoiceName }}</span>
+      </div>
+      }
+      <div class="info-row">
+        <span class="info-label">Journal entry date</span>
+        <span class="info-value">{{ formatPaymentDate(journalEntryDate || payment?.payment_date) }}</span>
+      </div>
+      <div class="info-row highlight">
+        <span class="info-label">Journal entry amount</span>
+        <span class="info-value amount">{{ formatAmount(journalEntryAmount || payment?.amount_allocated || payment?.amount) }}</span>
+      </div>
+      } @else {
+      <div class="info-row">
+        <span class="info-label">Payment number</span>
+        <span class="info-value payment-name-tag">{{ payment?.payment_name || '-' }}</span>
+      </div>
+
+      @if (invoiceName) {
+      <div class="info-row">
+        <span class="info-label">Invoice number</span>
+        <span class="info-value invoice-name-tag">{{ invoiceName }}</span>
+      </div>
+      }
+
+      <div class="info-row">
+        <span class="info-label">Payment date</span>
+        <span class="info-value">{{ formatPaymentDate(payment?.payment_date) }}</span>
+      </div>
+
+      <div class="info-row highlight">
+        <span class="info-label">Allocated amount</span>
+        <span class="info-value amount">{{ formatAmount(payment?.amount_allocated ?? payment?.amount) }}</span>
+      </div>
+      }
+    </div>
+  </div>
+
+  <div class="modal-footer-actions">
+    @if (showPaymentDetails) {
+    @if (canDelete) {
+    <button type="button" class="btn-delete" (click)="onDelete()" [disabled]="isDeleting">
+      <app-icon name="trash-2" [size]="16"></app-icon>
+      <span>Delete</span>
+    </button>
+    }
+    <div class="right-actions">
+      <button type="button" class="btn-view" (click)="onView()">
+        <app-icon name="eye" [size]="16"></app-icon>
+        <span>View Payment</span>
+      </button>
+    </div>
+    } @else if (isJournalEntry) {
+    @if (canUnreconcileNetOff) {
+    <button type="button" class="btn-delete" (click)="onUnreconcileNetOff()" [disabled]="isDeleting"
+      title="Unreconcile">
+      <app-icon name="trash-2" [size]="16"></app-icon>
+      <span>Unreconcile</span>
+    </button>
+    }
+    <div class="right-actions">
+      <button type="button" class="btn-view" (click)="onViewJournalEntry()" [disabled]="!journalEntryId">
+        <app-icon name="eye" [size]="16"></app-icon>
+        <span>View Journal Entry</span>
+      </button>
+    </div>
+    } @else {
+    @if (canDelete) {
+    <button type="button" class="btn-delete" (click)="onDelete()" [disabled]="isDeleting">
+      <app-icon name="trash-2" [size]="16"></app-icon>
+      <span>Delete</span>
+    </button>
+    }
+
+    <div class="right-actions">
+      <button type="button" class="btn-view" (click)="onView()">
+        <app-icon name="eye" [size]="16"></app-icon>
+        <span>View Payment</span>
+      </button>
+    </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,43 @@
+@use '../../../../styles/variables' as *;
+@use '../../styles/record-details' as *;
+
+:host {
+  display: block;
+}
+
+.reconciled-journal-items-modal {
+  width: min(1400px, calc(100vw - 2rem));
+  max-height: min(840px, 92vh);
+  max-height: min(840px, 92dvh);
+}
+
+.reconciled-journal-items-table-wrap {
+  margin-top: 0;
+}
+
+.reconciled-journal-items-table {
+  min-width: 1100px;
+}
+
+.matching-badge {
+  background-color: color-mix(in srgb, #{$primary} 12%, #{$card});
+  color: $foreground;
+
+  &--partial {
+    background-color: color-mix(in srgb, var(--bs-purple) 14%, #{$card});
+  }
+}
+
+.reconciled-items-modal-state {
+  display: flex;
+  min-height: 180px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.reconciled-items-modal-state--error {
+  flex-wrap: wrap;
+  color: $destructive;
+}

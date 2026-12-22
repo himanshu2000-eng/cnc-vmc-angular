@@ -1,0 +1,162 @@
+<div class="modal-sheet" role="dialog" aria-modal="true">
+  <div class="modal-header">
+    <h3>{{ isEditMode ? 'Update ' + documentLabel : 'Create ' + documentLabel }}</h3>
+    <button type="button" class="close-btn" (click)="close()" [disabled]="isSubmitting()" aria-label="Close">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="modal-form-scroll">
+      @if (invoice?.name) {
+      <div class="field mb-2">
+        <label for="invoice-number">{{ documentLabel }} number</label>
+        <div class="input-with-icon is-readonly">
+          <span class="field-icon"><app-icon name="receipt" [size]="18"></app-icon></span>
+          <input id="invoice-number" type="text" [value]="invoice?.name" readonly />
+        </div>
+      </div>
+      }
+
+      <div class="form-grid">
+        <app-common-dropdown id="bill-vendor" label="Vendor" icon="user" placeholder="Select vendor"
+          emptyMessage="No vendors available" retryLabel="Failed to load vendors - retry" [required]="true"
+          [options]="vendorOptions()" [selectedLabel]="selectedVendorLabel" [loading]="isVendorsLoading()"
+          [loadFailed]="vendorsLoadFailed()"
+          [invalid]="form.controls.mobile_user_id.touched && form.controls.mobile_user_id.invalid"
+          [errorMessage]="form.controls.mobile_user_id.touched && form.controls.mobile_user_id.invalid ?'Vendor is required' :''"
+          formControlName="mobile_user_id" (retry)="retryLoadVendors()" />
+
+        <div class="field">
+          <label for="invoice-date">{{ documentLabel }} date</label>
+          <div class="input-with-icon">
+            <span class="field-icon"><app-icon name="calendar" [size]="18"></app-icon></span>
+            <input id="invoice-date" type="date" formControlName="move_date" />
+          </div>
+        </div>
+
+        <app-common-dropdown id="bill-payment-term" label="Payment Term" icon="clock"
+          placeholder="Select payment term" emptyMessage="No payment terms available"
+          retryLabel="Failed to load payment terms - retry" [required]="true"
+          [options]="paymentTermDropdownOptions()" [selectedLabel]="selectedPaymentTermLabel"
+          [loading]="isPaymentTermsLoading()" [loadFailed]="paymentTermsLoadFailed()"
+          [invalid]="form.controls.payment_term_id.touched && form.controls.payment_term_id.invalid"
+          [errorMessage]="form.controls.payment_term_id.touched && form.controls.payment_term_id.invalid ? 'Payment Term is required' : ''"
+          formControlName="payment_term_id"
+          (retry)="retryLoadPaymentTerms()" />
+      </div>
+
+      <section class="lines-section" formArrayName="lines" aria-labelledby="subscription-lines-title">
+        <div class="lines-header">
+          <div>
+            <h4 id="subscription-lines-title">Products</h4>
+            <p>Add product lines only when needed.</p>
+          </div>
+          <div class="lines-header-actions">
+            <div class="tax-included-tabs" role="tablist" aria-label="Tax mode">
+              <button type="button" class="tax-included-tab" role="tab" [class.is-active]="!taxIncluded()"
+                [attr.aria-selected]="!taxIncluded()" (click)="setTaxIncluded(false)" [disabled]="isSubmitting()">Tax Excluded</button>
+              <button type="button" class="tax-included-tab" role="tab" [class.is-active]="taxIncluded()"
+                [attr.aria-selected]="taxIncluded()" (click)="setTaxIncluded(true)" [disabled]="isSubmitting()">Tax Included</button>
+            </div>
+            <button type="button" class="add-line-btn" (click)="addLine()">
+              <app-icon name="plus" [size]="16"></app-icon>Add Product</button>
+          </div>
+        </div>
+
+        @if (isFormLoading()) {
+        <app-loader [centered]="true"></app-loader>
+        } @else if (lines.length) {
+        <div class="line-table-wrap">
+          <table class="line-table">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Price</th>
+                <th scope="col">Tax</th>
+                <th scope="col">Untaxed amount</th>
+                <th scope="col">Taxes</th>
+                <th scope="col">Total amount</th>
+                <th scope="col" class="action-heading">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of lines.controls; track line; let index = $index) {
+              <tr [formGroupName]="index">
+                <td>
+                  <app-common-dropdown [id]="'subscription-product-' + index" icon="package"
+                    placeholder="Select product" emptyMessage="No products available"
+                    retryLabel="Failed to load products - retry" [required]="true"
+                    [options]="productDropdownOptions()"
+                    [selectedLabel]="$any(line.get('product_name')?.value)"
+                    [loading]="isServiceProductsLoading()" [loadFailed]="serviceProductsLoadFailed()"
+                    [invalid]="!!(line.get('product_id')?.touched && line.get('product_id')?.invalid)"
+                    [errorMessage]="line.get('product_id')?.touched && line.get('product_id')?.invalid ? 'Product is required' : ''"
+                    formControlName="product_id" (valueChange)="onProductSelected(line, $event)"
+                    (retry)="retryLoadServiceProducts()" />
+                </td>
+
+                <td>
+                  <input [id]="'bill-quantity-' + index" type="number" min="0.001" step="any"
+                    formControlName="quantity" placeholder="Qty"
+                    (input)="onQuantityChanged(line, $any($event.target).value)" />
+                </td>
+
+                <td>
+                  <input [id]="'subscription-price-' + index" type="number" min="0" step="0.01" formControlName="price"
+                    placeholder="Enter price" (input)="onPriceChanged(line, $any($event.target).value)" />
+                </td>
+
+                <td>
+                  <app-common-multi-dropdown [id]="'subscription-tax-' + index" icon="percent"
+                    placeholder="Select taxes" emptyMessage="No taxes available"
+                    retryLabel="Failed to load taxes - retry" [options]="taxDropdownOptions()"
+                    [loading]="isTaxesLoading()" [loadFailed]="taxesLoadFailed()" [showSelectedAsTags]="true"
+                    formControlName="tax_ids" (valueChange)="onTaxesSelected(line, $event)"
+                    (retry)="retryLoadTaxes()" />
+                </td>
+
+                <td>
+                  <input [id]="'subscription-untaxed-' + index" type="number" formControlName="amount_untaxed"
+                    readonly />
+                </td>
+
+                <td>
+                  <input [id]="'subscription-taxes-' + index" type="number" formControlName="amount_tax" readonly />
+                </td>
+
+                <td>
+                  <input [id]="'subscription-total-' + index" type="number" formControlName="amount_total" readonly />
+                </td>
+
+                <td class="action-cell">
+                  <button type="button" class="remove-line-btn" (click)="removeLine(line)"
+                    [attr.aria-label]="'Remove ' + documentLabel.toLowerCase() + ' line ' + (index + 1)">
+                    <app-icon name="trash-2" [size]="16"></app-icon>
+                  </button>
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        } @else {
+        <div class="lines-empty-state">
+          <p>No products added.</p>
+          <button type="button" class="add-line-btn" (click)="addLine()">
+            <app-icon name="plus" [size]="16"></app-icon>Add Product
+          </button>
+        </div>
+        }
+      </section>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid || isFormLoading()">
+        {{ isSubmitting() ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update ' + documentLabel : 'Create '
+        + documentLabel) }}
+      </button>
+    </div>
+  </form>
+</div>

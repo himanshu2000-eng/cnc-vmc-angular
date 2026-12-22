@@ -1,0 +1,629 @@
+<div class="editor-main-card" [class.editor-main-card--fullscreen]="isFullscreen()" (click)="closeDropdown()">
+  <!-- Card Top Bar with Title, Insert Variable Dropdown & Close Button -->
+  <div class="card-top-bar">
+    <div class="header-left">
+      <div class="header-icon-box">
+        <app-icon name="mail" [size]="20"></app-icon>
+      </div>
+      <div class="template-heading">
+        <h2 class="template-title">
+          Send Email
+        </h2>
+        <p class="template-subtitle">
+          <span>{{ documentTypeLabel() }}</span>
+          @if (documentNumber) {
+            <span class="subtitle-bullet">•</span>
+            <span class="doc-number">{{ documentNumber }}</span>
+          }
+        </p>
+      </div>
+    </div>
+
+    <div class="top-controls-group">
+      <div class="dropdown-wrapper">
+        <button type="button" class="btn-unified-insert-var" (mousedown)="$event.preventDefault()"
+          (click)="toggleVarDropdown($event)" title="Inserts variable into active focus (Subject or Email Body)">
+          <app-icon name="plus" [size]="15"></app-icon>
+          <span>Insert Variable</span>
+          <app-icon name="chevron-down" [size]="13"></app-icon>
+        </button>
+
+        @if (isVarDropdownOpen()) {
+        <div class="var-menu-dropdown" (mousedown)="$event.preventDefault()">
+          <div class="menu-target-badge">
+            Target: {{ lastFocusedTarget() === 'subject' ? 'Subject Line' : 'Email Body' }}
+          </div>
+          @for (group of groupedVariables(); track group.groupName) {
+          <div class="menu-group-header">{{ group.groupName }}</div>
+          @for (item of group.items; track item.key) {
+          <button type="button" class="menu-item-row" (mousedown)="$event.preventDefault()"
+            (click)="insertVariable(item)">
+            <span class="item-name">{{ item.label }}</span>
+            <span class="item-sample">{{ item.value || item.sample || item.key }}</span>
+          </button>
+          }
+          }
+        </div>
+        }
+      </div>
+
+      <button type="button" class="modal-close-icon-btn" (click)="activeModal.dismiss()" aria-label="Close modal"
+        [disabled]="isSending()">
+        <app-icon name="x" [size]="18"></app-icon>
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+  <div class="editor-loading-state">
+    <app-loader [centered]="true"></app-loader>
+  </div>
+  }
+
+  <div [hidden]="isLoading()" class="editor-modal-form-content">
+    <!-- Recipient Row with CC and BCC Toggles -->
+    <section class="subject-row">
+      <div class="field-title">
+        <div class="field-title-left">
+          <app-icon name="user" [size]="14"></app-icon>
+          <span>To (Recipient Email)</span>
+        </div>
+      </div>
+      <div class="subject-input-wrap with-action-btn">
+        <input id="adminRecipientEmailInput" type="text" class="clean-inline-input" [value]="recipientEmail()"
+          (input)="recipientEmail.set($any($event.target).value)" placeholder="e.g. customer@example.com, accounts@example.com"
+          [disabled]="isSending()" />
+        <div class="toggle-buttons-group">
+          @if (!isCcOpen() && !ccEmail()) {
+            <button type="button" class="btn-toggle-field" (click)="toggleCc()" title="Add Cc recipient"
+              [disabled]="isSending()">
+              Cc
+            </button>
+          }
+          @if (!isBccOpen() && !bccEmail()) {
+            <button type="button" class="btn-toggle-field" (click)="toggleBcc()" title="Add Bcc recipient"
+              [disabled]="isSending()">
+              Bcc
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    @if (isCcOpen() || ccEmail()) {
+    <section class="subject-row cc-row">
+      <div class="field-title">
+        <div class="field-title-left">
+          <span>Cc</span>
+        </div>
+        <button type="button" class="btn-close-cc" (click)="removeCc()" title="Remove Cc" [disabled]="isSending()">
+          <app-icon name="x" [size]="14"></app-icon>
+        </button>
+      </div>
+      <div class="subject-input-wrap">
+        <input id="adminCcEmailInput" type="text" class="clean-inline-input" [value]="ccEmail()"
+          (input)="ccEmail.set($any($event.target).value)" placeholder="e.g. accounts@client.com, billing@client.com"
+          [disabled]="isSending()" />
+      </div>
+    </section>
+    }
+
+    @if (isBccOpen() || bccEmail()) {
+    <section class="subject-row cc-row">
+      <div class="field-title">
+        <div class="field-title-left">
+          <span>Bcc</span>
+        </div>
+        <button type="button" class="btn-close-cc" (click)="removeBcc()" title="Remove Bcc" [disabled]="isSending()">
+          <app-icon name="x" [size]="14"></app-icon>
+        </button>
+      </div>
+      <div class="subject-input-wrap">
+        <input id="adminBccEmailInput" type="text" class="clean-inline-input" [value]="bccEmail()"
+          (input)="bccEmail.set($any($event.target).value)" placeholder="e.g. audit@station.com, manager@station.com"
+          [disabled]="isSending()" />
+      </div>
+    </section>
+    }
+
+    <!-- Subject Line Row -->
+    <section class="subject-row">
+      <div class="field-title">
+        <div class="field-title-left">
+          <app-icon name="file-text" [size]="14"></app-icon>
+          <span>Subject Line</span>
+        </div>
+        <div class="field-hint-with-icon">
+          <app-icon name="info" [size]="13"></app-icon>
+          <span>Dynamic variables render as visual pills</span>
+        </div>
+      </div>
+      <div class="subject-input-wrap">
+        <div
+          #subjectInput
+          id="adminSubjectInput"
+          class="subject-editable"
+          contenteditable="true"
+          spellcheck="false"
+          (focus)="onSubjectFocus()"
+          (click)="onContainerClick($event, 'subject')"
+          (mouseup)="recordSubjectCursor()"
+          (keyup)="recordSubjectCursor()"
+          (blur)="recordSubjectCursor()"
+          (keydown)="onSubjectKeyDown($event)"
+        ></div>
+      </div>
+    </section>
+
+    <!-- Editor Wrapper Section -->
+    <div class="editor-wrapper-section">
+      <!-- WYSIWYG Formatting Toolbar -->
+      <div class="wysiwyg-toolbar" role="toolbar" aria-label="Text Formatting">
+        <div class="tool-select-wrap">
+          <select class="font-size-select" [value]="fontSize()" (change)="onFontSizeChange($event)" title="Font Size"
+            aria-label="Font Size">
+            <option value="2">Small</option>
+            <option value="3">Normal</option>
+            <option value="5">Large</option>
+            <option value="7">Huge</option>
+          </select>
+        </div>
+
+        <div class="toolbar-separator"></div>
+
+        <div class="btn-group-tools">
+          <button type="button" class="tool-btn typo-btn typo-bold" [class.tool-btn--active]="isBold()"
+            (mousedown)="$event.preventDefault()" (click)="execCmd('bold')" title="Bold (Ctrl+B)" aria-label="Bold">
+            B
+          </button>
+          <button type="button" class="tool-btn typo-btn typo-italic" [class.tool-btn--active]="isItalic()"
+            (mousedown)="$event.preventDefault()" (click)="execCmd('italic')" title="Italic (Ctrl+I)"
+            aria-label="Italic">
+            I
+          </button>
+          <button type="button" class="tool-btn typo-btn typo-underline" [class.tool-btn--active]="isUnderline()"
+            (mousedown)="$event.preventDefault()" (click)="execCmd('underline')" title="Underline (Ctrl+U)"
+            aria-label="Underline">
+            U
+          </button>
+        </div>
+
+        <div class="toolbar-separator"></div>
+
+        <div class="btn-group-tools">
+          <button type="button" class="tool-btn" [class.tool-btn--active]="isList()"
+            (mousedown)="$event.preventDefault()" (click)="execCmd('insertUnorderedList')" title="Bullet List"
+            aria-label="Bullet List">
+            <app-icon name="list" [size]="15"></app-icon>
+          </button>
+          <button type="button" class="tool-btn typo-btn" [class.tool-btn--active]="isAlignLeft()"
+            (mousedown)="$event.preventDefault()" (click)="execCmd('justifyLeft')" title="Align Left"
+            aria-label="Align Left">
+            ⇤
+          </button>
+          <button type="button" class="tool-btn typo-btn" [class.tool-btn--active]="isAlignCenter()"
+            (mousedown)="$event.preventDefault()" (click)="execCmd('justifyCenter')" title="Align Center"
+            aria-label="Align Center">
+            ⇥⇤
+          </button>
+          <button type="button" class="tool-btn" (click)="insertLink()" title="Insert link" aria-label="Insert Link">
+            <app-icon name="link-2" [size]="15"></app-icon>
+          </button>
+        </div>
+
+        <div class="toolbar-separator"></div>
+
+        <label class="toolbar-checkbox-label" title="Automatically attach document PDF when sending this email">
+          <input type="checkbox" class="toolbar-checkbox-input" [checked]="attachPdf()"
+            (change)="attachPdf.set(!attachPdf())" [disabled]="isSending()" />
+          <span class="toolbar-checkbox-text">Attach PDF</span>
+        </label>
+
+        @if (!isPaymentTemplate()) {
+        <div class="toolbar-separator"></div>
+
+        <!-- Attach Reports Dropdown -->
+        <div class="reports-dropdown-wrapper">
+          <button
+            type="button"
+            class="btn-attach-report"
+            (click)="toggleReportsDropdown()"
+            title="Attach customer reports"
+            [disabled]="isSending()"
+          >
+            <app-icon name="bar-chart-2" [size]="14"></app-icon>
+            <span>Attach Report</span>
+            <app-icon name="chevron-down" [size]="12"></app-icon>
+          </button>
+
+          @if (isReportsDropdownOpen()) {
+            <div class="reports-menu-dropdown">
+              <div
+                class="report-menu-item-wrapper"
+                #ledgerTrigger
+                (mouseenter)="openLedgerSubmenu(ledgerTrigger)"
+                (mouseleave)="scheduleCloseLedgerSubmenu()"
+              >
+                <button
+                  type="button"
+                  class="report-menu-item report-menu-item-has-submenu"
+                  (click)="attachReport('partner_ledger')"
+                >
+                  <app-icon name="file-text" [size]="14"></app-icon>
+                  <div class="report-menu-item-text">
+                    <span class="report-menu-item-title">Partner Ledger</span>
+                    <span class="report-menu-item-desc">Full transaction history & balance</span>
+                  </div>
+                  <app-icon name="chevron-right" [size]="14" class="submenu-arrow-icon"></app-icon>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="report-menu-item"
+                (click)="attachReport('outstanding_summary')"
+              >
+                <app-icon name="bar-chart-2" [size]="14"></app-icon>
+                <div class="report-menu-item-text">
+                  <span class="report-menu-item-title">Outstanding Summary</span>
+                  <span class="report-menu-item-desc">Unpaid invoices, balance & aging</span>
+                </div>
+              </button>
+            </div>
+
+            @if (isLedgerSubmenuOpen() && ledgerSubmenuCoords(); as coords) {
+              <div
+                class="report-flyout-submenu report-flyout-submenu--fixed"
+                [style.top.px]="coords.top"
+                [style.left.px]="coords.left"
+                (mouseenter)="cancelCloseLedgerSubmenu()"
+                (mouseleave)="scheduleCloseLedgerSubmenu()"
+              >
+                <div class="submenu-header">
+                  <span>Select Date Range</span>
+                </div>
+                @for (preset of ledgerPresets(); track preset.id) {
+                  <button
+                    type="button"
+                    class="submenu-preset-item"
+                    [class.submenu-preset-item--active]="isLedgerPresetSelected(preset.id)"
+                    (click)="selectLedgerPreset(preset)"
+                  >
+                    <div class="preset-text-wrap">
+                      <div class="preset-title-row">
+                        <span class="preset-title">{{ preset.label }}</span>
+                        @if (preset.id === 'this_month') {
+                          <span class="preset-default-tag">Default</span>
+                        }
+                      </div>
+                      <span class="preset-sublabel">{{ preset.sublabel }}</span>
+                    </div>
+                    @if (isLedgerPresetSelected(preset.id)) {
+                      <app-icon
+                        name="check"
+                        [size]="13"
+                        class="preset-check-icon"
+                      ></app-icon>
+                    }
+                  </button>
+
+                  @if (preset.id === 'custom' && isCustomDateOpen()) {
+                    <div class="submenu-custom-panel" (click)="$event.stopPropagation()">
+                      <div class="custom-date-row">
+                        <div class="custom-date-col">
+                          <label class="custom-date-label">From</label>
+                          <input
+                            type="date"
+                            class="custom-date-input"
+                            [value]="customStartDate()"
+                            (input)="customStartDate.set($any($event.target).value)"
+                            (focus)="cancelCloseLedgerSubmenu()"
+                          />
+                        </div>
+                        <div class="custom-date-col">
+                          <label class="custom-date-label">To</label>
+                          <input
+                            type="date"
+                            class="custom-date-input"
+                            [value]="customEndDate()"
+                            (input)="customEndDate.set($any($event.target).value)"
+                            (focus)="cancelCloseLedgerSubmenu()"
+                          />
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        class="btn-apply-custom-range"
+                        (click)="applyCustomDateRange()"
+                      >
+                        <app-icon name="check" [size]="12"></app-icon>
+                        <span>Apply & Attach</span>
+                      </button>
+                    </div>
+                  }
+                }
+              </div>
+            }
+          }
+        </div>
+        }
+
+        <div class="toolbar-separator"></div>
+
+        <button
+          type="button"
+          class="tool-btn"
+          (click)="fileInput.click()"
+          title="Attach files"
+          aria-label="Attach files"
+          [disabled]="isSending()"
+        >
+          <app-icon name="paperclip" [size]="16"></app-icon>
+        </button>
+
+        <input
+          #fileInput
+          type="file"
+          multiple
+          (change)="onFilesSelected($event)"
+          style="display: none"
+        />
+
+        <div class="btn-group-tools tool-group-right">
+          <button type="button" class="tool-btn" (click)="toggleFullscreen()" [title]="isFullscreen() ? 'Exit Fullscreen' : 'Fullscreen'"
+            aria-label="Toggle Fullscreen">
+            <app-icon [name]="isFullscreen() ? 'minimize-2' : 'maximize-2'" [size]="14"></app-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="editor-content-viewport">
+        <div #composeBody class="editable-body" contenteditable="true" spellcheck="false" (focus)="onEditorFocus()"
+          (click)="onContainerClick($event, 'editor')" (mouseup)="recordEditorCursor()" (keyup)="recordEditorCursor()"
+          (keydown)="onEditorKeyDown($event)"></div>
+      </div>
+    </div>
+
+    @if (attachPdf() || attachedReports().length > 0 || attachedFiles().length > 0) {
+      <div class="attachment-cards-container">
+        @if (attachPdf()) {
+          <div class="attachment-card">
+            <div class="attachment-card-left">
+              <span class="file-format-badge file-format-badge--pdf">
+                <app-icon name="file-text" [size]="14"></app-icon>
+              </span>
+              <div class="file-meta">
+                <span class="file-name" [title]="(documentNumber || 'document') + '.pdf'">
+                  {{ documentNumber || 'document' }}.pdf
+                </span>
+                <span class="file-type-hint">
+                  {{ isPaymentTemplate() ? 'Payment Document' : templateType === 'bill' ? 'Bill Document' : 'Invoice Document' }} • Generated
+                </span>
+              </div>
+            </div>
+            <div class="attachment-card-actions">
+              <button
+                type="button"
+                class="btn-card-action"
+                (click)="previewReport('invoice_pdf', (documentNumber || (isPaymentTemplate() ? 'Payment' : templateType === 'bill' ? 'Bill' : 'Invoice')) + '.pdf')"
+                [title]="isPaymentTemplate() ? 'Preview Payment PDF' : templateType === 'bill' ? 'Preview Bill PDF' : 'Preview Invoice PDF'"
+                [disabled]="isSending()"
+              >
+                <app-icon name="eye" [size]="13"></app-icon>
+                <span>Preview</span>
+              </button>
+            </div>
+          </div>
+        }
+
+        @for (rep of attachedReports(); track rep.id) {
+          <div class="attachment-card">
+            <div class="attachment-card-left">
+              <span class="file-format-badge file-format-badge--pdf">
+                <app-icon name="file-text" [size]="14"></app-icon>
+              </span>
+              <div class="file-meta">
+                <span class="file-name" [title]="rep.name">{{ rep.name }}</span>
+                <span class="file-type-hint">
+                  {{ rep.type === 'partner_ledger' ? 'Partner Ledger Report' : 'Outstanding Summary Report' }}
+                  @if (rep.dateLabel) {
+                    <span class="report-chip-date-badge">{{ rep.dateLabel }}</span>
+                  }
+                </span>
+              </div>
+            </div>
+            <div class="attachment-card-actions">
+              <button
+                type="button"
+                class="btn-card-action"
+                (click)="previewReport(rep.type, rep.name)"
+                title="Preview report"
+                [disabled]="isSending()"
+              >
+                <app-icon name="eye" [size]="13"></app-icon>
+                <span>Preview</span>
+              </button>
+              <div class="action-divider"></div>
+              <button
+                type="button"
+                class="btn-card-remove"
+                (click)="removeReport(rep.id)"
+                title="Remove report attachment"
+                [disabled]="isSending()"
+              >
+                <app-icon name="x" [size]="13"></app-icon>
+              </button>
+            </div>
+          </div>
+        }
+
+        @for (item of attachedFiles(); track item.id) {
+          <div class="attachment-card">
+            <div class="attachment-card-left">
+              <span class="file-format-badge file-format-badge--file">
+                <app-icon name="paperclip" [size]="13"></app-icon>
+              </span>
+              <div class="file-meta">
+                <span class="file-name" [title]="item.name">{{ item.name }}</span>
+                <span class="file-type-hint">{{ item.sizeFormatted }}</span>
+              </div>
+            </div>
+            <div class="attachment-card-actions">
+              <button
+                type="button"
+                class="btn-card-remove"
+                (click)="removeAttachedFile(item.id)"
+                title="Remove attachment"
+                [disabled]="isSending()"
+              >
+                <app-icon name="x" [size]="13"></app-icon>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Footer Action Bar (Without Reset to Default Template) -->
+    <footer class="editor-action-footer">
+      <div class="footer-left-options">
+        <label class="save-default-toggle" title="Save this customized template as default template">
+          <input type="checkbox" class="save-default-checkbox" [checked]="saveAsDefault()"
+            (change)="saveAsDefault.set($any($event.target).checked)" [disabled]="isSending()" />
+          <span class="save-default-label">Save these changes as default template</span>
+        </label>
+      </div>
+
+      <div class="footer-btn-actions">
+        <button type="button" class="btn-footer-reset" (click)="activeModal.dismiss()" [disabled]="isSending()">
+          Cancel
+        </button>
+        <button type="button" class="btn-footer-save" (click)="sendEmail()" [disabled]="isSending()">
+          <app-icon name="send" [size]="15"></app-icon>
+          <span>{{ isSending() ? 'Sending...' : 'Send Email' }}</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- FULL LIGHTBOX PREVIEW OVERLAY -->
+  @if (previewState().isOpen) {
+    <div class="modal-preview-lightbox" role="dialog" aria-modal="true" aria-label="PDF Document Preview">
+      <div class="lightbox-header">
+        <div class="lightbox-header-main">
+          <div class="lightbox-title-wrap">
+            <span class="lightbox-icon-wrap">
+              <app-icon name="file-text" [size]="18"></app-icon>
+            </span>
+            <div class="lightbox-headings">
+              <div class="lightbox-title-row">
+                <h3 class="lightbox-title">{{ previewState().title }}</h3>
+                <span class="lightbox-badge">Live Preview</span>
+              </div>
+              <p class="lightbox-subtitle">Review before sending this email • Press Esc to return</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lightbox-header-actions">
+          @if (previewState().rawBlobUrl) {
+            <button
+              type="button"
+              class="btn-lightbox-action"
+              (click)="printCurrentPreview()"
+              title="Print Document"
+            >
+              <app-icon name="printer" [size]="14"></app-icon>
+              <span>Print</span>
+            </button>
+            <button
+              type="button"
+              class="btn-lightbox-action"
+              (click)="downloadCurrentPreviewPdf()"
+              title="Download Document"
+            >
+              <app-icon name="download" [size]="14"></app-icon>
+              <span>Download</span>
+            </button>
+            <a
+              [href]="previewState().rawBlobUrl"
+              target="_blank"
+              class="btn-lightbox-action"
+              title="Open in new browser tab"
+            >
+              <app-icon name="external-link" [size]="14"></app-icon>
+              <span>Open in Tab</span>
+            </a>
+          }
+          <button
+            type="button"
+            class="btn-lightbox-close"
+            (click)="closePreview()"
+            title="Close preview and return to email draft (Esc)"
+          >
+            <app-icon name="x" [size]="16"></app-icon>
+            <span>Back to Email</span>
+          </button>
+        </div>
+      </div>
+
+      @if (previewableDocuments().length > 1) {
+        <div class="lightbox-tabs-bar">
+          <span class="lightbox-tabs-label">Switch Document:</span>
+          <div class="lightbox-tabs-list">
+            @for (doc of previewableDocuments(); track doc.type) {
+              <button
+                type="button"
+                class="lightbox-tab-btn"
+                [class.active]="previewState().type === doc.type"
+                (click)="previewReport(doc.type, doc.name)"
+                [disabled]="previewState().isLoading && previewState().type === doc.type"
+              >
+                <app-icon name="file-text" [size]="13"></app-icon>
+                <span>{{ doc.label }}</span>
+                @if (previewState().type === doc.type) {
+                  <span class="active-dot"></span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="lightbox-viewer-body">
+        @if (previewState().isLoading) {
+          <div class="lightbox-loading-state">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <div class="loading-label-group">
+              <h4 class="loading-title">Generating Document Preview</h4>
+              <p class="loading-subtitle">Rendering {{ previewState().title }} live from backend...</p>
+            </div>
+          </div>
+        } @else if (previewState().url) {
+          <iframe
+            [src]="previewState().url"
+            class="lightbox-pdf-frame"
+            title="PDF Preview"
+          ></iframe>
+        }
+      </div>
+
+      <div class="lightbox-footer">
+        <div class="lightbox-footer-info">
+          <span class="info-dot"></span>
+          <span>Draft is safe: Any changes to subject, body, or recipients are preserved.</span>
+        </div>
+        <button
+          type="button"
+          class="btn-lightbox-return"
+          (click)="closePreview()"
+        >
+          <app-icon name="arrow-left" [size]="14"></app-icon>
+          <span>Return to Compose</span>
+        </button>
+      </div>
+    </div>
+  }
+</div>

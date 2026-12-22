@@ -1,0 +1,51 @@
+@use '../../../../../styles/variables' as *;
+
+.toast-stack {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: $z-toast;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 22rem;
+  max-width: calc(100vw - 2rem);
+}
+
+// Mirrors sonner's default light toast: white card, subtle border, colored icon.
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid hsl(0, 0%, 93%);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: hsl(0, 0%, 9%);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  animation: toast-in 0.25s cubic-bezier(0.21, 1.02, 0.73, 1);
+
+  &-success .toast-icon { color: hsl(143, 85%, 33%); }
+  &-error .toast-icon { color: hsl(0, 84%, 55%); }
+  &-info .toast-icon { color: hsl(221, 83%, 53%); }
+  &-warning .toast-icon { color: hsl(38, 92%, 50%); }
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  display: flex;
+}
+
+.toast-text {
+  flex: 1;
+  min-width: 0;
+}
+
+@keyframes toast-in {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}

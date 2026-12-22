@@ -1,0 +1,498 @@
+<div class="main-section gl-page">
+  <div class="gl-main">
+    <div class="gl-header gl-no-print">
+      <div class="gl-title">
+        <div class="d-flex align-items-center gap-2">
+          <div class="header-icon">
+            <app-icon name="book-open" [size]="22" />
+          </div>
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <h2 class="mb-0">General Ledger</h2>
+              <app-report-info reportId="general-ledger" />
+            </div>
+            <p class="gl-subtitle mb-0">
+              {{
+                isAdminMode()
+                  ? 'Admin Accounting · Account-wise ledger movements'
+                  : 'Industry Accounting · Account-wise ledger movements'
+              }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="gl-actions">
+        <app-history-button />
+
+        <button type="button" class="gl-btn gl-btn--secondary" [disabled]="isLoading() || accounts().length === 0"
+          (click)="toggleAll()">
+          <app-icon [name]="isAllExpanded() ? 'minimize-2' : 'maximize-2'" [size]="15" />
+          <span>{{ isAllExpanded() ? 'Collapse All' : 'Expand All' }}</span>
+        </button>
+
+        <button type="button" class="gl-btn gl-btn--secondary" [disabled]="isLoading()" (click)="refresh()"
+          title="Refresh General Ledger">
+          <app-icon name="refresh-cw" [size]="15" [class.spin]="isLoading()" />
+          <span>Refresh</span>
+        </button>
+
+        <button type="button" class="gl-btn gl-btn--secondary"
+          [disabled]="isLoading() || isExporting() || !report()" (click)="exportReport('xlsx')">
+          <app-icon [name]="isExporting() && exportFormat() === 'xlsx' ? 'refresh-cw' : 'file-spreadsheet'"
+            [size]="15" [class.spin]="isExporting() && exportFormat() === 'xlsx'" />
+          <span>Export Excel</span>
+        </button>
+
+        <button type="button" class="gl-btn gl-btn--secondary"
+          [disabled]="isLoading() || isExporting() || !report()" (click)="exportReport('pdf')">
+          <app-icon [name]="isExporting() && exportFormat() === 'pdf' ? 'refresh-cw' : 'file-text'" [size]="15"
+            [class.spin]="isExporting() && exportFormat() === 'pdf'" />
+          <span>Export PDF</span>
+        </button>
+
+        <button type="button" class="gl-btn gl-btn--primary" [disabled]="isLoading() || !report()"
+          (click)="printReport()">
+          <app-icon name="printer" [size]="15" />
+          <span>Print</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Print-only report header -->
+    <div class="gl-print-header">
+      <h1>General Ledger</h1>
+      <div class="gl-print-scope">{{ companyLabel() }} · {{ stationLabel() }}</div>
+      <div class="gl-print-period">Period: {{ periodLabel() }}</div>
+      <div class="gl-print-filters">
+        @for (item of filterSummary(); track item.label) {
+        <span class="gl-print-filter"><strong>{{ item.label }}:</strong> {{ item.value }}</span>
+        }
+      </div>
+      <div class="gl-print-currency">
+        Amounts in {{ currency().code }} ({{ currency().symbol }}) · {{ accountCount() }} account(s)
+      </div>
+    </div>
+
+    <!-- Context strip -->
+    <div class="gl-context">
+      <span class="gl-context-item">
+        <app-icon name="building-2" [size]="14" />
+        <span>{{ companyLabel() }}</span>
+      </span>
+      <span class="gl-context-item">
+        <app-icon name="fuel" [size]="14" />
+        <span>{{ stationLabel() }}</span>
+      </span>
+      <span class="gl-context-item">
+        <app-icon name="calendar" [size]="14" />
+        <span>{{ periodLabel() }}</span>
+      </span>
+      <span class="gl-context-currency">
+        Amounts in {{ currency().code }} ({{ currency().symbol }})
+      </span>
+    </div>
+
+    <!-- Filter toolbar -->
+    <div class="gl-toolbar gl-no-print">
+      <div class="gl-toolbar-row">
+        <div class="gl-control-group">
+          <label for="glPreset">Reporting Period</label>
+          <select id="glPreset" [value]="preset()" (change)="onPresetChange($any($event.target).value)">
+            @for (option of presets; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="gl-control-group gl-control-group--date">
+          <label for="glFromDate">From Date (DD/MM/YYYY)</label>
+          <div class="gl-date-field">
+            <input id="glFromDate" type="date" [value]="fromDate()"
+              (change)="onFromDateChange($any($event.target).value)" />
+            <span class="gl-date-hint">{{ fromDisplay() }}</span>
+          </div>
+        </div>
+
+        <div class="gl-control-group gl-control-group--date">
+          <label for="glToDate">To Date (DD/MM/YYYY)</label>
+          <div class="gl-date-field">
+            <input id="glToDate" type="date" [value]="toDate()"
+              (change)="onToDateChange($any($event.target).value)" />
+            <span class="gl-date-hint">{{ toDisplay() }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="gl-toolbar-row">
+        <div class="gl-control-group gl-control-group--wide">
+          <label for="glStationFilter">Industry</label>
+          <app-common-multi-dropdown id="glStationFilter" placeholder="All accessible stations"
+            emptyMessage="No fuel stations available" [loading]="isStationLoading()" [options]="stationOptions()"
+            [showSelectedAsTags]="true" [ngModel]="selectedStationIds()"
+            (ngModelChange)="onStationFilterChange($event)" />
+        </div>
+
+        <div class="gl-control-group gl-control-group--wide">
+          <span class="gl-label">Accounts</span>
+          <div class="gl-segmented" role="group" aria-label="Account scope">
+            <button type="button" class="gl-segment" [class.is-active]="accountScope() === 'all'"
+              [attr.aria-pressed]="accountScope() === 'all'" (click)="onAccountScopeChange('all')">All Accounts</button>
+            <button type="button" class="gl-segment" [class.is-active]="accountScope() === 'selected'"
+              [attr.aria-pressed]="accountScope() === 'selected'"
+              (click)="onAccountScopeChange('selected')">Selected Accounts</button>
+          </div>
+          @if (accountScope() === 'selected') {
+          <app-common-multi-dropdown id="glAccountFilter" placeholder="Search accounts by code or name"
+            emptyMessage="No accounts available" [loading]="isAccountLoading()" [searchable]="true"
+            [options]="accountOptions()" [showSelectedAsTags]="true" [ngModel]="selectedAccountIds()"
+            (ngModelChange)="onAccountFilterChange($event)" />
+          }
+        </div>
+
+        <div class="gl-control-group gl-control-group--wide gl-control-group--account-type">
+          <label for="glAccountTypeFilter">Account Types</label>
+          <app-common-multi-dropdown id="glAccountTypeFilter" placeholder="All account types"
+            emptyMessage="No account types available" [loading]="isAccountTypeLoading()" [searchable]="true"
+            [options]="accountTypeOptions()" [showSelectedAsTags]="true" [ngModel]="selectedAccountTypeIds()"
+            (ngModelChange)="onAccountTypeFilterChange($event)" />
+        </div>
+
+        @if (hasJournalOptions()) {
+        <div class="gl-control-group gl-control-group--wide">
+          <label for="glJournalFilter">Journals</label>
+          <app-common-multi-dropdown id="glJournalFilter" placeholder="All journals"
+            emptyMessage="No journals available" [searchable]="true" [options]="journalOptions()"
+            [showSelectedAsTags]="true" [ngModel]="selectedJournalIds()"
+            (ngModelChange)="onJournalFilterChange($event)" />
+        </div>
+        }
+
+        @if (hasAccountGroupOptions()) {
+        <div class="gl-control-group gl-control-group--wide">
+          <label for="glAccountGroupFilter">Account Groups</label>
+          <app-common-multi-dropdown id="glAccountGroupFilter" placeholder="All groups"
+            emptyMessage="No account groups available" [searchable]="true" [options]="accountGroupOptions()"
+            [showSelectedAsTags]="true" [ngModel]="selectedAccountGroupIds()"
+            (ngModelChange)="onAccountGroupFilterChange($event)" />
+        </div>
+        }
+
+        @if (!isAdminMode()) {
+        <div class="gl-control-group gl-control-group--wide">
+          <label for="glPartnerFilter">Customers / Vendors</label>
+          <app-common-multi-dropdown id="glPartnerFilter" placeholder="All customers and vendors"
+            emptyMessage="No partners available" [loading]="isPartnerLoading()" [searchable]="true"
+            [options]="partnerOptions()" [showSelectedAsTags]="true" [ngModel]="selectedPartnerIds()"
+            (ngModelChange)="onPartnerFilterChange($event)" />
+        </div>
+        }
+
+        <div class="gl-control-group gl-control-group--wide">
+          <span class="gl-label">Journal Entries</span>
+          <div class="gl-segmented" role="group" aria-label="Journal entry state">
+            <button type="button" class="gl-segment" [class.is-active]="!includeDraft()"
+              [attr.aria-pressed]="!includeDraft()" (click)="onEntriesChange(false)">Posted Entries</button>
+            <button type="button" class="gl-segment" [class.is-active]="includeDraft()"
+              [attr.aria-pressed]="includeDraft()" (click)="onEntriesChange(true)">All Valid Entries</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="gl-toolbar-row gl-toolbar-row--bottom">
+        <div class="gl-check-group">
+          <label class="gl-check">
+            <input type="checkbox" [checked]="onlyWithTransactions()" (change)="toggleOnlyWithTransactions()" />
+            <span>Accounts with Transactions</span>
+          </label>
+          <label class="gl-check">
+            <input type="checkbox" [checked]="onlyNonzero()" (change)="toggleOnlyNonzero()" />
+            <span>Accounts with Non-zero Balances</span>
+          </label>
+        </div>
+
+        <div class="gl-search">
+          <app-icon name="search" [size]="15" />
+          <input type="search" placeholder="Search account code or name" aria-label="Search account code or name"
+            [value]="searchTerm()" (input)="onSearchInput($event)" />
+          @if (searchTerm()) {
+          <button type="button" class="gl-search-clear" aria-label="Clear search" (click)="clearSearch()">
+            <app-icon name="x" [size]="14" />
+          </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="gl-kpi-grid">
+      <div class="gl-kpi-card">
+        <span class="gl-kpi-label">Opening Balance</span>
+        @if (isLoading() && !report()) {
+        <span class="gl-kpi-skeleton"></span>
+        } @else {
+        <span class="gl-kpi-value" [class.is-negative]="isNegative(totals().opening_balance)">
+          {{ transactionCurrency(totals().opening_balance) }}
+        </span>
+        }
+      </div>
+      <div class="gl-kpi-card">
+        <span class="gl-kpi-label">Total Period Debit</span>
+        @if (isLoading() && !report()) {
+        <span class="gl-kpi-skeleton"></span>
+        } @else {
+        <span class="gl-kpi-value" [class.is-negative]="isNegative(totals().period_debit)">
+          {{ transactionCurrency(totals().period_debit) }}
+        </span>
+        }
+      </div>
+      <div class="gl-kpi-card">
+        <span class="gl-kpi-label">Total Period Credit</span>
+        @if (isLoading() && !report()) {
+        <span class="gl-kpi-skeleton"></span>
+        } @else {
+        <span class="gl-kpi-value" [class.is-negative]="isNegative(totals().period_credit)">
+          {{ transactionCurrency(totals().period_credit) }}
+        </span>
+        }
+      </div>
+      <div class="gl-kpi-card">
+        <span class="gl-kpi-label">Net Movement</span>
+        @if (isLoading() && !report()) {
+        <span class="gl-kpi-skeleton"></span>
+        } @else {
+        <span class="gl-kpi-value" [class.is-negative]="isNegative(totals().net_movement)">
+          {{ transactionCurrency(totals().net_movement) }}
+        </span>
+        }
+      </div>
+      <div class="gl-kpi-card gl-kpi-card--closing">
+        <span class="gl-kpi-label">Closing Balance</span>
+        @if (isLoading() && !report()) {
+        <span class="gl-kpi-skeleton"></span>
+        } @else {
+        <span class="gl-kpi-value" [class.is-negative]="isNegative(totals().closing_balance)">
+          {{ transactionCurrency(totals().closing_balance) }}
+        </span>
+        }
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+    <div class="gl-error-card" role="alert">
+      <app-icon name="alert-circle" [size]="18" />
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="gl-btn gl-btn--secondary gl-btn--small" (click)="retry()">Retry</button>
+    </div>
+    }
+
+    <!-- Accounts table -->
+    <div class="gl-table-card">
+      <div class="gl-table-caption">
+        <span class="gl-table-title">Chart of Accounts</span>
+        <span class="gl-table-meta">{{ accountCount() }} account(s) · {{ totals().transaction_count }} transaction(s)</span>
+      </div>
+
+      <div class="gl-table-wrap">
+        <table class="gl-table" aria-label="General Ledger accounts">
+          <thead>
+            <tr>
+              <th class="gl-col-toggle" scope="col"><span class="visually-hidden">Expand</span></th>
+              <th class="gl-col-code" scope="col">Account Code</th>
+              <th class="gl-col-name" scope="col">Account Name</th>
+              <th class="gl-amt" scope="col">Opening Balance</th>
+              <th class="gl-amt" scope="col">Debit</th>
+              <th class="gl-amt" scope="col">Credit</th>
+              <th class="gl-amt" scope="col">Closing Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading() && accounts().length === 0) {
+            @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+            <tr class="gl-skeleton-row" aria-hidden="true">
+              <td><span class="gl-skeleton gl-skeleton--chevron"></span></td>
+              <td><span class="gl-skeleton gl-skeleton--code"></span></td>
+              <td><span class="gl-skeleton gl-skeleton--name"></span></td>
+              <td><span class="gl-skeleton gl-skeleton--amount"></span></td>
+              <td><span class="gl-skeleton gl-skeleton--amount"></span></td>
+              <td><span class="gl-skeleton gl-skeleton--amount"></span></td>
+              <td><span class="gl-skeleton gl-skeleton--amount"></span></td>
+            </tr>
+            }
+            } @else if (accounts().length === 0) {
+            <tr>
+              <td colspan="7">
+                <div class="gl-empty-state">
+                  <app-icon name="search" [size]="28" />
+                  <p class="mb-0">No accounts match the selected filters</p>
+                  <span>Try a wider date range, clear the account search, or include all valid entries.</span>
+                </div>
+              </td>
+            </tr>
+            } @else {
+            @for (account of accounts(); track account.account_id) {
+            <tr class="gl-account-row" [class.is-expanded]="isExpanded(account.account_id)" tabindex="0"
+              [attr.aria-expanded]="isExpanded(account.account_id)"
+              [attr.aria-controls]="'gl-tx-' + account.account_id"
+              (click)="onAccountRowClick($event, account.account_id)"
+              (keydown)="onAccountRowKeydown($event, account.account_id)">
+              <td class="gl-col-toggle">
+                <button type="button" class="gl-chevron"
+                  [attr.aria-expanded]="isExpanded(account.account_id)"
+                  [attr.aria-controls]="'gl-tx-' + account.account_id"
+                  [attr.aria-label]="(isExpanded(account.account_id) ? 'Collapse' : 'Expand') + ' transactions for ' + account.account_code + ' ' + account.account_name"
+                  (click)="toggleAccount(account.account_id)">
+                  <app-icon [name]="isExpanded(account.account_id) ? 'chevron-down' : 'chevron-right'" [size]="16" />
+                </button>
+              </td>
+              <td class="gl-col-code">{{ account.account_code }}</td>
+              <td class="gl-col-name">
+                <span class="gl-account-name">{{ account.account_name }}</span>
+                <span class="gl-account-meta">{{ account.account_type }}
+                  @if (account.transaction_count > 0) { · {{ account.transaction_count }} entry(ies) }
+                </span>
+              </td>
+              <td class="gl-amt" [class.is-negative]="isNegative(account.opening_balance)">
+                {{ transactionAmount(account.opening_balance) }}
+              </td>
+              <td class="gl-amt" [class.is-negative]="isNegative(account.period_debit)">
+                {{ transactionAmount(account.period_debit) }}
+              </td>
+              <td class="gl-amt" [class.is-negative]="isNegative(account.period_credit)">
+                {{ transactionAmount(account.period_credit) }}
+              </td>
+              <td class="gl-amt gl-amt--closing" [class.is-negative]="isNegative(account.closing_balance)">
+                {{ transactionAmount(account.closing_balance) }}
+              </td>
+            </tr>
+
+            @if (isExpanded(account.account_id)) {
+            <tr class="gl-tx-row" [id]="'gl-tx-' + account.account_id">
+              <td colspan="7">
+                <div class="gl-tx-panel" role="region"
+                  [attr.aria-label]="'Transactions for ' + account.account_code + ' ' + account.account_name">
+                  @if (isTransactionsLoading(account.account_id)) {
+                  <div class="gl-tx-skeleton" aria-label="Loading transactions">
+                    @for (line of [1, 2, 3, 4]; track line) {
+                    <span class="gl-skeleton gl-skeleton--tx"></span>
+                    }
+                  </div>
+                  } @else if (transactionsError(account.account_id)) {
+                  <div class="gl-tx-error" role="alert">
+                    <app-icon name="alert-circle" [size]="16" />
+                    <span>{{ transactionsError(account.account_id) }}</span>
+                    <button type="button" class="gl-btn gl-btn--secondary gl-btn--small"
+                      (click)="loadTransactions(account.account_id, 1)">Retry</button>
+                  </div>
+                  } @else if (transactionsFor(account.account_id); as data) {
+                  <div class="gl-tx-table-wrap">
+                    <table class="gl-tx-table" aria-label="Ledger transactions">
+                      <thead>
+                        <tr>
+                          <th scope="col">Date</th>
+                          <th scope="col">Journal</th>
+                          <th scope="col">Journal Entry</th>
+                          <th scope="col">Reference</th>
+                          <th scope="col">Partner</th>
+                          <th scope="col">Label</th>
+                          <th class="gl-amt" scope="col">Debit</th>
+                          <th class="gl-amt" scope="col">Credit</th>
+                          <th class="gl-amt" scope="col">Running Balance</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @if (isFirstTransactionPage(account.account_id)) {
+                        <tr class="gl-opening-row">
+                          <td colspan="6">Opening Balance</td>
+                          <td class="gl-amt"></td>
+                          <td class="gl-amt"></td>
+                          <td class="gl-amt" [class.is-negative]="isNegative(data.opening_balance)">
+                            {{ transactionAmount(data.opening_balance) }}
+                          </td>
+                        </tr>
+                        }
+
+                        @for (tx of data.transactions; track tx.line_id) {
+                        <tr class="gl-tx-item" [class.is-reversal]="tx.is_reversal">
+                          <td class="gl-nowrap">{{ transactionDate(tx) }}</td>
+                          <td>{{ tx.journal_name || tx.journal_code || '—' }}</td>
+                          <td>
+                            <a class="gl-entry-link" [routerLink]="journalEntryLink(tx)"
+                              [attr.aria-label]="'Open journal entry ' + (tx.move_name || tx.move_id)">
+                              {{ tx.move_name || ('#' + tx.move_id) }}
+                            </a>
+                          </td>
+                          <td class="gl-nowrap">{{ tx.ref || tx.source_document_reference || '—' }}</td>
+                          <td>{{ tx.partner_name || '—' }}</td>
+                          <td class="gl-label-cell" [title]="tx.label || ''">{{ tx.label || '—' }}</td>
+                          <td class="gl-amt" [class.is-negative]="isNegative(tx.debit)">
+                            {{ transactionAmount(tx.debit) }}
+                          </td>
+                          <td class="gl-amt" [class.is-negative]="isNegative(tx.credit)">
+                            {{ transactionAmount(tx.credit) }}
+                          </td>
+                          <td class="gl-amt" [class.is-negative]="isNegative(tx.running_balance)">
+                            {{ transactionAmount(tx.running_balance) }}
+                          </td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                          <td colspan="9" class="gl-tx-empty">No transactions for the selected period.</td>
+                        </tr>
+                        }
+
+                        <tr class="gl-period-total">
+                          <td colspan="6">Period Total</td>
+                          <td class="gl-amt" [class.is-negative]="isNegative(data.period_debit)">
+                            {{ transactionAmount(data.period_debit) }}
+                          </td>
+                          <td class="gl-amt" [class.is-negative]="isNegative(data.period_credit)">
+                            {{ transactionAmount(data.period_credit) }}
+                          </td>
+                          <td class="gl-amt"></td>
+                        </tr>
+                        <tr class="gl-closing-row">
+                          <td colspan="8">Closing Balance</td>
+                          <td class="gl-amt" [class.is-negative]="isNegative(data.closing_balance)">
+                            {{ transactionAmount(data.closing_balance) }}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="gl-tx-footer">
+                    <span class="gl-tx-count">{{ data.transaction_count }} transaction(s)</span>
+                    <div class="gl-pagination" role="group" aria-label="Transaction pages">
+                      <button type="button" class="gl-page-btn"
+                        [disabled]="data.pagination.page <= 1 || isTransactionsLoading(account.account_id)"
+                        (click)="onTransactionsPageChange(account.account_id, data.pagination.page - 1)">
+                        <app-icon name="chevron-left" [size]="14" />
+                        <span>Prev</span>
+                      </button>
+                      <span class="gl-page-info">
+                        Page {{ data.pagination.page }} of {{ data.pagination.total_pages || 1 }}
+                      </span>
+                      <button type="button" class="gl-page-btn"
+                        [disabled]="data.pagination.page >= (data.pagination.total_pages || 1) || isTransactionsLoading(account.account_id)"
+                        (click)="onTransactionsPageChange(account.account_id, data.pagination.page + 1)">
+                        <span>Next</span>
+                        <app-icon name="chevron-right" [size]="14" />
+                      </button>
+                    </div>
+                  </div>
+                  } @else {
+                  <div class="gl-tx-empty">No transactions available for this account.</div>
+                  }
+                </div>
+              </td>
+            </tr>
+            }
+            }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

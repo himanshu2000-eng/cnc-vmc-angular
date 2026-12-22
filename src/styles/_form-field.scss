@@ -1,0 +1,150 @@
+@use 'variables' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $foreground;
+
+    .req,
+    .required {
+      color: $destructive;
+    }
+  }
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.input-with-icon,
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 1px solid $border;
+  border-radius: 12px;
+  background: $card;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
+
+  .field-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: $primary;
+    flex-shrink: 0;
+  }
+
+  input,
+  select,
+  textarea {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    font-size: 0.9rem;
+    color: $foreground;
+    padding: 0 !important;
+    min-height: auto !important;
+    box-shadow: none !important;
+
+    &::placeholder {
+      color: $muted-foreground;
+    }
+  }
+
+  input[type='date'] {
+    color-scheme: light;
+
+    &::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.65;
+      transition: opacity 0.15s ease;
+
+      &:hover {
+        opacity: 1;
+      }
+    }
+  }
+
+  &:focus-within {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+  }
+
+  &.is-readonly,
+  &.disabled-field,
+  &:has(input[readonly]),
+  &:has(input:disabled) {
+    background: $slate-100;
+    cursor: not-allowed;
+
+    input {
+      cursor: not-allowed;
+      color: $foreground;
+      font-weight: 500;
+    }
+  }
+
+  &.is-invalid,
+  &.input-has-error,
+  &:has(input.ng-invalid.ng-touched),
+  &:has(select.ng-invalid.ng-touched),
+  &:has(textarea.ng-invalid.ng-touched) {
+    border-color: $destructive !important;
+
+    &:focus-within {
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+    }
+  }
+}
+
+.field-error {
+  font-size: 0.75rem;
+  color: $destructive;
+  font-weight: 500;
+}
+
+.required,
+.req {
+  color: $destructive;
+}
+
+@media (max-width: 576px) {
+  .field-row {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .field label {
+    font-size: 0.82rem;
+  }
+
+  .input-with-icon,
+  .input-wrap {
+    min-height: 42px;
+    padding: 0 0.75rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+
+    input,
+    select,
+    textarea {
+      font-size: 0.85rem;
+    }
+  }
+}

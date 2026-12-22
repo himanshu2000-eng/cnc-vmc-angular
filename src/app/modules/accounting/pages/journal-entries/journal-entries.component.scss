@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.admin-journal-entries-header {
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+}
+
+.admin-journal-entries-title {
+  min-width: 0;
+
+  h2 {
+    @media (max-width: 480px) {
+      font-size: 1.25rem;
+    }
+  }
+}
+
+.admin-journal-entries-controls {
+  @media (max-width: 640px) {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 0.5rem;
+
+    app-search-bar {
+      width: 100%;
+    }
+  }
+}
+
+.admin-journal-entries-buttons {
+  @media (max-width: 640px) {
+    width: 100%;
+
+    .create-btn,
+    .filter-toggle-btn {
+      flex: 1;
+      justify-content: center;
+      min-height: 40px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .create-btn,
+    .filter-toggle-btn {
+      padding: 0 8px;
+      font-size: 0.8125rem;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-journal-entries-table {
+    min-width: 800px;
+
+    th,
+    td {
+      white-space: nowrap;
+    }
+  }
+}

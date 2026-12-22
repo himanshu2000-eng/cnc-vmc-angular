@@ -1,0 +1,118 @@
+@use '../../../../styles/variables' as *;
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+
+  @media (max-width: 576px) {
+    &:has(.breadcrumb-actions:empty) {
+      display: none;
+    }
+  }
+}
+
+.app-breadcrumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+  width: 100%;
+  min-height: 42px;
+  min-width: 0;
+  box-sizing: border-box;
+
+  &.breadcrumb-bordered {
+    border-bottom: 1px solid rgba(9, 78, 144, 0.2);
+  }
+
+  @media (max-width: 576px) {
+    justify-content: flex-end;
+  }
+}
+
+.breadcrumb-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: $foreground;
+  font-size: 1rem;
+  font-weight: 500;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+
+  @media (max-width: 576px) {
+    display: none;
+  }
+}
+
+.breadcrumb-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.breadcrumb-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.breadcrumb-lucide-icon {
+  display: inline-flex;
+  color: $primary;
+  flex-shrink: 0;
+}
+
+.breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $primary;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  span {
+    white-space: nowrap;
+  }
+}
+
+.breadcrumb-separator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  padding: 0 0.15rem;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.breadcrumb-detail {
+  font-weight: 500;
+  color: $foreground;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex-shrink: 1;
+}

@@ -1,0 +1,465 @@
+@use '../../../../styles/variables' as *;
+
+.audit-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid $border;
+  background: #f8fafd;
+  border-top-left-radius: $radius;
+  border-top-right-radius: $radius;
+}
+
+.audit-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.audit-modal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba($brand-primary, 0.1);
+  color: $brand-primary;
+  flex-shrink: 0;
+}
+
+.audit-modal-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: $foreground;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.audit-record-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba($brand-primary, 0.12);
+  color: $brand-primary;
+}
+
+.audit-modal-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: $muted-foreground;
+  margin-top: 0.15rem;
+}
+
+.audit-fs-badge {
+  font-weight: 600;
+  color: $brand-primary;
+}
+
+.audit-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: #fff;
+  color: $slate-600;
+  cursor: pointer;
+
+  &:hover {
+    background: $slate-100;
+    color: $foreground;
+  }
+}
+
+.audit-modal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid $border;
+  background: #fff;
+}
+
+.audit-filter-pills,
+.audit-panel-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.audit-pill {
+  border: 1px solid $border;
+  background: #fff;
+  color: $slate-700;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: $slate-100;
+  }
+
+  &.active {
+    background: $brand-primary;
+    border-color: $brand-primary;
+    color: #fff;
+  }
+}
+
+.audit-search-form {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+
+.audit-search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.audit-search-icon {
+  position: absolute;
+  left: 0.6rem;
+  color: $slate-400;
+  pointer-events: none;
+}
+
+.audit-search-input {
+  height: 32px;
+  padding: 0.25rem 1.75rem 0.25rem 1.85rem;
+  border: 1px solid $border;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: $foreground;
+  min-width: 200px;
+
+  &:focus {
+    outline: none;
+    border-color: $brand-primary;
+  }
+}
+
+.audit-search-clear {
+  position: absolute;
+  right: 0.4rem;
+  border: 0;
+  background: transparent;
+  color: $slate-500;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.audit-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: #fff;
+  color: $brand-primary;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: $slate-100;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.audit-modal-body {
+  padding: 1rem 1.25rem;
+  max-height: 62vh;
+  overflow-y: auto;
+  background: #f5f8fc;
+}
+
+.audit-state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 190px;
+  color: $muted-foreground;
+  text-align: center;
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  &--error {
+    color: $destructive;
+  }
+}
+
+.audit-retry-btn {
+  border: 1px solid $brand-primary;
+  background: $brand-primary;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.35rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.audit-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.audit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.audit-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  background: $brand-primary;
+  flex-shrink: 0;
+  margin-top: 2px;
+
+  &[data-action='CREATE'] {
+    background: $brand-secondary;
+  }
+
+  &[data-action='DELETE'] {
+    background: $destructive;
+  }
+}
+
+.audit-card {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid $border;
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &--compact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  &--clickable {
+    cursor: pointer;
+
+    &:hover {
+      border-color: rgba($brand-primary, 0.45);
+      box-shadow: 0 2px 8px rgba($brand-primary, 0.08);
+    }
+  }
+}
+
+.audit-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.audit-open-icon {
+  color: $brand-primary;
+  opacity: 0.7;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.audit-summary-line {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.42;
+  color: $foreground;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.audit-diff-list {
+  padding-top: 0.38rem;
+  border-top: 1px dashed $border;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.audit-diff-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  font-size: 0.79rem;
+}
+
+.audit-diff-field {
+  font-weight: 600;
+  color: $slate-700;
+}
+
+.audit-diff-values {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.audit-val {
+  padding: 0.1rem 0.42rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  white-space: normal;
+  word-break: break-word;
+
+  &--old {
+    background: #fef2f2;
+    color: #991b1b;
+    text-decoration: line-through;
+  }
+
+  &--new {
+    background: #ecfdf5;
+    color: #065f46;
+    font-weight: 600;
+  }
+}
+
+.audit-diff-arrow {
+  color: $slate-400;
+}
+
+.audit-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.audit-action-badge,
+.audit-panel-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+}
+
+.audit-action-badge {
+  background: rgba($brand-primary, 0.12);
+  color: $brand-primary;
+
+  &[data-action='CREATE'] {
+    background: rgba($brand-secondary, 0.14);
+    color: $brand-secondary;
+  }
+
+  &[data-action='DELETE'] {
+    background: rgba($destructive, 0.12);
+    color: $destructive;
+  }
+}
+
+.audit-panel-badge {
+  background: $slate-100;
+  color: $slate-700;
+}
+
+.audit-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  color: $muted-foreground;
+}
+
+.audit-fs-tag {
+  font-size: 0.7rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 6px;
+  background: rgba($brand-primary, 0.08);
+  color: $brand-primary;
+  font-weight: 600;
+}
+
+.audit-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid $border;
+  background: #fff;
+  border-bottom-left-radius: $radius;
+  border-bottom-right-radius: $radius;
+}
+
+.audit-footer-count {
+  font-size: 0.78rem;
+  color: $muted-foreground;
+}
+
+.audit-pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.audit-page-btn {
+  border: 1px solid $border;
+  background: #fff;
+  color: $foreground;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.audit-page-info {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $slate-700;
+}

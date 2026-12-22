@@ -1,0 +1,115 @@
+<div class="vendor-detail-page">
+  @if (isLoading() && !vendor()) {
+  <div class="details-loader"><app-loader></app-loader></div>
+  } @else if (vendor(); as item) {
+  <header class="header-breadcrumb">
+    <app-breadcrumb [showHistory]="false" class="vendor-breadcrumb" [label]="origin?.label || 'Vendors'" [middle]="origin?.recordLabel"
+      [detail]="item.name" [iconSrc]="origin?.iconSrc || 'assets/vendors.png'"
+      (navigate)="backToVendors()" (middleNavigate)="backToOriginRecord()">
+      <button type="button" breadcrumb-actions class="total-due-button" title="Total due amount">
+        <span class="total-due-button-icon" aria-hidden="true">
+          <app-icon name="indian-rupee" [size]="22"></app-icon>
+        </span>
+        <strong class="total-due-button-amount">{{ formatAmount(item.total_due_amount) }}</strong>
+        <span class="total-due-button-label">Total Due</span>
+      </button>
+      <div breadcrumb-actions class="operation-navigation" aria-label="Vendor navigation">
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigatePrevious()"
+          (click)="onPreviousVendor()" aria-label="Open previous vendor" title="Previous vendor">
+          <app-icon name="chevron-left" [size]="16"></app-icon>
+        </button>
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigateNext()"
+          (click)="onNextVendor()" aria-label="Open next vendor" title="Next vendor">
+          <app-icon name="chevron-right" [size]="16"></app-icon>
+        </button>
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+  </header>
+
+  <div class="status-actions" aria-label="Vendor actions">
+    <button type="button" class="status-action" (click)="openEditVendor()" [disabled]="isLoading()"
+      aria-label="Edit vendor">
+      <app-icon name="pencil" [size]="15"></app-icon>
+      <span>Edit</span>
+    </button>
+    <button type="button" class="status-action status-action--ledger" (click)="openPartnerLedger()"
+      aria-label="Open partner ledger">
+      <app-icon name="book-open-check" [size]="17"></app-icon>
+      <span>Partner Ledger</span>
+    </button>
+  </div>
+
+  <main class="record-content">
+    <section class="vendor-hero">
+      @if (item.image_url) {
+      <img class="vendor-avatar list-company-image" [src]="item.image_url" [alt]="item.name || 'Vendor'" />
+      } @else {
+      <img class="vendor-avatar list-company-image" src="assets/users/user-dummy.png" [alt]="item.name || 'Vendor'" />
+      }
+      <div>
+        <h1 class="font-display">{{ item.name || 'Vendor' }}</h1>
+      </div>
+    </section>
+
+    <section class="details-grid" aria-label="Vendor details">
+      <article class="details-card">
+        <h2>Contact Information</h2>
+        <dl>
+          <div>
+            <dt>Email</dt>
+            <dd>{{ item.email || '-' }}</dd>
+          </div>
+          <div>
+            <dt>Mobile</dt>
+            <dd>{{ item.mobile_number || '-' }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="details-card">
+        <h2>Address</h2>
+        <dl>
+          <div>
+            <dt>Street</dt>
+            <dd>{{ item.street || '-' }}</dd>
+          </div>
+          <div>
+            <dt>State</dt>
+            <dd>{{ item.state_name || '-' }}</dd>
+          </div>
+          <div>
+            <dt>City</dt>
+            <dd>{{ item.city_name || '-' }}</dd>
+          </div>
+          <div>
+            <dt>Country</dt>
+            <dd>{{ item.country_name || '-' }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="details-card">
+        <h2>Account Information</h2>
+        <dl>
+          <div>
+            <dt>Receivable Account</dt>
+            <dd>{{ formatAccount(item.account_receivable_code, item.account_receivable_name) }}</dd>
+          </div>
+          <div>
+            <dt>Payable Account</dt>
+            <dd>{{ formatAccount(item.account_payable_code, item.account_payable_name) }}</dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+  </main>
+  } @else {
+  <app-breadcrumb class="header-breadcrumb" label="Vendors" [iconSrc]="'assets/vendors.png'"
+    iconAlt="" backAriaLabel="Go to vendors list" (navigate)="backToVendors()" />
+  <section class="unavailable-card">
+    <h1 class="font-display">Vendor Unavailable</h1>
+    <p>The requested vendor could not be loaded.</p>
+  </section>
+  }
+</div>

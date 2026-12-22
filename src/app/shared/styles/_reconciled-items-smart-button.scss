@@ -1,0 +1,59 @@
+@use '../../../styles/variables' as *;
+
+@mixin styles {
+  .journal-entry-smart-button {
+    flex-shrink: 0;
+    gap: 0.5rem;
+    padding: 0.3rem 0.75rem 0.3rem 0.45rem;
+    border-color: rgba(9, 78, 144, 0.45);
+    background: $card;
+    color: $primary;
+
+    &:hover:not(:disabled) {
+      border-color: $primary;
+      background: rgba(9, 78, 144, 0.06);
+    }
+  }
+
+  .journal-entry-icon {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background: $primary;
+    color: $primary-foreground;
+  }
+
+  .journal-entry-label {
+    color: $primary;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  :host ::ng-deep .journal-entry-breadcrumb .app-breadcrumb {
+    position: relative;
+    min-height: 42px;
+  }
+
+  :host ::ng-deep .journal-entry-breadcrumb .journal-entry-smart-buttons {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    @media (max-width: 767.98px) {
+      position: static;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .journal-entry-smart-button {
+      padding-inline: 0.55rem;
+      font-size: 0.75rem;
+    }
+  }
+}

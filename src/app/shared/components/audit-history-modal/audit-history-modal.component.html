@@ -1,0 +1,156 @@
+<div class="audit-modal-header">
+  <div class="audit-modal-title-wrap">
+    <span class="audit-modal-icon" aria-hidden="true">
+      <app-icon name="history" [size]="20"></app-icon>
+    </span>
+    <div>
+      <h4 class="audit-modal-title">{{ title }}</h4>
+      <div class="audit-modal-subtitle">
+        <span>Immutable Tracking History</span>
+        @if (viewerPanel() === 'client' && activeStationName()) {
+        <span class="audit-meta-dot">•</span>
+        <span class="audit-fs-badge">{{ activeStationName() }}</span>
+        } @else if (viewerPanel() === 'admin') {
+        <span class="audit-meta-dot">•</span>
+        <span class="audit-fs-badge">Admin Panel</span>
+        }
+      </div>
+    </div>
+  </div>
+  <button type="button" class="audit-close-btn" (click)="close()" aria-label="Close history">
+    <app-icon name="x" [size]="18"></app-icon>
+  </button>
+</div>
+
+<div class="audit-modal-toolbar">
+  <div class="audit-filter-pills" role="group" aria-label="Filter by action">
+    <button type="button" class="audit-pill" [class.active]="actionFilter() === 'ALL'"
+      (click)="setActionFilter('ALL')">All</button>
+    <button type="button" class="audit-pill" [class.active]="actionFilter() === 'CREATE'"
+      (click)="setActionFilter('CREATE')">Created</button>
+    <button type="button" class="audit-pill" [class.active]="actionFilter() === 'UPDATE'"
+      (click)="setActionFilter('UPDATE')">Updated</button>
+    <button type="button" class="audit-pill" [class.active]="actionFilter() === 'DELETE'"
+      (click)="setActionFilter('DELETE')">Deleted</button>
+  </div>
+
+  <div class="audit-panel-pills" role="group" aria-label="Filter by source panel">
+    <button type="button" class="audit-pill" [class.active]="panelFilter() === 'all'"
+      (click)="setPanelFilter('all')">All Logs</button>
+    <button type="button" class="audit-pill" [class.active]="panelFilter() === 'admin'"
+      (click)="setPanelFilter('admin')">Admin</button>
+    <button type="button" class="audit-pill" [class.active]="panelFilter() === 'client'"
+      (click)="setPanelFilter('client')">Client</button>
+  </div>
+
+  <form class="audit-search-form" (ngSubmit)="onSearchSubmit()">
+    <div class="audit-search-input-wrap">
+      <app-icon name="search" [size]="15" class="audit-search-icon"></app-icon>
+      <input type="text" class="audit-search-input" [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)" name="auditSearch"
+        placeholder="Search user, record, field..." />
+      @if (searchQuery()) {
+      <button type="button" class="audit-search-clear" (click)="clearSearch()" aria-label="Clear search">
+        <app-icon name="x" [size]="14"></app-icon>
+      </button>
+      }
+    </div>
+    <button type="button" class="audit-refresh-btn" (click)="loadLogs()" [disabled]="isLoading()"
+      title="Refresh history" aria-label="Refresh history">
+      <app-icon name="refresh-cw" [size]="15"></app-icon>
+    </button>
+  </form>
+</div>
+
+<div class="audit-modal-body">
+  @if (isLoading()) {
+  <div class="audit-state-box">
+    <app-loader [centered]="true"></app-loader>
+  </div>
+  } @else if (errorMessage()) {
+  <div class="audit-state-box audit-state-box--error">
+    <app-icon name="alert-circle" [size]="28"></app-icon>
+    <p>{{ errorMessage() }}</p>
+    <button type="button" class="audit-retry-btn" (click)="loadLogs()">Retry</button>
+  </div>
+  } @else if (logs().length === 0) {
+  <div class="audit-state-box audit-state-box--empty">
+    <app-icon name="history" [size]="32"></app-icon>
+    <p>No audit trail entries recorded yet for this view.</p>
+  </div>
+  } @else {
+  <div class="audit-timeline">
+    @for (entry of logs(); track entry.id) {
+    <article class="audit-item">
+      <div class="audit-avatar" [attr.data-action]="entry.action">
+        {{ getInitials(entry.actor_name) }}
+      </div>
+      <div
+        class="audit-card audit-card--compact"
+        [class.audit-card--clickable]="!!getEntryRoute(entry)"
+        [attr.role]="getEntryRoute(entry) ? 'button' : null"
+        [attr.tabindex]="getEntryRoute(entry) ? 0 : null"
+        (click)="onEntryClick(entry)"
+        (keydown.enter)="onEntryClick(entry)"
+      >
+        <div class="audit-card-top">
+          <p class="audit-summary-line">
+            {{ entry.summary || ((entry.actor_display || entry.actor_name || 'System') + ' ' + entry.action.toLowerCase() + 'd ' + (entry.entity_label || entry.entity_type) + (entry.record_label ? ' ' + entry.record_label : '')) }}
+          </p>
+          @if (getEntryRoute(entry)) {
+          <span class="audit-open-icon" title="Open record">
+            <app-icon name="external-link" [size]="14"></app-icon>
+          </span>
+          }
+        </div>
+        @if (entry.changes && entry.changes.length > 0) {
+        <div class="audit-diff-list">
+          @for (ch of entry.changes; track ch.field) {
+          <div class="audit-diff-row">
+            <span class="audit-diff-field">{{ ch.label }}</span>
+            <div class="audit-diff-values">
+              <span class="audit-val audit-val--old">{{ ch.old_display }}</span>
+              <app-icon name="arrow-right" [size]="12" class="audit-diff-arrow"></app-icon>
+              <span class="audit-val audit-val--new">{{ ch.new_display }}</span>
+            </div>
+          </div>
+          }
+        </div>
+        }
+        <div class="audit-meta-line">
+          <time class="audit-time" [attr.datetime]="entry.created_at">
+            <app-icon name="clock" [size]="12"></app-icon>
+            <span>{{ formatTimestamp(entry.created_at) }}</span>
+          </time>
+          <span class="audit-action-badge" [attr.data-action]="entry.action">
+            {{ entry.action }}
+          </span>
+          <span class="audit-panel-badge" [attr.data-panel]="entry.panel_type">
+            {{ entry.panel_type === 'admin' ? (viewerPanel() === 'client' ? 'System admin' : 'Admin') : 'Client' }}
+          </span>
+          @if (isAdmin() && entry.fuel_station_name) {
+          <span class="audit-fs-tag">{{ entry.fuel_station_name }}</span>
+          }
+        </div>
+      </div>
+    </article>
+    }
+  </div>
+  }
+</div>
+
+<div class="audit-modal-footer">
+  <span class="audit-footer-count">
+    Showing {{ logs().length }} of {{ totalRecords() }} log{{ totalRecords() === 1 ? '' : 's' }}
+    (Read-Only)
+  </span>
+  @if (totalPages() > 1) {
+  <div class="audit-pagination">
+    <button type="button" class="audit-page-btn" [disabled]="currentPage() <= 1 || isLoading()"
+      (click)="goToPage(currentPage() - 1)">Prev</button>
+    <span class="audit-page-info">Page {{ currentPage() }} / {{ totalPages() }}</span>
+    <button type="button" class="audit-page-btn" [disabled]="currentPage() >= totalPages() || isLoading()"
+      (click)="goToPage(currentPage() + 1)">Next</button>
+  </div>
+  }
+</div>

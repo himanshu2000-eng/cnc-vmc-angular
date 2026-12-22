@@ -1,0 +1,73 @@
+<div class="modal-sheet" role="dialog" aria-modal="true"
+  [attr.aria-labelledby]="isEditMode ? 'update-account-title' : 'create-account-title'">
+  <div class="modal-header">
+    <h3 [id]="isEditMode ? 'update-account-title' : 'create-account-title'">
+      {{ isEditMode ? 'Update Account' : 'Create Account' }}
+    </h3>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close" [disabled]="isSubmitting()">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="modal-form-scroll">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="field">
+            <label for="admin-account-code">Account code <span class="req">*</span></label>
+            <div class="input-with-icon" [class.is-invalid]="form.controls.code.touched && form.controls.code.invalid">
+              <span class="field-icon"><app-icon name="hash" [size]="18"></app-icon></span>
+              <input id="admin-account-code" type="text" formControlName="code" placeholder="Enter account code" />
+            </div>
+            @if (form.controls.code.touched && form.controls.code.invalid) {
+            <span class="field-error">Account code is required</span>
+            }
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="field">
+            <label for="admin-account-name">Account name <span class="req">*</span></label>
+            <div class="input-with-icon" [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid">
+              <span class="field-icon"><app-icon name="receipt" [size]="18"></app-icon></span>
+              <input id="admin-account-name" type="text" formControlName="name" placeholder="Enter account name" />
+            </div>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field-error">Account name is required</span>
+            }
+          </div>
+        </div>
+
+        <div class="col-12">
+          <app-common-dropdown id="admin-account-type-dropdown" label="Account type" icon="tags"
+            placeholder="Select account type" emptyMessage="No account types available"
+            retryLabel="Failed to load account types - retry" [required]="true" [options]="accountTypeOptions()"
+            [selectedLabel]="account?.account_type_name || ''" [loading]="isAccountTypeDropdownLoading()"
+            [loadFailed]="accountTypeDropdownLoadFailed()"
+            [invalid]="form.controls.account_type_id.touched && form.controls.account_type_id.invalid"
+            [errorMessage]="accountTypeDropdownLoadFailed() ? 'Could not load account types.' : (form.controls.account_type_id.touched && form.controls.account_type_id.invalid ? 'Account type is required' : '')"
+            formControlName="account_type_id" (opened)="ensureAccountTypeOptions()"
+            (retry)="loadAccountTypeDropdown()" />
+        </div>
+
+        @if (showIsNonTrade()) {
+        <div class="col-12">
+          <div class="field">
+            <div class="checkbox-item">
+              <span>Non-trade</span>
+              <input id="admin-account-is-non-trade" type="checkbox" formControlName="is_non_trade" />
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn"
+        [disabled]="isSubmitting() || form.invalid || (isEditMode && !isUpdateDirty())">
+        {{ isSubmitting() ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Account' : 'Create Account') }}
+      </button>
+    </div>
+  </form>
+</div>

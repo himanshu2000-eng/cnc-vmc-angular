@@ -1,0 +1,90 @@
+@if (totalRecords() > 0) {
+<nav class="pagination" aria-label="Pagination">
+  <div class="pagination-info">
+    <span class="pagination-info-text">
+      Showing {{ showingStart() }} to {{ showingEnd() }} of {{ totalRecords() }}
+    </span>
+  </div>
+
+  <div class="pagination-controls">
+    <div class="pagination-entries">
+      <div class="pagination-select-wrap">
+        <select
+          class="pagination-select"
+          [value]="pageSizeOptionValue(pageSize())"
+          (change)="onPageSizeSelect($event)"
+          aria-label="Rows per page"
+        >
+          @for (size of pageSizeOptions(); track size) {
+          <option [value]="pageSizeOptionValue(size)" [selected]="pageSize() === size">
+            {{ pageSizeOptionLabel(size) }}
+          </option>
+          }
+        </select>
+        <span class="pagination-select-caret" aria-hidden="true">
+          <app-icon name="chevron-down" [size]="14"></app-icon>
+        </span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="pagination-btn"
+      [disabled]="isFirstPage()"
+      (click)="goToFirst()"
+      title="First"
+      aria-label="First page"
+    >
+      «
+    </button>
+    <button
+      type="button"
+      class="pagination-btn"
+      [disabled]="isFirstPage()"
+      (click)="goToPrevious()"
+      title="Previous"
+      aria-label="Previous page"
+    >
+      ‹
+    </button>
+
+    @for (item of pageItems(); track $index) {
+      @if (item === 'ellipsis') {
+      <span class="pagination-btn pagination-btn--ellipsis" aria-hidden="true">...</span>
+      } @else {
+      <button
+        type="button"
+        class="pagination-btn"
+        [class.pagination-btn--active]="item === activePage()"
+        [attr.aria-current]="item === activePage() ? 'page' : null"
+        [attr.aria-label]="'Page ' + item"
+        (click)="goToPage(item)"
+      >
+        {{ item }}
+      </button>
+      }
+    }
+
+    <button
+      type="button"
+      class="pagination-btn"
+      [disabled]="isLastPage()"
+      (click)="goToNext()"
+      title="Next"
+      aria-label="Next page"
+    >
+      ›
+    </button>
+    <button
+      type="button"
+      class="pagination-btn"
+      [disabled]="isLastPage()"
+      (click)="goToLast()"
+      title="Last"
+      aria-label="Last page"
+    >
+      »
+    </button>
+  </div>
+</nav>
+}

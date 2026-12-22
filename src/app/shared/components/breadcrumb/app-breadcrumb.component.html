@@ -1,0 +1,50 @@
+<div class="app-breadcrumb" [class.breadcrumb-bordered]="bordered">
+  <span class="breadcrumb-trail">
+    <button type="button" class="breadcrumb-link" (click)="navigate.emit()" [attr.aria-label]="backAriaLabel">
+      @if (iconName) {
+      <app-icon [name]="iconName" [size]="24" class="breadcrumb-lucide-icon" aria-hidden="true" />
+      } @else if (iconSrc) {
+      <img [src]="iconSrc" [alt]="iconAlt" class="breadcrumb-icon" />
+      }
+      <span>{{ label }}</span>
+    </button>
+    @if (middle) {
+    <span aria-hidden="true" class="breadcrumb-separator">/</span>
+    <button type="button" class="breadcrumb-link" (click)="middleNavigate.emit()" [attr.aria-label]="backAriaLabel">
+      <span>{{ middle }}</span>
+    </button>
+    }
+    @if (after) {
+    <span aria-hidden="true" class="breadcrumb-separator">/</span>
+    <button type="button" class="breadcrumb-link" (click)="afterNavigate.emit()" [attr.aria-label]="backAriaLabel">
+      <span>{{ after }}</span>
+    </button>
+    }
+    @if (subAfter) {
+    <span aria-hidden="true" class="breadcrumb-separator">/</span>
+    <button type="button" class="breadcrumb-link" (click)="subAfterNavigate.emit()" [attr.aria-label]="backAriaLabel">
+      <span>{{ subAfter }}</span>
+    </button>
+    }
+    @if (itemAfter) {
+    <span aria-hidden="true" class="breadcrumb-separator">/</span>
+    <button type="button" class="breadcrumb-link" (click)="itemAfterNavigate.emit()" [attr.aria-label]="backAriaLabel">
+      <span>{{ itemAfter }}</span>
+    </button>
+    }
+    @if (detail) {
+    <span aria-hidden="true" class="breadcrumb-separator">/</span>
+    <span class="breadcrumb-detail" [title]="detail">{{ detail }}</span>
+    }
+  </span>
+  <div class="breadcrumb-actions">
+    <ng-content select="[breadcrumb-actions]"></ng-content>
+    @if (showHistory && !hasProjectedHistory()) {
+    <app-history-button
+      [entityTypes]="historyEntityTypes"
+      [recordId]="historyRecordId"
+      [title]="historyTitle"
+    />
+    }
+  </div>
+</div>

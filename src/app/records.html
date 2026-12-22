@@ -1,0 +1,46 @@
+<header class="pagehead"><div><small>{{page.group}}</small><h1>{{page.title}}</h1></div>
+@if(page.create){<button class="primary" (click)="open('edit')">+ Add {{page.singular}}</button>}</header>
+@if(notice){<p class="success" role="status">{{notice}}</p>}
+@if(error){<div class="alert" role="alert">{{error}} <button (click)="load()">Retry</button></div>}
+@if(page.path==='templates'){<label>Template <select [(ngModel)]="templateCode" (change)="load()">@for(code of templateCodes;track code){<option>{{code}}</option>}</select></label>}
+@if(!page.single){
+<section class="panel">
+<div class="tools"><strong>{{total}} records</strong>
+@if(page.search || page.path==='audit'){<form (ngSubmit)="search()"><input [attr.aria-label]="'Search '+page.title" placeholder="Search records…" name="query" [(ngModel)]="term"><button>Search</button></form>}</div>
+<div class="scroll"><table><thead><tr>@for(col of page.columns; track col){<th>{{label(col)}}</th>}<th>Actions</th></tr></thead>
+<tbody>@for(row of rows;track row['id'] ?? $index){<tr>@for(col of page.columns; track col){<td>{{display(row[col])}}</td>}
+<td><div class="actions"><button (click)="open('view',row)">View</button>
+@if(page.update){<button (click)="open('edit',row)">Edit</button>}
+@if(page.path==='subscriptions'){<button (click)="open('transition',row)">Status</button>}
+@if(page.remove){<button class="danger" (click)="open('delete',row)">Delete</button>}</div></td></tr>}
+@if(!rows.length){<tr><td [attr.colspan]="page.columns.length+1" class="empty">{{loading?'Loading records…':error?'Records unavailable.':'No records found.'}}</td></tr>}
+</tbody></table></div>
+<div class="pager"><button [disabled]="number===1 || loading" (click)="move(-1)">Previous</button><span>Page {{number}}</span><button [disabled]="number*limit>=total || loading" (click)="move(1)">Next</button></div></section>
+}
+<ng-template #editFields><div class="formgrid">
+@for(f of fields;track f.key){
+<label [class.wide]="f.type==='textarea'">
+@if(f.type==='checkbox'){<span class="check"><input type="checkbox" [attr.name]="f.key" [name]="f.key" [(ngModel)]="draft[f.key]">{{f.label}}</span>}
+@else{<span>{{f.label}}{{f.required?' *':''}}</span>
+@if(f.type==='select'){<select [required]="!!f.required" [attr.name]="f.key" [name]="f.key" [(ngModel)]="draft[f.key]" (ngModelChange)="changeSelection(f,$event)"><option value="">Select…</option>
+@for(opt of f.choices || [];track opt){<option [value]="opt">{{label(opt)}}</option>}
+@for(opt of options[f.key] || [];track opt['id']){<option [ngValue]="opt['id']">{{opt['name'] || opt['label'] || opt['display_name']}}</option>}</select>}
+@else if(f.type==='textarea'){<textarea rows="4" [attr.name]="f.key" [name]="f.key" [required]="!!f.required" [(ngModel)]="draft[f.key]"></textarea>}
+@else if(f.type==='file'){<input type="file" accept="image/png,image/jpeg,image/webp" (change)="file(f,$event)">}
+@else if(f.type==='number'||f.type==='decimal'){<input type="number" [step]="f.type==='decimal'?'any':'1'" min="0" [attr.name]="f.key" [name]="f.key" [required]="!!f.required" [(ngModel)]="draft[f.key]">}
+@else{<input [type]="f.type" [attr.name]="f.key" [name]="f.key" [required]="!!f.required" [(ngModel)]="draft[f.key]">}}
+</label>}</div></ng-template>
+@if(page.single && !loading && !error){<form ngNativeValidate #singleForm="ngForm" class="panel sheet" (ngSubmit)="save()"><ng-container [ngTemplateOutlet]="editFields"></ng-container>
+@if(formError){<p class="alert" role="alert">{{formError}}</p>}<button class="primary" [disabled]="saving || singleForm.invalid">Save changes</button></form>}
+@if(!page.single){<dialog #editor (cancel)="saving && $event.preventDefault()">
+<form ngNativeValidate #editForm="ngForm" (ngSubmit)="save()"><div class="dialoghead"><h2>{{mode==='edit'?(chosen?'Edit':'Add'):mode==='delete'?'Delete':mode==='transition'?'Change status':'View'}} {{page.singular}}</h2>
+<button type="button" aria-label="Close" [disabled]="saving" (click)="editor.close()">×</button></div>
+@if(mode==='view'){<dl>@for(entry of detailEntries;track entry[0]){<div><dt>{{label(entry[0])}}</dt><dd>{{display(entry[1])}}</dd></div>}</dl>}
+@if(mode==='delete'){<p>Delete {{chosen?.['name'] || page.singular}}? This removes the record.</p>}
+@if(mode==='transition'){<label>New status<select [(ngModel)]="transition" name="status">@for(t of transitions;track t){<option [value]="t">{{label(t)}}</option>}</select></label>
+@if(transition==='renew'){<label>New end date<input type="date" required [(ngModel)]="draft['new_end_date']" name="new_end_date"></label>}}
+@if(mode==='edit'){<ng-container [ngTemplateOutlet]="editFields"></ng-container>}
+@if(formError){<p class="alert" role="alert">{{formError}}</p>}
+<footer><button type="button" [disabled]="saving" (click)="editor.close()">{{mode==='view'?'Close':'Cancel'}}</button>
+@if(mode!=='view'){<button class="primary" [disabled]="saving || editForm.invalid || (mode==='edit' && !fields.length)">{{saving?'Working…':mode==='delete'?'Delete record':'Save changes'}}</button>}</footer></form>
+</dialog>}

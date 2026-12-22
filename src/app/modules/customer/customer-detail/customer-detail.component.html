@@ -1,0 +1,712 @@
+<div class="customer-detail-page">
+  @if (isLoading() && !customer()) {
+  <div class="details-loader"><app-loader></app-loader></div>
+  } @else if (customer(); as item) {
+  <header class="header-breadcrumb">
+    <app-breadcrumb [showHistory]="false" class="customer-breadcrumb" [label]="origin?.label || 'Customers'" [middle]="origin?.recordLabel"
+      [detail]="item.name" [iconSrc]="origin?.iconSrc || 'assets/customers/customers.png'"
+      (navigate)="backToCustomers()" (middleNavigate)="backToOriginRecord()">
+      <button type="button" breadcrumb-actions class="total-due-button" title="Total due amount">
+        <span class="total-due-button__icon" aria-hidden="true">
+          <app-icon name="indian-rupee" [size]="22"></app-icon>
+        </span>
+        <strong class="total-due-button__amount">{{ formatAmount(item.total_due_amount) }}</strong>
+        <span class="total-due-button__label">Total Due</span>
+      </button>
+      <div breadcrumb-actions class="operation-navigation" aria-label="Customer navigation">
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigatePrevious()"
+          (click)="onPreviousCustomer()" aria-label="Open previous customer" title="Previous customer">
+          <app-icon name="chevron-left" [size]="16"></app-icon>
+        </button>
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigateNext()"
+          (click)="onNextCustomer()" aria-label="Open next customer" title="Next customer">
+          <app-icon name="chevron-right" [size]="16"></app-icon>
+        </button>
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+  </header>
+
+  <div class="status-actions" aria-label="Customer actions">
+    <button type="button" class="status-action" (click)="openEditCustomer()" [disabled]="isLoading()"
+      aria-label="Edit customer">
+      <app-icon name="pencil" [size]="15"></app-icon>
+      <span>Edit</span>
+    </button>
+    <button type="button" class="status-action status-action--ledger" (click)="openPartnerLedger()"
+      aria-label="Open partner ledger">
+      <app-icon name="book-open-check" [size]="17"></app-icon>
+      <span>Partner Ledger</span>
+    </button>
+  </div>
+
+  <main class="record-content">
+    <section class="customer-hero">
+      @if (item.image_url) {
+      <img class="customer-avatar list-company-image" [src]="item.image_url" [alt]="item.name || 'Customer'" />
+      } @else {
+      <img class="customer-avatar list-company-image" src="assets/users/user-dummy.png" [alt]="item.name || 'Customer'" />
+      }
+      <div>
+        <h1 class="font-display">{{ item.name || 'Customer' }}</h1>
+      </div>
+    </section>
+
+    <section class="details-grid" aria-label="Customer details">
+      <article class="details-card">
+        <h2>Contact Information</h2>
+        <dl>
+          <div>
+            <dt>Email</dt>
+            <dd>{{ item.email || '-' }}</dd>
+          </div>
+          <div>
+            <dt>Mobile</dt>
+            <dd>{{ item.mobile_number || '-' }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="details-card">
+        <h2>Address</h2>
+        <dl>
+          <div>
+            <dt>Street</dt>
+            <dd>{{ item.street || '-' }}</dd>
+          </div>
+          <div>
+            <dt>State</dt>
+            <dd>{{ item.state_name || '-' }}</dd>
+          </div>
+          <div>
+            <dt>City</dt>
+            <dd>{{ item.city_name || '-' }}</dd>
+          </div>
+          <div>
+            <dt>Country</dt>
+            <dd>{{ item.country_name || '-' }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="details-card">
+        <h2>Credit & Account</h2>
+        <dl>
+          <div>
+            <dt>Apply credit</dt>
+            <dd>{{ item.apply_credit ? 'Yes' : 'No' }}</dd>
+          </div>
+          <div>
+            <dt>Credit limit</dt>
+            <dd>{{ item.apply_credit ? formatAmount(item.credit_limit) : '-' }}</dd>
+          </div>
+          <div>
+            <dt>Receivable Account</dt>
+            <dd>{{ formatAccount(item.account_receivable_code, item.account_receivable_name) }}</dd>
+          </div>
+          <div>
+            <dt>Payable Account</dt>
+            <dd>{{ formatAccount(item.account_payable_code, item.account_payable_name) }}</dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+
+    <section class="fuel-stations-section">
+      <div class="fuel-stations-section__header" role="tablist">
+        <button
+          type="button"
+          class="fuel-stations-section__tab"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'fuel-stations'"
+          [class.active]="activeTab() === 'fuel-stations'"
+          (click)="setActiveTab('fuel-stations')"
+          id="tab-fuel-stations"
+        >
+          <app-icon name="gas-pump" [size]="16"></app-icon>
+          <span>Fuel stations</span>
+          <span class="fuel-stations-section__count">{{ fuelStations().length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="fuel-stations-section__tab"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'reporting'"
+          [class.active]="activeTab() === 'reporting'"
+          (click)="setActiveTab('reporting')"
+          id="tab-reporting"
+        >
+          <app-icon name="file-text" [size]="16"></app-icon>
+          <span>Reporting</span>
+        </button>
+
+        @if (isChartOfAccountsLoaded()) {
+        <button
+          type="button"
+          class="fuel-stations-section__tab"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'chart-of-accounts'"
+          [class.active]="activeTab() === 'chart-of-accounts'"
+          (click)="setActiveTab('chart-of-accounts')"
+          id="tab-chart-of-accounts"
+        >
+          <span>Load charts of accounts</span>
+        </button>
+        }
+      </div>
+
+      <div class="fuel-stations-section__body">
+        @if (activeTab() === 'fuel-stations') {
+        <div class="fuel-stations-tab-content">
+          @if (isFuelStationsLoading()) {
+          <div class="fuel-station-state"><app-loader></app-loader></div>
+          } @else if (fuelStations().length > 0) {
+          <table class="fuel-stations-table">
+            <thead>
+              <tr>
+                <th scope="col">Fuel station</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (station of fuelStations(); track station.id) {
+              <tr>
+                <td>
+                  <app-entity-link entity="fuel-station" [id]="station.industry_id"
+                    [label]="station.fuel_station_name" [origin]="linkOrigin()" />
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+          } @else {
+          <div class="fuel-station-state">No fuel stations assigned</div>
+          }
+        </div>
+        } @else if (activeTab() === 'reporting') {
+        <div class="reporting-tab-content">
+          <div class="accounts-tab-header">
+            <div class="accounts-tab-header__info">
+              <h3>Document & Reporting Details</h3>
+              <p>Configure tax identifiers, document branding, and address for documents and reports</p>
+            </div>
+            <div class="accounts-tab-header__actions">
+              @if (!isEditingReporting()) {
+              <button
+                type="button"
+                class="account-action-btn account-action-btn--edit"
+                (click)="startEditingReporting()"
+                [disabled]="isLoading()"
+                aria-label="Edit reporting details"
+              >
+                <app-icon name="pencil" [size]="15"></app-icon>
+                <span>Edit</span>
+              </button>
+              } @else {
+              <button
+                type="button"
+                class="account-action-btn account-action-btn--save"
+                (click)="saveReportingChanges()"
+                [disabled]="isSavingReporting() || !hasReportingChanges()"
+                aria-label="Save changes"
+              >
+                @if (isSavingReporting()) {
+                <app-loader [size]="15"></app-loader>
+                <span>Saving...</span>
+                } @else {
+                <app-icon name="check" [size]="15"></app-icon>
+                <span>Save Changes</span>
+                }
+              </button>
+              <button
+                type="button"
+                class="account-action-btn account-action-btn--cancel"
+                (click)="cancelEditingReporting()"
+                [disabled]="isSavingReporting()"
+                aria-label="Cancel editing"
+              >
+                <app-icon name="x" [size]="15"></app-icon>
+                <span>Cancel</span>
+              </button>
+              }
+            </div>
+          </div>
+
+          <form [formGroup]="reportingForm" class="reporting-form" novalidate>
+            <div class="reporting-sections">
+              <!-- Business & Tax Identifiers -->
+              <div class="reporting-card">
+                <h4 class="reporting-card__title">
+                  <app-icon name="file-text" [size]="16"></app-icon>
+                  <span>Business & Tax Identifiers</span>
+                </h4>
+                <div class="row g-3">
+                  <div class="col-12 col-md-6">
+                    <div class="field">
+                      <label for="reporting_company_name">Company Name</label>
+                      <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                        <span class="field-icon"><app-icon name="building-2" [size]="17"></app-icon></span>
+                        <input
+                          id="reporting_company_name"
+                          type="text"
+                          formControlName="reporting_company_name"
+                          placeholder="Enter company name"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <div class="field">
+                      <label for="reporting_phone">Reporting Phone</label>
+                      <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                        <span class="field-icon"><app-icon name="phone" [size]="17"></app-icon></span>
+                        <input
+                          id="reporting_phone"
+                          type="text"
+                          formControlName="reporting_phone"
+                          placeholder="Enter reporting phone"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <div class="field">
+                      <label for="reporting_email">Reporting Email</label>
+                      <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                        <span class="field-icon"><app-icon name="mail" [size]="17"></app-icon></span>
+                        <input
+                          id="reporting_email"
+                          type="email"
+                          formControlName="reporting_email"
+                          placeholder="Enter reporting email"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <div class="field">
+                      <label for="reporting_cin_number">CIN Number</label>
+                      <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                        <span class="field-icon"><app-icon name="hash" [size]="17"></app-icon></span>
+                        <input
+                          id="reporting_cin_number"
+                          type="text"
+                          formControlName="reporting_cin_number"
+                          placeholder="Enter CIN Number"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <div class="field">
+                      <label for="reporting_gst_number">GST Number</label>
+                      <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                        <span class="field-icon"><app-icon name="receipt" [size]="17"></app-icon></span>
+                        <input
+                          id="reporting_gst_number"
+                          type="text"
+                          formControlName="reporting_gst_number"
+                          placeholder="Enter GST Number"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <div class="field">
+                      <label for="reporting_vat_number">VAT Number</label>
+                      <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                        <span class="field-icon"><app-icon name="percent" [size]="17"></app-icon></span>
+                        <input
+                          id="reporting_vat_number"
+                          type="text"
+                          formControlName="reporting_vat_number"
+                          placeholder="Enter VAT Number"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Document Branding -->
+              <div class="reporting-card">
+                <h4 class="reporting-card__title">
+                  <app-icon name="palette" [size]="16"></app-icon>
+                  <span>Document Branding</span>
+                </h4>
+                <div class="row g-3 align-items-start">
+                  <div class="col-12">
+                    <div class="branding-logos-panel">
+                      <div class="branding-logo-item">
+                        <app-logo-upload
+                          formControlName="reporting_logo"
+                          [existingImageUrl]="reportingLogoUrl()"
+                          label="Document Logo"
+                        ></app-logo-upload>
+                        <small class="reporting-hint mt-0">Displayed in the header of invoices, bills, and PDF prints.</small>
+                      </div>
+
+                      <div class="branding-logo-divider" aria-hidden="true"></div>
+
+                      <div class="branding-logo-item">
+                        <app-logo-upload
+                          formControlName="reporting_watermark_logo"
+                          [existingImageUrl]="reportingWatermarkLogoUrl()"
+                          label="Document Watermark Logo"
+                        ></app-logo-upload>
+                        <small class="reporting-hint mt-0">Displayed as a subtle watermark in the background of PDF pages.</small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="field">
+                      <label for="reporting_theme_color">Document Header Color</label>
+                      <div class="input-with-icon color-input-group" [class.is-readonly]="!isEditingReporting()">
+                        <input
+                          type="color"
+                          class="color-picker-input"
+                          [value]="reportingColorValue('reporting_theme_color')"
+                          (input)="onColorPickerChange($event, 'reporting_theme_color')"
+                          [disabled]="!isEditingReporting()"
+                          aria-label="Pick document header color"
+                        />
+                        <input
+                          id="reporting_theme_color"
+                          type="text"
+                          formControlName="reporting_theme_color"
+                          placeholder="#094E90"
+                          maxlength="9"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="field">
+                      <label for="reporting_label_color">Document Label Color</label>
+                      <div class="input-with-icon color-input-group" [class.is-readonly]="!isEditingReporting()">
+                        <input
+                          type="color"
+                          class="color-picker-input"
+                          [value]="reportingColorValue('reporting_label_color')"
+                          (input)="onColorPickerChange($event, 'reporting_label_color')"
+                          [disabled]="!isEditingReporting()"
+                          aria-label="Pick document label color"
+                        />
+                        <input
+                          id="reporting_label_color"
+                          type="text"
+                          formControlName="reporting_label_color"
+                          placeholder="#0F172A"
+                          maxlength="9"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="field">
+                      <label for="reporting_value_color">Document Value Color</label>
+                      <div class="input-with-icon color-input-group" [class.is-readonly]="!isEditingReporting()">
+                        <input
+                          type="color"
+                          class="color-picker-input"
+                          [value]="reportingColorValue('reporting_value_color')"
+                          (input)="onColorPickerChange($event, 'reporting_value_color')"
+                          [disabled]="!isEditingReporting()"
+                          aria-label="Pick document value color"
+                        />
+                        <input
+                          id="reporting_value_color"
+                          type="text"
+                          formControlName="reporting_value_color"
+                          placeholder="#212529"
+                          maxlength="9"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="field">
+                      <label for="reporting_table_header_color">Document Table Header Font Color</label>
+                      <div class="input-with-icon color-input-group" [class.is-readonly]="!isEditingReporting()">
+                        <input
+                          type="color"
+                          class="color-picker-input"
+                          [value]="reportingColorValue('reporting_table_header_color')"
+                          (input)="onColorPickerChange($event, 'reporting_table_header_color')"
+                          [disabled]="!isEditingReporting()"
+                          aria-label="Pick document table header font color"
+                        />
+                        <input
+                          id="reporting_table_header_color"
+                          type="text"
+                          formControlName="reporting_table_header_color"
+                          placeholder="#094E90"
+                          maxlength="9"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <small class="reporting-hint mt-0">
+                      Colors are used for document headers, table headers, labels, values, and accent borders in PDF prints.
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Document & Reporting Address -->
+              <div class="reporting-card">
+                <h4 class="reporting-card__title">
+                  <app-icon name="map-pin" [size]="16"></app-icon>
+                  <span>Document & Reporting Address</span>
+                </h4>
+                <div class="row g-3">
+                  <div class="col-12 col-md-6">
+                    <div class="field">
+                      <label for="reporting_street">Street</label>
+                      <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                        <span class="field-icon"><app-icon name="map-pin" [size]="17"></app-icon></span>
+                        <input
+                          id="reporting_street"
+                          type="text"
+                          formControlName="reporting_street"
+                          placeholder="Enter street address"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <app-common-dropdown
+                      id="cust_detail_reporting_state_id"
+                      label="State"
+                      placeholder="Select state"
+                      [options]="reportingStates()"
+                      [selectedLabel]="reportingStateLabel()"
+                      [loading]="isReportingStatesLoading()"
+                      formControlName="reporting_state_id"
+                      (opened)="onStateDropdownOpened()"
+                    />
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <app-common-dropdown
+                      id="cust_detail_reporting_city_id"
+                      label="City"
+                      placeholder="Select city"
+                      [options]="reportingCities()"
+                      [selectedLabel]="reportingCityLabel()"
+                      [loading]="isReportingCitiesLoading()"
+                      formControlName="reporting_city_id"
+                    />
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <div class="field">
+                      <label for="reporting_pincode">Pincode</label>
+                      <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                        <span class="field-icon"><app-icon name="hash" [size]="17"></app-icon></span>
+                        <input
+                          id="reporting_pincode"
+                          type="text"
+                          formControlName="reporting_pincode"
+                          placeholder="Enter pincode"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+        } @else if (activeTab() === 'chart-of-accounts' && isChartOfAccountsLoaded()) {
+        <div class="accounts-tab-content">
+          <div class="accounts-tab-header">
+            <div class="accounts-tab-header__info">
+              <h3>Chart of Accounts</h3>
+              <p>Default accounts configured for this customer</p>
+            </div>
+            <div class="accounts-tab-header__actions">
+              @if (!isEditingAccounts()) {
+              <button
+                type="button"
+                class="account-action-btn account-action-btn--edit"
+                (click)="startEditingAccounts()"
+                [disabled]="isAccountsLoading()"
+                aria-label="Edit default accounts"
+              >
+                <app-icon name="pencil" [size]="15"></app-icon>
+                <span>Edit</span>
+              </button>
+              } @else {
+              <button
+                type="button"
+                class="account-action-btn account-action-btn--save"
+                (click)="saveAccountChanges()"
+                [disabled]="isSavingAccounts() || !hasAccountChanges()"
+                aria-label="Save changes"
+              >
+                @if (isSavingAccounts()) {
+                <app-loader [size]="15"></app-loader>
+                <span>Saving...</span>
+                } @else {
+                <app-icon name="check" [size]="15"></app-icon>
+                <span>Save Changes</span>
+                }
+              </button>
+              <button
+                type="button"
+                class="account-action-btn account-action-btn--cancel"
+                (click)="cancelEditingAccounts()"
+                [disabled]="isSavingAccounts()"
+                aria-label="Cancel editing"
+              >
+                <app-icon name="x" [size]="15"></app-icon>
+                <span>Cancel</span>
+              </button>
+              }
+            </div>
+          </div>
+
+          @if (isAccountsLoading()) {
+          <div class="accounts-loading-state">
+            <app-loader></app-loader>
+          </div>
+          } @else {
+          <form [formGroup]="accountForm" class="accounts-form" novalidate>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <app-common-dropdown
+                  id="cust_detail_default_sales_account_id"
+                  label="Default Sales Account"
+                  icon="receipt"
+                  placeholder="Select sales account"
+                  [options]="accountOptions()"
+                  [selectedLabel]="salesAccountLabel()"
+                  formControlName="default_sales_account_id"
+                />
+              </div>
+
+              <div class="col-12 col-md-6">
+                <app-common-dropdown
+                  id="cust_detail_default_purchase_account_id"
+                  label="Default Purchase Account"
+                  icon="shopping-cart"
+                  placeholder="Select purchase account"
+                  [options]="accountOptions()"
+                  [selectedLabel]="purchaseAccountLabel()"
+                  formControlName="default_purchase_account_id"
+                />
+              </div>
+
+              <div class="col-12 col-md-6">
+                <app-common-dropdown
+                  id="cust_detail_default_account_receivable_id"
+                  label="Default Accounts Receivable"
+                  icon="users"
+                  placeholder="Select accounts receivable"
+                  [options]="accountOptions()"
+                  [selectedLabel]="receivableAccountLabel()"
+                  formControlName="default_account_receivable_id"
+                />
+              </div>
+
+              <div class="col-12 col-md-6">
+                <app-common-dropdown
+                  id="cust_detail_default_account_payable_id"
+                  label="Default Accounts Payable"
+                  icon="building"
+                  placeholder="Select accounts payable"
+                  [options]="accountOptions()"
+                  [selectedLabel]="payableAccountLabel()"
+                  formControlName="default_account_payable_id"
+                />
+              </div>
+
+              <div class="col-12 col-md-6">
+                <app-common-dropdown
+                  id="cust_detail_default_account_tax_received_id"
+                  label="Default Tax Received (Output Tax)"
+                  icon="percent"
+                  placeholder="Select tax received account"
+                  [options]="accountOptions()"
+                  [selectedLabel]="taxReceivedAccountLabel()"
+                  formControlName="default_account_tax_received_id"
+                />
+              </div>
+
+              <div class="col-12 col-md-6">
+                <app-common-dropdown
+                  id="cust_detail_default_account_tax_paid_id"
+                  label="Default Tax Paid (Input Tax)"
+                  icon="percent"
+                  placeholder="Select tax paid account"
+                  [options]="accountOptions()"
+                  [selectedLabel]="taxPaidAccountLabel()"
+                  formControlName="default_account_tax_paid_id"
+                />
+              </div>
+
+              <div class="col-12 col-md-6">
+                <app-common-dropdown
+                  id="cust_detail_default_payment_account_id"
+                  label="Default Payment Account"
+                  icon="credit-card"
+                  placeholder="Select payment account"
+                  [options]="accountOptions()"
+                  [selectedLabel]="paymentAccountLabel()"
+                  formControlName="default_payment_account_id"
+                />
+              </div>
+
+              <div class="col-12 col-md-6">
+                <app-common-dropdown
+                  id="cust_detail_default_inventory_account_id"
+                  label="Inventory Valuation Account"
+                  icon="package"
+                  placeholder="Select inventory valuation account"
+                  [options]="accountOptions()"
+                  [selectedLabel]="inventoryAccountLabel()"
+                  formControlName="default_inventory_account_id"
+                />
+              </div>
+
+              <div class="col-12 col-md-6">
+                <app-common-dropdown
+                  id="cust_detail_default_cogs_account_id"
+                  label="Cost of Goods Sold (COGS) Account"
+                  icon="calculator"
+                  placeholder="Select COGS account"
+                  [options]="accountOptions()"
+                  [selectedLabel]="cogsAccountLabel()"
+                  formControlName="default_cogs_account_id"
+                />
+              </div>
+            </div>
+          </form>
+          }
+        </div>
+        }
+      </div>
+    </section>
+  </main>
+  } @else {
+  <app-breadcrumb class="header-breadcrumb" label="Customers" [iconSrc]="'assets/customers/customers.png'"
+    iconAlt="" backAriaLabel="Go to customers list" (navigate)="backToCustomers()" />
+  <section class="unavailable-card">
+    <h1 class="font-display">Customer Unavailable</h1>
+    <p>The requested customer could not be loaded.</p>
+  </section>
+  }
+</div>

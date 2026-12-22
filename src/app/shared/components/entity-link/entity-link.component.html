@@ -1,0 +1,8 @@
+@if (commands) {
+<a class="entity-link" [routerLink]="commands" [state]="linkState" [attr.title]="'Open ' + text" (click)="$event.stopPropagation(); linkOpened.emit()">
+  <span class="entity-link__text">{{ text }}</span>
+  <app-icon class="entity-link__icon" name="arrow-right" [size]="14"></app-icon>
+</a>
+} @else {
+<span>{{ text }}</span>
+}

@@ -1,0 +1,50 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settle-admin-bill-invoice-title">
+  <div class="modal-header">
+    <h3 id="settle-admin-bill-invoice-title">Apply Invoice</h3>
+    <button type="button" class="close-btn" (click)="cancel()" [disabled]="isSubmitting()" aria-label="Close">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="modal-form-scroll">
+      <div class="invoice-details">
+        <div class="invoice-details__row">
+          <span class="invoice-details__label">Invoice no.</span>
+          <strong class="invoice-details__value">{{ invoice?.name || invoice?.ref || '-' }}</strong>
+        </div>
+        <div class="invoice-details__row">
+          <span class="invoice-details__label">Invoice total</span>
+          <strong class="invoice-details__value">{{ formatAmount(invoice?.total_amount) }}</strong>
+        </div>
+        <div class="invoice-details__row">
+          <span class="invoice-details__label">Invoice available</span>
+          <strong class="invoice-details__value">{{ formatAmount(invoice?.outstanding_amount) }}</strong>
+        </div>
+        <div class="invoice-details__row">
+          <span class="invoice-details__label">Bill due</span>
+          <strong class="invoice-details__value">{{ formatAmount(billAmountDue) }}</strong>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="settle-admin-bill-invoice-amount">Settlement amount <span class="req">*</span></label>
+        <div class="input-with-icon" [class.is-invalid]="form.controls.amount.touched && form.controls.amount.invalid">
+          <span class="field-icon"><app-icon name="indian-rupee" [size]="18"></app-icon></span>
+          <input id="settle-admin-bill-invoice-amount" type="number" min="0.01" step="0.01"
+            formControlName="amount" placeholder="Enter settlement amount" />
+        </div>
+        @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <span class="field-error">Enter an amount from ₹0.01 to {{ formatAmount(maximumSettlementAmount) }}.</span>
+        }
+      </div>
+    </div>
+
+    <div class="modal-footer apply-payment-footer">
+      <button type="button" class="cancel-btn" (click)="cancel()" [disabled]="isSubmitting()">Cancel</button>
+      <button type="submit" class="submit-btn apply-payment-submit" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting() ? 'Applying...' : 'Apply' }}
+      </button>
+    </div>
+  </form>
+</div>

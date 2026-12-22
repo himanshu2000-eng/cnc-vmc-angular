@@ -1,0 +1,142 @@
+<div class="main-section">
+  <header class="header">
+    @if (subscriptionId && subscriptionNumber) {
+    <app-breadcrumb [showHistory]="false" label="Subscription" [middle]="subscriptionNumber" detail="Invoices"
+      iconSrc="assets/subscription/subscription.png" iconAlt="" backAriaLabel="Go to subscriptions"
+      (navigate)="backToSubscriptions()" (middleNavigate)="backToSubscription()" />
+    } @else {
+    <div class="d-flex align-items-center">
+      <img src="assets/customer_invoice.png" alt="" class="breadcrumb-icon" />
+      <h2 class="font-display ms-2">Invoices</h2>
+    </div>
+    }
+
+    <div class="d-flex customer-invoice-actions align-items-center justify-content-end gap-2">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search invoices" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (fieldChange)="onSearchFieldChange($event)" (searchSubmit)="onSearchSubmit($event)"
+        (clearClick)="onSearchClear()" />
+      <button type="button" class="filter-toggle-btn" (click)="toggleFilterVisibility()"
+        [attr.aria-expanded]="isFilterVisible()" aria-label="Toggle filter visibility">
+        <app-icon name="filter" [size]="16"></app-icon>
+        @if (isFilterVisible()) {
+        <span>Hide Filter</span>
+        } @else {
+        <span>Show Filter</span>
+        }
+      </button>
+      <button type="button" class="create-btn" (click)="addInvoice()" aria-label="Add Invoice">
+        <app-icon name="plus" [size]="18"></app-icon>
+        <span>Add Invoice</span>
+      </button>
+      <app-history-button />
+    </div>
+  </header>
+
+  @if (isFilterVisible()) {
+  <div class="filters-row mt-3">
+    <div class="filter-col filter-col--status">
+      <label class="filter-label" for="invoice-filter-status">Status</label>
+      <app-common-multi-dropdown id="invoice-filter-status" placeholder="Select Status"
+        [loading]="isStatusLoading()" [options]="statusOptions()" [showSelectedAsTags]="true"
+        [ngModel]="selectedStatusIds()" (ngModelChange)="onStatusFilterChange($event)" />
+    </div>
+
+    <div class="filter-col filter-col--status">
+      <label class="filter-label" for="invoice-filter-payment-status">Payment Status</label>
+      <app-common-multi-dropdown id="invoice-filter-payment-status" placeholder="Select Payment Status"
+        [options]="paymentStatusOptions" [showSelectedAsTags]="true"
+        [ngModel]="selectedPaymentStatuses()" (ngModelChange)="onPaymentStatusFilterChange($event)" />
+    </div>
+
+    <div class="filter-col filter-col--status">
+      <label class="filter-label" for="invoice-filter-due">Due</label>
+      <app-common-dropdown id="invoice-filter-due" placeholder="Select Due"
+        [options]="dueFilterOptions" [searchable]="false"
+        [ngModel]="selectedDueFilter()" (ngModelChange)="onDueFilterChange($event)" />
+    </div>
+
+    <div class="filter-col filter-col--date">
+      <app-date-range-filter (filterChange)="onDateFilterChange($event)"></app-date-range-filter>
+    </div>
+  </div>
+  }
+
+  <div class="mt-3">
+    @if (isLoading() && invoices().length === 0) {
+    <app-loader [centered]="true"></app-loader>
+    } @else {
+    <div class="table-wrap">
+      <table class="w-100 list-table--wide" aria-label="Invoices list">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Date</th>
+            <th scope="col">Invoice no.</th>
+            <th scope="col">Subscription</th>
+            <th scope="col">Customer</th>
+            <th scope="col">Due date</th>
+            <th scope="col">Status</th>
+            <th scope="col">Payment</th>
+            <th scope="col">Total</th>
+            <th scope="col">Due</th>
+            <th scope="col" class="list-actions-head">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (invoices().length === 0) {
+          <tr>
+            <td colspan="11" class="empty-text">
+              {{ emptyListMessage() }}
+            </td>
+          </tr>
+          } @else {
+          @for (invoice of invoices(); track invoice.id; let rowIndex = $index) {
+          <tr class="list-table-row list-table-row--interactive list-fade" [style.animation-delay.ms]="rowIndex * 40"
+            tabindex="0" role="link" [attr.aria-label]="'View invoice ' + (invoice.name || invoice.id)"
+            (click)="openInvoiceDetails(invoice)" (keydown)="onInvoiceRowKeydown($event, invoice)">
+            <td class="list-number-cell">
+              {{ (currentPage() - 1) * (pageSize() === allPageSize ? 0 : pageSize()) + rowIndex + 1 }}
+            </td>
+            <td>{{ (invoice.move_date | localDateTime:'dd-MM-yyyy') || '-' }}</td>
+            <td class="list-primary-cell">{{ invoice.name || '-' }}</td>
+            <td>{{ invoice.subscription_name || '-' }}</td>
+            <td>{{ invoice.mobile_user_name || '-' }}</td>
+            <td>{{ (invoice.due_date | localDateTime:'dd-MM-yyyy') || '-' }}</td>
+            <td [class]="'record-status-' + getStatusTone(invoice.state)">
+              {{ getStateLabel(invoice.state) }}
+            </td>
+            <td [class]="'payment-status-' + getPaymentStatusTone(invoice.payment_status)">
+              {{ invoice.payment_status || '-' }}
+            </td>
+            <td class="list-primary-cell">{{ formatAmount(invoice.amount_total) }}</td>
+            <td class="list-primary-cell">{{ formatAmount(invoice.amount_residual) }}</td>
+            <td class="list-actions-cell">
+              <div class="list-actions-wrapper">
+                @if (isDraft(invoice.state)) {
+                <button type="button" class="list-edit-btn" (click)="editInvoice(invoice, $event)"
+                  [disabled]="isDeletingInvoice(invoice)" [attr.aria-label]="'Edit ' + invoice.name">
+                  <app-icon name="pencil" [size]="15"></app-icon>
+                </button>
+                <button type="button" class="list-delete-btn" (click)="deleteInvoice(invoice, $event)"
+                  [disabled]="isDeletingInvoice(invoice)" [attr.aria-label]="'Delete ' + invoice.name">
+                  <app-icon name="trash-2" [size]="15"></app-icon>
+                </button>
+                }
+              </div>
+            </td>
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  @if (invoices().length > 0) {
+  <app-pagination [totalRecords]="totalRecords()" [pageSize]="pageSize()" [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)" />
+  }
+</div>

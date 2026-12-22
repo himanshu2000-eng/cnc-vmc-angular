@@ -1,0 +1,141 @@
+@use 'sass:color';
+@use '../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 1rem;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 12px;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:focus-within {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+  }
+
+  &--bordered {
+    background: #ffffff;
+    border: 1px solid $border;
+    border-radius: 10px;
+    gap: 0.55rem;
+    padding: 0 0.85rem;
+  }
+
+  &--pill {
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  &--compact {
+    min-height: 40px;
+    padding: 0 0.75rem;
+    gap: 0.5rem;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.95rem;
+    color: $foreground;
+    font-weight: 500;
+    padding: 0;
+
+    &::placeholder {
+      color: $muted-foreground;
+      font-weight: 400;
+    }
+  }
+
+  &--bordered input,
+  &--compact input {
+    font-size: 0.875rem;
+  }
+}
+
+.search-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: $primary;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.search-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(9, 78, 144, 0.08);
+  color: $primary;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(9, 78, 144, 0.15);
+    transform: scale(1.08);
+  }
+}
+
+.search-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 100%;
+  max-width: 100%;
+  padding: 0.35rem;
+  background: #ffffff;
+  border: 1px solid $border;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px -5px rgba(15, 42, 74, 0.15), 0 8px 10px -6px rgba(15, 42, 74, 0.1);
+  z-index: 1000;
+  list-style: none;
+  margin: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.search-suggestion-item {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: none;
+  background: transparent;
+  color: $foreground;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+
+  &:hover,
+  &.focused {
+    background: rgba(9, 78, 144, 0.08);
+    color: $primary;
+    font-weight: 500;
+  }
+}

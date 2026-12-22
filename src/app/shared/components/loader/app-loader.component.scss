@@ -1,0 +1,55 @@
+@use '../../../../styles/variables' as *;
+
+:host {
+  display: inline-flex;
+}
+
+:host(.app-loader--centered) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.loader-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 0;
+
+  &--centered {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+  }
+}
+
+.loader {
+  width: 15px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  animation: loader-bounce 1s infinite linear alternate;
+}
+
+@keyframes loader-bounce {
+  0% {
+    box-shadow: 20px 0 $primary, -20px 0 rgba($primary, 0.15);
+    background: $primary;
+  }
+  33% {
+    box-shadow: 20px 0 $primary, -20px 0 rgba($primary, 0.15);
+    background: rgba($primary, 0.15);
+  }
+  66% {
+    box-shadow: 20px 0 rgba($primary, 0.15), -20px 0 $primary;
+    background: rgba($primary, 0.15);
+  }
+  100% {
+    box-shadow: 20px 0 rgba($primary, 0.15), -20px 0 $primary;
+    background: $primary;
+  }
+}

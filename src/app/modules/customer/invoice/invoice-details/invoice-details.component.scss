@@ -1,0 +1,38 @@
+@use '../../../../../styles/variables' as *;
+@use '../../../../../app/shared/styles/record-details' as *;
+
+.payment-details {
+  width: fit-content;
+
+  @media (max-width: 680px) {
+    width: 100%;
+  }
+}
+
+.detail-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.tab-label {
+  border: 1px solid transparent;
+  background: transparent;
+  color: $muted-foreground;
+  cursor: pointer;
+  font: inherit;
+  padding: 0.5rem 0.85rem;
+  border-radius: 6px 6px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+  font-size: 0.8125rem;
+
+  &.is-active {
+    border-color: rgba(9, 78, 144, 0.15);
+    background: #ffffff;
+    color: $foreground;
+    font-weight: 600;
+  }
+}

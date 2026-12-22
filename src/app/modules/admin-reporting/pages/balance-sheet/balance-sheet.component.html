@@ -1,0 +1,453 @@
+<div class="main-section balance-sheet-page" [class.balance-sheet-page--drilldown-open]="isDrilldownOpen()">
+  <div class="balance-sheet-main">
+    <div class="balance-sheet-header">
+      <div class="balance-sheet-title">
+        <div class="d-flex align-items-center gap-2">
+          <div class="header-icon">
+            <app-icon name="bar-chart-3" [size]="22" />
+          </div>
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <h2 class="mb-0">Balance Sheet</h2>
+              <app-report-info reportId="balance-sheet" />
+            </div>
+            <p class="balance-sheet-subtitle mb-0">
+              {{
+              isClientMode()
+              ? 'Industry Accounting · Statement of Financial Position'
+              : 'Admin Accounting · Statement of Financial Position'
+              }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="balance-sheet-actions">
+        <app-history-button />
+
+        <button type="button" class="bs-btn bs-btn--secondary"
+          [disabled]="isLoading() || foldableRowKeys().length === 0" (click)="toggleUnfoldAll()">
+          <app-icon [name]="isAllUnfolded() ? 'minimize-2' : 'maximize-2'" [size]="15" />
+          <span>{{ isAllUnfolded() ? 'Fold All' : 'Unfold All' }}</span>
+        </button>
+
+        <button type="button" class="bs-btn bs-btn--secondary" [disabled]="isLoading()" (click)="loadBalanceSheet()"
+          title="Refresh Balance Sheet">
+          <app-icon name="refresh-cw" [size]="15" [class.spin]="isLoading()" />
+          <span>Refresh</span>
+        </button>
+
+        <button type="button" class="bs-btn bs-btn--primary" [disabled]="isLoading() || isDownloadingPdf() || !report()"
+          (click)="printPdf()">
+          <app-icon [name]="isDownloadingPdf() ? 'refresh-cw' : 'printer'" [size]="15"
+            [class.spin]="isDownloadingPdf()" />
+          <span>{{ isDownloadingPdf() ? 'Printing...' : 'Print PDF' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Controls Toolbar (Odoo 20 style) -->
+    <div class="bs-controls-card">
+      <div class="bs-controls-grid">
+        @if (isClientMode()) {
+        <div class="bs-control-group bs-control-group--station">
+          <label>Industry</label>
+          <app-common-multi-dropdown id="bs-fuel-station-filter" placeholder="Select Industry"
+            emptyMessage="No fuel stations available" [loading]="isStationLoading()"
+            [options]="stationOptions()" [showSelectedAsTags]="true" [ngModel]="selectedStationIds()"
+            (ngModelChange)="onStationFilterChange($event)" />
+        </div>
+        }
+
+        <div class="bs-control-group">
+          <label for="bs-as-of-date">As of Date</label>
+          <div class="bs-date-wrap">
+            <div class="bs-date-input-wrap">
+              <input id="bs-as-of-date" type="text" class="bs-input bs-date-text-input" placeholder="DD/MM/YYYY"
+                maxlength="10" [ngModel]="asOfDisplay()" (ngModelChange)="onAsOfDisplayInput($event)"
+                (blur)="onAsOfDisplayBlur()" />
+              <button type="button" class="bs-calendar-btn" aria-label="Open calendar"
+                (click)="asOfNativePicker.showPicker ? asOfNativePicker.showPicker() : asOfNativePicker.click()">
+                <app-icon name="calendar" [size]="15" />
+              </button>
+              <input #asOfNativePicker type="date" class="bs-native-date-hidden" tabindex="-1" aria-hidden="true"
+                [ngModel]="asOfDate()" (ngModelChange)="onAsOfDateChange($event)" />
+            </div>
+            <div class="bs-quick-pills" role="group" aria-label="Quick As-of date presets">
+              <button type="button" class="bs-pill-btn" (click)="applyQuickDatePreset('today')">Today</button>
+              <button type="button" class="bs-pill-btn" (click)="applyQuickDatePreset('last_month_end')">Last
+                Month</button>
+              <button type="button" class="bs-pill-btn" (click)="applyQuickDatePreset('last_quarter_end')">Last
+                Qtr</button>
+              <button type="button" class="bs-pill-btn" (click)="applyQuickDatePreset('last_fy_end')">Prev FY</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bs-control-group">
+          <label for="bs-comparison">Comparison</label>
+          <div class="bs-comparison-wrap">
+            <select id="bs-comparison" class="bs-select" [ngModel]="comparisonPreset()"
+              (ngModelChange)="onComparisonPresetChange($event)">
+              <option value="none">No Comparison</option>
+              <option value="previous_month">Previous Month(s)</option>
+              <option value="previous_quarter">Previous Quarter(s)</option>
+              <option value="previous_year">Previous Year(s)</option>
+              <option value="custom">Custom Cutoff Date</option>
+            </select>
+
+            @if (
+            comparisonPreset() === 'previous_month' ||
+            comparisonPreset() === 'previous_quarter' ||
+            comparisonPreset() === 'previous_year'
+            ) {
+            <select class="bs-select bs-select--compact" aria-label="Number of comparison periods"
+              [ngModel]="comparisonPeriods()" (ngModelChange)="onComparisonPeriodsChange($event)">
+              <option [value]="1">1 Period</option>
+              <option [value]="2">2 Periods</option>
+              <option [value]="3">3 Periods</option>
+            </select>
+            }
+
+            @if (comparisonPreset() === 'custom') {
+            <div class="bs-date-input-wrap bs-date-input-wrap--compact">
+              <input type="text" class="bs-input bs-input--compact bs-date-text-input" placeholder="DD/MM/YYYY"
+                maxlength="10" aria-label="Custom comparison date" [ngModel]="customComparisonDisplay()"
+                (ngModelChange)="onCustomComparisonDisplayInput($event)" (blur)="onCustomComparisonDisplayBlur()" />
+              <button type="button" class="bs-calendar-btn" aria-label="Open comparison calendar"
+                (click)="customNativePicker.showPicker ? customNativePicker.showPicker() : customNativePicker.click()">
+                <app-icon name="calendar" [size]="15" />
+              </button>
+              <input #customNativePicker type="date" class="bs-native-date-hidden" tabindex="-1" aria-hidden="true"
+                [ngModel]="customComparisonDate()" (ngModelChange)="onCustomComparisonDateChange($event)" />
+            </div>
+            }
+          </div>
+        </div>
+
+        <div class="bs-control-group">
+          <label for="bs-fiscal-year">Fiscal Year</label>
+          <select id="bs-fiscal-year" class="bs-select" [ngModel]="fiscalYearStartMonth()"
+            (ngModelChange)="onFiscalYearMonthChange($event)">
+            <option [value]="4">Apr – Mar (Indian FY)</option>
+            <option [value]="1">Jan – Dec (Calendar FY)</option>
+          </select>
+        </div>
+
+        <div class="bs-control-group">
+          <label>Entries Scope</label>
+          <div class="bs-segmented" role="group" aria-label="Entries posting filter">
+            <button type="button" class="bs-seg-btn" [class.is-active]="!includeUnposted()"
+              (click)="setIncludeUnposted(false)">
+              Posted Entries
+            </button>
+            <button type="button" class="bs-seg-btn" [class.is-active]="includeUnposted()"
+              (click)="setIncludeUnposted(true)">
+              Include Unposted
+            </button>
+          </div>
+        </div>
+
+        <div class="bs-control-group bs-control-group--toggle">
+          <label>Display</label>
+          <button type="button" class="bs-toggle-btn" [class.is-active]="hideZeroLines()"
+            (click)="toggleHideZeroLines()">
+            <app-icon name="sliders-horizontal" [size]="14" />
+            <span>{{ hideZeroLines() ? 'Zero Lines Hidden' : 'Hide Zero Lines' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unposted Journal Entries Banner (Odoo 20 Info Bar) -->
+    @if (report(); as rep) {
+    @if (rep.has_unposted_entries && !includeUnposted()) {
+    <div class="bs-info-banner" role="status">
+      <div class="bs-info-banner-content">
+        <app-icon name="info" [size]="18" />
+        <span>
+          There {{ rep.unposted_entries_count === 1 ? 'is' : 'are' }}
+          <strong>{{ rep.unposted_entries_count }}</strong>
+          unposted Journal {{ rep.unposted_entries_count === 1 ? 'Entry' : 'Entries' }}
+          prior or included in this period.
+        </span>
+      </div>
+      <button type="button" class="bs-info-banner-action" (click)="setIncludeUnposted(true)">
+        Include Unposted
+      </button>
+    </div>
+    }
+
+    @if (rep.unbalanced_moves_count > 0) {
+    <div class="bs-warning-banner" role="alert">
+      <app-icon name="alert-triangle" [size]="18" />
+      <span>
+        Warning: {{ rep.unbalanced_moves_count }} posted {{ isClientMode() ? 'station' : 'Admin' }} journal
+        {{ rep.unbalanced_moves_count === 1 ? 'entry is' : 'entries are' }} unbalanced (Debit ≠ Credit).
+      </span>
+    </div>
+    }
+
+    @if (rep.unmapped_accounts && rep.unmapped_accounts.length > 0) {
+    <div class="bs-warning-banner" role="alert">
+      <app-icon name="alert-triangle" [size]="18" />
+      <span>
+        Warning: {{ rep.unmapped_accounts.length }}
+        {{ rep.unmapped_accounts.length === 1 ? 'account type is' : 'account types are' }} not mapped to a
+        Balance Sheet line and may be missing from the totals.
+      </span>
+    </div>
+    }
+    }
+
+    <!-- Executive KPI Strip -->
+    @if (report()) {
+    <div class="bs-kpi-grid">
+      <div class="bs-kpi-card">
+        <span class="bs-kpi-label">Total Assets</span>
+        <span class="bs-kpi-value" [class.is-negative]="isNegative(kpiSummary().totalAssets)">
+          {{ formatKpi(kpiSummary().totalAssets) }}
+        </span>
+      </div>
+
+      <div class="bs-kpi-card">
+        <span class="bs-kpi-label">Total Liabilities</span>
+        <span class="bs-kpi-value" [class.is-negative]="isNegative(kpiSummary().totalLiabilities)">
+          {{ formatKpi(kpiSummary().totalLiabilities) }}
+        </span>
+      </div>
+
+      <div class="bs-kpi-card">
+        <span class="bs-kpi-label">Total Equity</span>
+        <span class="bs-kpi-value" [class.is-negative]="isNegative(kpiSummary().totalEquity)">
+          {{ formatKpi(kpiSummary().totalEquity) }}
+        </span>
+      </div>
+
+      <div class="bs-kpi-card bs-kpi-card--status" [class.is-balanced]="kpiSummary().isBalanced === true"
+        [class.is-unbalanced]="kpiSummary().isBalanced === false"
+        [class.is-unknown]="kpiSummary().isBalanced === null">
+        <span class="bs-kpi-label">Balance Check</span>
+        @if (kpiSummary().isBalanced === null) {
+        <span class="bs-balance-pill is-unknown">
+          <app-icon name="alert-circle" [size]="16" />
+          Not available
+        </span>
+        } @else if (kpiSummary().isBalanced) {
+        <span class="bs-balance-pill is-ok">
+          <app-icon name="check-circle" [size]="16" />
+          Balanced
+        </span>
+        } @else {
+        <span class="bs-balance-pill is-err">
+          <app-icon name="alert-circle" [size]="16" />
+          Unbalanced
+        </span>
+        }
+        <span class="bs-kpi-sub">Difference {{ formatKpi(kpiSummary().balanceDifference) }}</span>
+      </div>
+    </div>
+    }
+
+    <!-- Main Hierarchical Balance Sheet Statement -->
+    <div class="bs-statement-card">
+      @if (isLoading() && !report()) {
+      <app-loader [centered]="true" />
+      } @else if (errorMessage() && !report()) {
+      <div class="bs-empty-state">
+        <app-icon name="alert-circle" [size]="28" />
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="bs-btn bs-btn--primary" (click)="loadBalanceSheet()">
+          Retry
+        </button>
+      </div>
+      } @else if (report()) {
+      <div class="bs-table-scroll" [class.is-refreshing]="isLoading()">
+        <table class="bs-table" aria-label="Admin Balance Sheet">
+          <thead>
+            <tr>
+              <th scope="col" class="bs-col-label">Account / Category</th>
+              @for (col of columns(); track col.key) {
+              <th scope="col" class="bs-col-num" [class.bs-col-num--primary]="col.is_primary">
+                <div class="bs-col-title">As of {{ formatDisplayDate(col.date) }}</div>
+                <div class="bs-col-sub">FY from {{ formatDisplayDate(col.fy_start) }}</div>
+              </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (node of tableRows(); track node.row.key) {
+            <tr class="bs-row" [ngClass]="'bs-row--' + node.row.row_type + ' bs-level-' + node.row.level"
+              [class.bs-row--clickable]="node.foldable"
+              [attr.aria-expanded]="node.foldable ? node.expanded : null"
+              (click)="node.foldable ? toggleGroupRow(node.row) : null">
+              <td class="bs-cell-label">
+                <div class="bs-label-inner" [style.padding-left.px]="node.row.level * 18">
+                  @if (node.foldable) {
+                  <span class="bs-chevron" [class.is-open]="node.expanded">
+                    <app-icon [name]="node.expanded ? 'chevron-down' : 'chevron-right'" [size]="15" />
+                  </span>
+                  } @else if (node.row.row_type === 'account_group') {
+                  <span class="bs-chevron bs-chevron--spacer"></span>
+                  }
+                  <span>{{ node.row.label }}</span>
+                </div>
+              </td>
+
+              @if (node.row.values === null) {
+              <td [attr.colspan]="columns().length"></td>
+              } @else {
+              @for (val of node.row.values; track $index) {
+              <td class="bs-cell-num" [class.is-zero]="isZero(val)" [class.is-negative]="isNegative(val)">
+                {{ formatCurrency(val) }}
+              </td>
+              }
+              }
+            </tr>
+
+            @if (node.hasAccounts && node.expanded) {
+            @for (acct of node.row.accounts; track (acct.account_id ?? acct.code + '_' + $index)) {
+            <tr class="bs-row bs-row--account" (click)="openAccountDrilldown(acct)"
+              title="Click to inspect contributing journal items">
+              <td class="bs-cell-label">
+                <div class="bs-label-inner" [style.padding-left.px]="(node.row.level + 1) * 18 + 16">
+                  @if (acct.code) {
+                  <span class="bs-acct-code">{{ acct.code }}</span>
+                  }
+                  <span class="bs-acct-name">{{ acct.name }}</span>
+                  <span class="bs-drilldown-hint">
+                    <app-icon name="eye" [size]="13" />
+                  </span>
+                </div>
+              </td>
+              @for (val of acct.values; track $index) {
+              <td class="bs-cell-num" [class.is-zero]="isZero(val)" [class.is-negative]="isNegative(val)">
+                {{ formatCurrency(val) }}
+              </td>
+              }
+            </tr>
+            }
+            }
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+    </div>
+  </div>
+
+  <!-- Account / Earnings Ledger Drilldown Drawer -->
+  @if (isDrilldownOpen()) {
+  <aside class="bs-drilldown-panel" aria-label="Account ledger drilldown">
+    <div class="bs-drilldown-header">
+      <div class="bs-drilldown-title-wrap">
+        <div class="bs-drilldown-icon">
+          <app-icon name="file-text" [size]="18" />
+        </div>
+        <div>
+          <h3 class="bs-drilldown-title">
+            @if (activeDrilldownAccount(); as acct) {
+            {{ acct.code ? acct.code + ' · ' : '' }}{{ acct.name }}
+            }
+          </h3>
+          @if (drilldownData(); as dData) {
+          <p class="bs-drilldown-subtitle">
+            @if (dData.fy_start_date) {
+            Period: {{ formatDisplayDate(dData.fy_start_date) }} to {{ formatDisplayDate(dData.as_of_date) }}
+            } @else {
+            Cumulative up to {{ formatDisplayDate(dData.as_of_date) }}
+            }
+            · {{ dData.include_unposted ? 'Posted + Drafts' : 'Posted Only' }}
+          </p>
+          }
+        </div>
+      </div>
+      <button type="button" class="bs-close-btn" aria-label="Close drilldown panel" (click)="closeDrilldown()">
+        <app-icon name="x" [size]="18" />
+      </button>
+    </div>
+
+    <div class="bs-drilldown-body">
+      @if (isDrilldownLoading()) {
+      <app-loader [centered]="true" />
+      } @else if (drilldownData(); as dData) {
+      <div class="bs-drilldown-totals">
+        <div class="bs-dd-stat">
+          <span>Debit</span>
+          <strong>{{ formatCurrency(dData.total_debit) }}</strong>
+        </div>
+        <div class="bs-dd-stat">
+          <span>Credit</span>
+          <strong>{{ formatCurrency(dData.total_credit) }}</strong>
+        </div>
+        <div class="bs-dd-stat">
+          <span>Net Balance</span>
+          <strong [class.is-negative]="isNegative(dData.total_balance)">
+            {{ formatCurrency(dData.total_balance) }}
+          </strong>
+        </div>
+      </div>
+
+      @if (dData.items.length === 0) {
+      <div class="bs-dd-empty">
+        No journal items recorded for this filter.
+      </div>
+      } @else {
+      <div class="bs-dd-table-wrap">
+        <table class="bs-dd-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Entry</th>
+              <th>Partner / Label</th>
+              <th class="text-end">Debit</th>
+              <th class="text-end">Credit</th>
+              <th class="text-end">Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of dData.items; track item.line_id) {
+            <tr>
+              <td class="text-nowrap">{{ formatDisplayDate(item.move_date) }}</td>
+              <td>
+                <button type="button" class="bs-move-link" (click)="navigateToJournalEntry(item.move_id)"
+                  title="Open journal entry details">
+                  <span>{{ item.move_name || item.move_ref || ('#' + item.move_id) }}</span>
+                  <app-icon name="external-link" [size]="12" />
+                </button>
+                <div class="bs-move-meta">
+                  <span>{{ item.move_type }}</span>
+                  <span class="bs-state-badge" [class.is-draft]="item.move_state.toLowerCase() === 'draft'">
+                    {{ item.move_state }}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <div class="bs-dd-partner">{{ item.partner_name || '—' }}</div>
+                @if (item.label) {
+                <div class="bs-dd-label">{{ item.label }}</div>
+                }
+                @if (dData.drilldown_type !== 'account') {
+                <div class="bs-dd-acct-tag">{{ item.account_code }} {{ item.account_name }}</div>
+                }
+              </td>
+              <td class="text-end text-nowrap" [class.is-zero]="isZero(item.debit)">
+                {{ formatCurrency(item.debit) }}
+              </td>
+              <td class="text-end text-nowrap" [class.is-zero]="isZero(item.credit)">
+                {{ formatCurrency(item.credit) }}
+              </td>
+              <td class="text-end text-nowrap fw-semibold" [class.is-negative]="isNegative(item.running_balance)">
+                {{ formatCurrency(item.running_balance) }}
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+      }
+    </div>
+  </aside>
+  }
+</div>

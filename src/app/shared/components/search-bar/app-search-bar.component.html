@@ -1,0 +1,32 @@
+<div class="search-bar" [class.search-bar--bordered]="variant === 'bordered'" [class.search-bar--compact]="compact">
+  <span class="search-icon" aria-hidden="true">
+    <app-icon name="search" [size]="compact ? 16 : 18"></app-icon>
+  </span>
+  <input
+    type="text"
+    [placeholder]="placeholder"
+    [value]="value"
+    (input)="onInput($event)"
+    (focus)="onFocus()"
+    (blur)="closeSuggestions()"
+    (keydown)="onKeyDown($event)"
+    [attr.aria-label]="ariaLabel"
+    autocomplete="off"
+  />
+  @if (value) {
+    <button type="button" class="search-clear-btn" (click)="clear()" aria-label="Clear search">
+      <app-icon name="x" [size]="compact ? 14 : 16"></app-icon>
+    </button>
+  }
+  @if (isSuggestionsOpen() && searchFields.length > 0) {
+    <ul class="search-suggestions" role="listbox">
+      @for (suggestion of getSuggestions(); track suggestion.value; let index = $index) {
+        <li role="option">
+          <button type="button" class="search-suggestion-item" [class.focused]="focusedIndex() === index" (mousedown)="selectField(suggestion)" [title]="suggestion.label">
+            {{ suggestion.label }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

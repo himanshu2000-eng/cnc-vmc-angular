@@ -1,0 +1,138 @@
+<div class="modal-sheet" role="dialog" aria-modal="true">
+    <div class="modal-header">
+        <h3>{{ customer ? 'Update Customer' : 'Create Customer' }}</h3>
+        <button type="button" class="close-btn" (click)="close()" aria-label="Close" [disabled]="isSubmitting()">
+            <app-icon name="x" [size]="22"></app-icon>
+        </button>
+    </div>
+
+    <form class="modal-form" [formGroup]="form" (ngSubmit)="submit($event)">
+        <div class="modal-form-scroll">
+            <div class="modal-form-fields">
+                <div class="user-fields">
+                    <app-logo-upload
+                      formControlName="document"
+                      [required]="!customer"
+                      [existingImageUrl]="existingImageUrl()"
+                      placeholderImage="assets/users/user-dummy.png"
+                    ></app-logo-upload>
+
+                    <div class="field">
+                        <label for="name">Name <span class="text-danger">*</span></label>
+                        <div class="input-with-icon">
+                            <span class="field-icon"><app-icon name="user" [size]="18"></app-icon></span>
+                            <input id="name" type="text" formControlName="name" placeholder="Enter name" />
+                        </div>
+                        @if (form.controls.name.touched && form.controls.name.invalid) {
+                        <span class="field-error">Name is required</span>
+                        }
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email <span class="text-danger">*</span></label>
+                        <div class="input-with-icon">
+                            <span class="field-icon"><app-icon name="mail" [size]="18"></app-icon></span>
+                            <input id="email" type="email" formControlName="email" placeholder="Enter email"
+                                [readonly]="!!customer" />
+                        </div>
+                        @if (form.controls.email.touched && form.controls.email.invalid) {
+                        <span class="field-error">
+                            {{form.controls.email.hasError('required') ? 'Email is required' : 'Enter a valid email'}}
+                        </span>
+                        }
+                    </div>
+
+                    <div class="field">
+                        <label for="mobile">Mobile number</label>
+                        <div class="input-with-icon">
+                            <span class="field-icon"><app-icon name="phone" [size]="18"></app-icon></span>
+                            <input id="mobile" type="tel" inputmode="numeric" placeholder="Enter mobile number"
+                                maxlength="10" formControlName="mobile_number" (input)="onMobileInput($event)" />
+                        </div>
+                        @if (form.controls.mobile_number.touched && form.controls.mobile_number.invalid) {
+                        <span class="field-error">Enter a 10-digit mobile number</span>
+                        }
+                    </div>
+
+                    <div class="field">
+                        <label for="street">Street</label>
+                        <input class="plain-input" id="street" type="text" formControlName="street"
+                            placeholder="Enter street" />
+                    </div>
+
+                    <app-common-dropdown id="customer-state-input" label="State" placeholder="Select state"
+                        emptyMessage="No states available" retryLabel="Failed to load states - retry"
+                        [options]="states()" [selectedLabel]="selectedStateLabel()" [loading]="isStatesLoading()"
+                        [loadFailed]="statesLoadFailed()" formControlName="state_id" (opened)="toggleStateMenu()"
+                        (retry)="retryLoadStates()" />
+
+                    <app-common-dropdown id="customer-city-input" label="City" placeholder="Select city"
+                        emptyMessage="No cities available" retryLabel="Failed to load cities - retry"
+                        [options]="cities()" [selectedLabel]="selectedCityLabel()" [loading]="isCitiesLoading()"
+                        [loadFailed]="citiesLoadFailed()" formControlName="city_id" (opened)="toggleCityMenu()"
+                        (retry)="retryLoadCities()" />
+
+                    <app-common-dropdown
+                      id="customer-receivable-account"
+                      label="Receivable Account"
+                      placeholder="Select receivable account"
+                      emptyMessage="No accounts available"
+                      retryLabel="Failed to load accounts - retry"
+                      [options]="accountOptions()"
+                      [selectedLabel]="receivableAccountLabel()"
+                      [loading]="isAccountsLoading()"
+                      [loadFailed]="accountsLoadFailed()"
+                      formControlName="account_receivable_id"
+                      (opened)="toggleAccountMenu()"
+                      (retry)="retryLoadAccounts()"
+                    />
+
+                    <app-common-dropdown
+                      id="customer-payable-account"
+                      label="Payable Account"
+                      placeholder="Select payable account"
+                      emptyMessage="No accounts available"
+                      retryLabel="Failed to load accounts - retry"
+                      [options]="accountOptions()"
+                      [selectedLabel]="payableAccountLabel()"
+                      [loading]="isAccountsLoading()"
+                      [loadFailed]="accountsLoadFailed()"
+                      formControlName="account_payable_id"
+                      (opened)="toggleAccountMenu()"
+                      (retry)="retryLoadAccounts()"
+                    />
+
+                    <div class="field">
+                        <label>Apply credit</label>
+                        <div class="status-toggle-row">
+                            <span class="status-label">{{ form.controls.apply_credit.value ? 'Yes' : 'No' }}</span>
+                            <button type="button" class="status-switch" [class.on]="form.controls.apply_credit.value"
+                                (click)="toggleApplyCredit()" [attr.aria-pressed]="form.controls.apply_credit.value"
+                                aria-label="Toggle apply credit">
+                                <span class="status-knob"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    @if (form.controls.apply_credit.value) {
+                    <div class="field">
+                        <label for="customer-credit-limit">Credit limit <span class="text-danger">*</span></label>
+                        <input class="plain-input" id="customer-credit-limit" type="number" min="0" step="0.01"
+                            formControlName="credit_limit" placeholder="Enter credit limit" />
+                        @if (form.controls.credit_limit.touched && form.controls.credit_limit.invalid) {
+                        <span class="field-error">Credit limit is required</span>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+                {{ isSubmitting() ? customer ? 'Updating...' : 'Creating...' : customer ? 'Update Customer' :
+                'Create Customer'}}
+            </button>
+        </div>
+    </form>
+</div>

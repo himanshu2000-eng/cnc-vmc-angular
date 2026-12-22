@@ -1,0 +1,50 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="apply-vendor-payment-to-bill-title">
+  <div class="modal-header">
+    <h3 id="apply-vendor-payment-to-bill-title">Apply Payment</h3>
+    <button type="button" class="close-btn" (click)="cancel()" [disabled]="isSubmitting()" aria-label="Close">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="modal-form-scroll">
+      <dl class="invoice-details">
+        <div>
+          <dt>Bill no.</dt>
+          <dd>{{ invoice?.move_name || (invoice ? 'Bill #' + invoice.move_id : '-') }}</dd>
+        </div>
+        <div>
+          <dt>Bill date</dt>
+          <dd>{{ invoice?.move_date || '-' }}</dd>
+        </div>
+        <div>
+          <dt>Bill total</dt>
+          <dd>{{ formatAmount(invoice?.invoice_total) }}</dd>
+        </div>
+        <div>
+          <dt>Outstanding amount</dt>
+          <dd>{{ formatAmount(invoice?.outstanding_amount) }}</dd>
+        </div>
+      </dl>
+
+      <div class="field">
+        <label for="amount">Allocation amount <span class="text-danger">*</span></label>
+        <div class="input-with-icon" [class.is-invalid]="form.controls.amount.touched && form.controls.amount.invalid">
+          <span class="field-icon"><app-icon name="indian-rupee" [size]="18"></app-icon></span>
+          <input id="amount" type="number" min="0.01" step="0.01" formControlName="amount"
+            placeholder="Enter allocation amount" />
+        </div>
+        @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <span class="field-error">Enter an amount from ₹0.01 to {{ formatAmount(maximumAllocationAmount) }}.</span>
+        }
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="cancel-btn" (click)="cancel()" [disabled]="isSubmitting()">Cancel</button>
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting() ? 'Applying...' : 'Apply' }}
+      </button>
+    </div>
+  </form>
+</div>

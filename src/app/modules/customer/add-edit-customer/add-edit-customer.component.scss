@@ -1,0 +1,51 @@
+@use '../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.modal-sheet {
+  width: min(560px, calc(100vw - 2rem));
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.user-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.plain-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 1px solid $border;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  color: $foreground;
+  outline: none;
+
+  &::placeholder {
+    color: $muted-foreground;
+  }
+
+  &:focus {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+  }
+}
+
+@media (max-width: 576px) {
+  .modal-sheet {
+    width: calc(100vw - 1.25rem);
+    max-height: 94vh;
+  }
+
+  .modal-header,
+  .modal-form-scroll,
+  .modal-footer {
+    padding-right: 0.85rem;
+    padding-left: 0.85rem;
+  }
+}

@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+.confirm-dialog {
+  text-align: center;
+
+  .confirm-icon {
+    margin: 0 auto 0.75rem;
+  }
+
+  .confirm-actions {
+    justify-content: center;
+  }
+}

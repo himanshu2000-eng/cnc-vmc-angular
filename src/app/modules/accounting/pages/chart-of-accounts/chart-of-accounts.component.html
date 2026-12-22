@@ -1,0 +1,90 @@
+<div class="main-section">
+  <header class="header">
+    <div class="d-flex">
+      <span class="page-header-icon" aria-hidden="true">
+        <img src="assets/account/charts_of_accounts.png" alt="Chart of Accounts" class="breadcrumb-icon" />
+      </span>
+      <h2 class="font-display ms-2">Chart of Accounts</h2>
+    </div>
+
+    <div class="d-flex account-actions justify-content-end gap-2">
+      <app-search-bar [value]="searchQuery()" (valueChange)="onSearchInput($event)"
+        (fieldChange)="onSearchFieldChange($event)" (searchSubmit)="onSearchSubmit($event)"
+        (clearClick)="onSearchClear()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search accounts" variant="bordered" [compact]="true" />
+      @if (canManageAccounts()) {
+      <button type="button" class="create-btn" (click)="openCreateModal()" aria-label="Add account">
+        <app-icon name="plus" [size]="18"></app-icon>
+        <span>Add Account</span>
+      </button>
+      }
+      <app-history-button />
+    </div>
+  </header>
+
+  <div class="mt-3">
+    @if (isAccountListLoading() && accountsList().length === 0) {
+    <app-loader [centered]="true"></app-loader>
+    } @else {
+    <div class="table-wrap">
+      <table class="w-100" aria-label="Chart of accounts list table">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Code</th>
+            <th scope="col">Name</th>
+            <th scope="col">Account Type</th>
+            @if (canManageAccounts()) {
+            <th scope="col" class="list-actions-head">Action</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @if (accountsList().length === 0) {
+          <tr>
+            <td class="empty-text" [attr.colspan]="canManageAccounts() ? 5 : 4">
+              {{
+              searchQuery().trim()
+              ? 'No accounts match your search.'
+              : 'No accounts configured yet.'
+              }}
+            </td>
+          </tr>
+          } @else {
+          @for (account of accountsList(); track account.id; let rowIndex = $index) {
+          <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+            <td class="list-number-cell">
+              {{ (currentPage() - 1) * (pageSize() === -1 ? 0 : pageSize()) + rowIndex + 1 }}
+            </td>
+            <td class="list-primary-cell">{{ account.code }}</td>
+            <td class="list-primary-cell">{{ account.name }}</td>
+            <td>{{ account.account_type_name }}</td>
+            @if (canManageAccounts()) {
+            <td class="list-actions-cell">
+              <div class="list-actions-wrapper">
+                <button type="button" class="list-edit-btn" (click)="openEditModal(account)"
+                  aria-label="Edit {{ account.name }}">
+                  <app-icon name="pencil" [size]="15"></app-icon>
+                </button>
+                <button type="button" class="list-delete-btn" (click)="openDeleteConfirm(account)"
+                  aria-label="Delete {{ account.name }}">
+                  <app-icon name="trash-2" [size]="15"></app-icon>
+                </button>
+              </div>
+            </td>
+            }
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  @if (totalRecords() > 0) {
+  <app-pagination [totalRecords]="totalRecords()" [pageSize]="pageSize()" [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)" />
+  }
+</div>

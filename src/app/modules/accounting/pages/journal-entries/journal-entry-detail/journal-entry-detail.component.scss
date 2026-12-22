@@ -1,0 +1,34 @@
+@use '../../../../../shared/styles/record-details' as *;
+@use '../../../../../shared/styles/reconciled-items-smart-button';
+
+@include reconciled-items-smart-button.styles;
+
+.journal-entry-detail-page {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.payment-details-content {
+  position: relative;
+  overflow: hidden;
+}
+
+.details-loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.matching-journal-entries {
+  margin-top: 1.1rem;
+}
+
+.reconciliation-candidates-table {
+  min-width: 900px;
+}
+
+.matching-journal-entries-state {
+  min-height: 120px;
+}

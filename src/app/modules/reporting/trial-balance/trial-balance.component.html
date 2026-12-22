@@ -1,0 +1,151 @@
+<div class="tb-page">
+  <div class="tb-header">
+    <div>
+      <div class="d-flex align-items-center gap-2">
+        <h2>Trial Balance</h2>
+        <app-report-info reportId="trial-balance" />
+      </div>
+      <p class="tb-subtitle">
+        {{ mode === 'client' ? 'Your company trial balance' : 'Company-wide trial balance' }}
+        &middot; {{ formatDate(report?.meta?.from_date || fromDate) }} to {{ formatDate(report?.meta?.to_date || toDate) }}
+        <span class="tb-chip" *ngIf="report">{{ report.pagination.total }} account{{ report.pagination.total === 1 ? '' : 's' }}</span>
+      </p>
+    </div>
+    <div class="tb-actions">
+      <button type="button" class="tb-btn" (click)="export('xlsx')" [disabled]="loading" title="Download this trial balance as an Excel workbook" aria-label="Export to Excel">Excel</button>
+      <button type="button" class="tb-btn" (click)="export('pdf')" [disabled]="loading" title="Download this trial balance as a PDF" aria-label="Export to PDF">PDF</button>
+      <button type="button" class="tb-btn" (click)="print()" [disabled]="loading" title="Open a print-friendly version" aria-label="Print trial balance">Print</button>
+    </div>
+  </div>
+
+  <div class="tb-filters">
+    <label class="tb-station" *ngIf="mode === 'client'">Station
+      <app-common-multi-dropdown id="tbStationFilter" placeholder="All accessible stations"
+        emptyMessage="No fuel stations available" [loading]="isStationLoading" [options]="stationOptions()"
+        [showSelectedAsTags]="true" [ngModel]="selectedStationIds()"
+        (ngModelChange)="onStationFilterChange($event)" />
+    </label>
+    <label>From <input type="date" [(ngModel)]="fromDate" (change)="run()" /></label>
+    <label>To <input type="date" [(ngModel)]="toDate" (change)="run()" /></label>
+    <label class="tb-search">Search <input type="text" [(ngModel)]="search" placeholder="Account code or name" (keyup.enter)="run()" (change)="run()" /></label>
+    <label class="tb-check"><input type="checkbox" [(ngModel)]="includeZero" (change)="run()" /> Show zero balances</label>
+  </div>
+
+  <div class="tb-presets">
+    <button type="button" *ngFor="let preset of presets" (click)="applyPreset(preset)">{{ preset.label }}</button>
+  </div>
+
+  <div class="tb-cards" *ngIf="report">
+    <div class="tb-card"><span>Opening Debit</span><strong>{{ money(report.summary.opening_debit) }}</strong></div>
+    <div class="tb-card"><span>Opening Credit</span><strong>{{ money(report.summary.opening_credit) }}</strong></div>
+    <div class="tb-card"><span>Period Debit</span><strong>{{ money(report.summary.period_debit) }}</strong></div>
+    <div class="tb-card"><span>Period Credit</span><strong>{{ money(report.summary.period_credit) }}</strong></div>
+    <div class="tb-card"><span>Closing Debit</span><strong>{{ money(report.summary.closing_debit) }}</strong></div>
+    <div class="tb-card"><span>Closing Credit</span><strong>{{ money(report.summary.closing_credit) }}</strong></div>
+    <div class="tb-card tb-status" [class.tb-ok]="statusTone === 'ok'" [class.tb-bad]="statusTone === 'bad'" [class.tb-neutral]="statusTone === 'neutral'">
+      <span>Status</span>
+      <strong>{{ statusLabel }}</strong>
+      <small *ngIf="statusTone === 'bad'">Difference: {{ money(report.summary.closing_difference) }}</small>
+      <small *ngIf="statusTone === 'neutral'">No journal activity in this period</small>
+    </div>
+  </div>
+
+  <p class="tb-warning" *ngIf="report?.meta?.partial_scope">
+    This is a partial view (company/station scope). Opening, period and closing differences are shown for the visible scope.
+  </p>
+
+  <div class="tb-error" *ngIf="error">{{ error }}</div>
+  <div class="tb-skeleton" *ngIf="loading" aria-busy="true" aria-label="Loading trial balance">
+    <div class="tb-skeleton-bar" *ngFor="let i of [1, 2, 3, 4, 5, 6]"></div>
+  </div>
+
+  <div class="tb-toolbar" *ngIf="report && !loading">
+    <div class="tb-toolbar-meta">
+      <strong>{{ report.pagination.total }} account{{ report.pagination.total === 1 ? '' : 's' }}</strong>
+
+    </div>
+    <button type="button" (click)="refresh()" [disabled]="loading" title="Reload this report">Refresh</button>
+  </div>
+
+  <p class="tb-note" *ngIf="report && !loading && !hasActivity">
+    <strong>No posted journal activity in this period.</strong>
+    {{ report.rows.length ? 'Balances below are carried forward from opening entries.' : 'Try a different date range or post journal entries to see movements.' }}
+  </p>
+
+  <div class="tb-table-wrap" *ngIf="report && !loading">
+    <table class="tb-table">
+      <thead>
+          <tr>
+            <th *ngFor="let column of columns; trackBy: trackByColumnIndex" scope="col" [class.tb-num]="column.numeric">{{ column.label }}</th>
+          </tr>
+        </thead>
+      <tbody>
+        <tr *ngFor="let row of rows; trackBy: trackByRow" (click)="openAccount(row.account)" (keydown.enter)="openAccount(row.account)"
+            [class.tb-clickable]="row.clickable" [attr.tabindex]="row.clickable ? 0 : null">
+            <td *ngFor="let cell of row.cells; trackBy: trackByCell" [class.tb-num]="cell.numeric">{{ cell.text }}</td>
+          </tr>
+        <tr *ngIf="!report.rows.length">
+          <td [attr.colspan]="columns.length" class="tb-empty">
+            <svg class="tb-empty-icon" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M7 3h8l4 4v14H5V3h2Z" stroke-linejoin="round" />
+              <path d="M8 12h8M8 16h5" stroke-linecap="round" />
+            </svg>
+            <strong>No balances for this period</strong>
+            <p *ngIf="!includeZero">Accounts with zero balances are hidden. Show them to see your full chart of accounts.</p>
+            <p *ngIf="includeZero && search">No account matches “{{ search }}”. Try a different code or name.</p>
+            <p *ngIf="includeZero && !search">No accounts or posted activity were found for this date range. Try another period.</p>
+            <div class="tb-empty-actions">
+              <button type="button" class="tb-primary" *ngIf="!includeZero" (click)="showZeroBalances()">Show zero-balance accounts</button>
+              <button type="button" *ngIf="search" (click)="clearSearch()">Clear search</button>
+              <button type="button" (click)="refresh()">Refresh</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4"><strong>Totals</strong></td>
+          <td class="tb-num"><strong>{{ money(report.totals.opening_debit) }}</strong></td>
+          <td class="tb-num"><strong>{{ money(report.totals.opening_credit) }}</strong></td>
+          <td class="tb-num"><strong>{{ money(report.totals.period_debit) }}</strong></td>
+          <td class="tb-num"><strong>{{ money(report.totals.period_credit) }}</strong></td>
+          <td class="tb-num"><strong>{{ money(report.totals.closing_debit) }}</strong></td>
+          <td class="tb-num"><strong>{{ money(report.totals.closing_credit) }}</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+
+
+  <div class="tb-drawer-backdrop" *ngIf="selected" (click)="closeAccount()"></div>
+  <aside class="tb-drawer" *ngIf="selected">
+    <header>
+      <div>
+        <h3>{{ selected.account_code }} — {{ selected.account_name }}</h3>
+        <small>Opening: {{ money(selected.opening_balance) }} &middot; Closing: {{ money(selected.closing_balance) }}</small>
+      </div>
+      <button type="button" (click)="closeAccount()">Close</button>
+    </header>
+    <div class="tb-loading" *ngIf="txLoading">Loading transactions…</div>
+    <div *ngIf="!txLoading && transactions">
+      <table class="tb-table tb-tx">
+        <thead>
+          <tr><th>Date</th><th>Journal</th><th>Ref</th><th>Label</th><th class="tb-num">Debit</th><th class="tb-num">Credit</th><th class="tb-num">Balance</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let tx of transactions.transactions; trackBy: trackByTransaction">
+            <td>{{ tx.date }}</td>
+            <td>{{ tx.journal || tx.move_type }}</td>
+            <td>{{ tx.ref }}</td>
+            <td>{{ tx.label }}</td>
+            <td class="tb-num">{{ money(tx.debit) }}</td>
+            <td class="tb-num">{{ money(tx.credit) }}</td>
+            <td class="tb-num">{{ money(tx.running_balance) }}</td>
+          </tr>
+          <tr *ngIf="!transactions.transactions?.length"><td colspan="7" class="tb-empty">No transactions.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </aside>
+</div>

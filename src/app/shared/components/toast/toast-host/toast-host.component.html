@@ -1,0 +1,8 @@
+<div class="toast-stack">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast" [class]="'toast toast-' + toast.type" (click)="dismiss(toast.id)">
+      <app-icon class="toast-icon" [name]="iconFor(toast.type)" [size]="18"></app-icon>
+      <span class="toast-text">{{ toast.text }}</span>
+    </div>
+  }
+</div>

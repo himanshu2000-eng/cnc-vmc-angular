@@ -1,0 +1,9 @@
+<button
+  type="button"
+  class="history-trigger-btn"
+  (click)="openHistory($event)"
+  [attr.aria-label]="title || 'View History'"
+  [title]="title || 'View Audit History'"
+>
+  <app-icon name="history" [size]="16"></app-icon>
+</button>

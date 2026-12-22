@@ -1,0 +1,548 @@
+<section class="invoice-details-page">
+  @if (isLoading() && !invoice()) {
+  <div class="details-loader"><app-loader [centered]="true"></app-loader></div>
+  } @else if (invoice(); as item) {
+  <header class="header-breadcrumb">
+    @if (subscriptionId && subscriptionNumber) {
+    <app-breadcrumb [showHistory]="false" label="Subscription" [middle]="subscriptionNumber" [detail]="item.name || ('Invoice #' + item.id)"
+      [iconSrc]="'assets/subscription/subscription.png'" iconAlt="" backAriaLabel="Go to subscriptions"
+      (navigate)="backToSubscriptions()" (middleNavigate)="backToSubscription()">
+      <div breadcrumb-actions class="operation-navigation" aria-label="Invoice navigation">
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigatePrevious()"
+          (click)="onPreviousInvoice()" aria-label="Open previous invoice" title="Previous invoice">
+          <app-icon name="chevron-left" [size]="16"></app-icon>
+        </button>
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigateNext()"
+          (click)="onNextInvoice()" aria-label="Open next invoice" title="Next invoice">
+          <app-icon name="chevron-right" [size]="16"></app-icon>
+        </button>
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+    } @else {
+    <app-breadcrumb [showHistory]="false" [label]="origin?.label || 'Invoices'"
+      [middle]="origin?.recordLabel && origin.recordLabel !== item.name ? origin.recordLabel : null"
+      [detail]="item.name || ('Invoice #' + item.id)"
+      [iconSrc]="origin?.iconSrc || 'assets/customer_invoice.png'" iconAlt="" backAriaLabel="Go to invoices list"
+      (navigate)="backToInvoices()" (middleNavigate)="backToOriginRecord()">
+      <div breadcrumb-actions class="operation-navigation" aria-label="Invoice navigation">
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigatePrevious()"
+          (click)="onPreviousInvoice()" aria-label="Open previous invoice" title="Previous invoice">
+          <app-icon name="chevron-left" [size]="16"></app-icon>
+        </button>
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigateNext()"
+          (click)="onNextInvoice()" aria-label="Open next invoice" title="Next invoice">
+          <app-icon name="chevron-right" [size]="16"></app-icon>
+        </button>
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+    }
+  </header>
+
+  <div class="invoice-details-content" [class.invoice-details-content--dropdown-open]="isLineDropdownOpen()">
+    <div class="status-actions" aria-label="Invoice actions">
+      @if (isEditing()) {
+      <button type="button" class="status-action" (click)="saveInlineEdit()" [disabled]="isSaving()">
+        <app-icon name="save" [size]="15"></app-icon>
+        <span>{{ isSaving() ? 'Saving...' : 'Save' }}</span>
+      </button>
+      <button type="button" class="status-action status-action--cancel" (click)="cancelEditing()"
+        [disabled]="isSaving()">
+        <app-icon name="x" [size]="15"></app-icon>
+        <span>Cancel</span>
+      </button>
+      } @else if (isDraft(item.state)) {
+      <button type="button" class="status-action" (click)="startEditing()"
+        [disabled]="isLoading() || isConfirming() || isResettingToDraft()" aria-label="Edit invoice">
+        <app-icon name="pencil" [size]="15"></app-icon>
+        <span>Edit</span>
+      </button>
+      <button type="button" class="status-action" (click)="confirmInvoice()"
+        [disabled]="isLoading() || isConfirming() || isResettingToDraft()" aria-label="Confirm invoice">
+        <app-icon name="check" [size]="15"></app-icon>
+        <span>{{ isConfirming() ? 'Confirming...' : 'Confirm' }}</span>
+      </button>
+      } @else {
+      @if (!isPaid(item.payment_status, item.amount_residual)) {
+      <button type="button" class="status-action" (click)="openRegisterPaymentModal()"
+        [disabled]="isLoading() || isConfirming() || isResettingToDraft()" aria-label="Register payment">
+        <app-icon name="credit-card" [size]="15"></app-icon>
+        <span>Register Payment</span>
+      </button>
+      }
+      <button type="button" class="status-action" (click)="resetToDraft()"
+        [disabled]="isLoading() || isConfirming() || isResettingToDraft()" aria-label="Reset to draft">
+        <app-icon name="refresh-cw" [size]="15"></app-icon>
+        <span>{{ isResettingToDraft() ? 'Resetting...' : 'Reset to Draft' }}</span>
+      </button>
+      }
+
+      @if (!isEditing()) {
+      <button type="button" class="status-action" (click)="printInvoicePdf()"
+        [disabled]="isLoading() || isConfirming() || isResettingToDraft() || isPrintingPdf()" aria-label="Print invoice PDF">
+        <app-icon name="printer" [size]="15"></app-icon>
+        <span>{{ isPrintingPdf() ? 'Printing...' : 'Print PDF' }}</span>
+      </button>
+      <button type="button" class="status-action" (click)="openSendEmailModal()"
+        [disabled]="isLoading() || isConfirming() || isResettingToDraft() || isPrintingPdf()" aria-label="Send email">
+        <app-icon name="mail" [size]="15"></app-icon>
+        <span>Send Email</span>
+      </button>
+      }
+    </div>
+
+    <div class="invoice-status-ribbon-wrapper">
+      <div
+        [class]="'invoice-status-ribbon invoice-status-ribbon--' + getStatusTone(item.state)" role="status"
+        [attr.aria-label]="'Invoice status: ' + getStateLabel(item.state)">
+        {{ getStateLabel(item.state) }}
+      </div>
+    </div>
+
+    <main class="record-content">
+      <section class="record-header">
+        <h1 class="font-display">{{ item.name || 'Invoice' }}</h1>
+      </section>
+
+      <div class="record-information" [formGroup]="editForm" aria-label="Invoice information">
+        <div class="information-column">
+          <div class="information-item">
+            <div class="information-label">Subscription</div>
+            <div class="information-value">
+              @if (isEditing()) {
+              <app-common-dropdown id="invoice-details-subscription" placeholder="Select subscription"
+                emptyMessage="No subscriptions available" [required]="true" [options]="subscriptions()"
+                [selectedLabel]="selectedSubscriptionLabel()" [loading]="isSubscriptionsLoading()"
+                [invalid]="editForm.controls.subscription_id.touched && editForm.controls.subscription_id.invalid"
+                [errorMessage]="editForm.controls.subscription_id.touched && editForm.controls.subscription_id.invalid ? 'Subscription is required' : ''"
+                formControlName="subscription_id" (valueChange)="onSubscriptionSelected($event)" />
+              } @else {
+              <app-entity-link entity="subscription" [id]="item.subscription_id"
+                [label]="item.subscription_name || item.subscription_id" [origin]="subscriptionLinkOrigin()" />
+              }
+            </div>
+          </div>
+          <div class="information-item">
+            <div class="information-label">Customer</div>
+            <div class="information-value">
+              @if (isEditing()) {
+              <app-common-dropdown id="invoice-details-customer" placeholder="Customer"
+                emptyMessage="No customer available" [selectedLabel]="selectedMobileUserLabel()"
+                [loading]="isSubscriptionDealerLoading()" [disabled]="true" formControlName="mobile_user_id" />
+              } @else {
+              <app-entity-link entity="customer" [id]="item.mobile_user_id"
+                [label]="item.mobile_user_name || item.mobile_user_id" [origin]="customerLinkOrigin()" />
+              }
+            </div>
+          </div>
+        </div>
+        <div class="information-column">
+          <div class="information-item">
+            <div class="information-label">Invoice date</div>
+            <div class="information-value">
+              @if (isEditing()) {
+              <input class="inline-edit-control" type="date" formControlName="move_date" aria-label="Invoice date" />
+              } @else {
+              {{ (item.move_date | localDateTime:'d MMM, yyyy') || '-' }}
+              }
+            </div>
+          </div>
+          <div class="information-item">
+            <div class="information-label">Payment Term @if (isEditing()) { <span class="text-danger">*</span> }</div>
+            <div class="information-value">
+              @if (isEditing()) {
+              <app-common-dropdown id="invoice-details-payment-term" placeholder="Select payment term"
+                emptyMessage="No payment terms available" retryLabel="Failed to load payment terms - retry"
+                [options]="paymentTermDropdownOptions()" [selectedLabel]="selectedPaymentTermLabel()"
+                [loading]="isPaymentTermsLoading()" [loadFailed]="paymentTermsLoadFailed()"
+                [invalid]="editForm.controls.payment_term_id.touched && editForm.controls.payment_term_id.invalid"
+                [errorMessage]="editForm.controls.payment_term_id.touched && editForm.controls.payment_term_id.invalid ? 'Payment Term is required' : ''"
+                formControlName="payment_term_id" (retry)="retryLoadPaymentTerms()" />
+              } @else {
+              {{ item.payment_term_name || '-' }}
+              }
+            </div>
+          </div>
+          <div class="information-item">
+            <div class="information-label">Due date</div>
+            <div class="information-value">{{ (item.due_date | localDateTime:'d MMM, yyyy') || '-' }}</div>
+          </div>
+          <div class="information-item">
+            <div class="information-label">Due amount</div>
+            <div class="information-value">{{ formatAmount(item.amount_residual) }}</div>
+          </div>
+          <div class="information-item">
+            <div class="information-label">Payment status</div>
+            <div class="information-value">
+              <span [class]="'payment-status-' + getPaymentStatusTone(item.payment_status)">
+                {{ item.payment_status || '-' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section [formGroup]="editForm" aria-labelledby="invoice-items-title">
+        <div class="items-header">
+          <div class="detail-tabs" role="tablist">
+            <button type="button" class="tab-label" id="invoice-items-title" role="tab" [class.is-active]="activeDetailTab() === 'items'"
+              [attr.aria-selected]="activeDetailTab() === 'items'" (click)="activeDetailTab.set('items')">
+              Items
+            </button>
+            <button type="button" class="tab-label" id="invoice-journal-items-title" role="tab"
+              [class.is-active]="activeDetailTab() === 'journal_items'" [attr.aria-selected]="activeDetailTab() === 'journal_items'"
+              (click)="activeDetailTab.set('journal_items')">
+              Journal Items
+            </button>
+          </div>
+          <div class="items-header-actions">
+            @if (activeDetailTab() === 'items' && isEditing()) {
+            <div class="tax-included-tabs" role="tablist" aria-label="Tax mode">
+              <button type="button" class="tax-included-tab" role="tab" [class.is-active]="!taxIncluded()"
+                [attr.aria-selected]="!taxIncluded()" (click)="setTaxIncluded(false)" [disabled]="isSaving()">Tax
+                Excluded</button>
+              <button type="button" class="tax-included-tab" role="tab" [class.is-active]="taxIncluded()"
+                [attr.aria-selected]="taxIncluded()" (click)="setTaxIncluded(true)" [disabled]="isSaving()">Tax
+                Included</button>
+            </div>
+            <button type="button" class="add-line-btn" (click)="addEditLine()" [disabled]="isSaving()">
+              <app-icon name="plus" [size]="16"></app-icon>Add Product</button>
+            } @else if (activeDetailTab() === 'items') {
+            <div class="tax-included-tabs" aria-label="Tax mode">
+              <span class="tax-included-tab is-active is-readonly">
+                {{ taxIncluded() ? 'Tax included' : 'Tax excluded' }}
+              </span>
+            </div>
+            }
+          </div>
+        </div>
+
+        @if (activeDetailTab() === 'items') {
+        <div class="items-section">
+          @if (isEditing() || item.lines?.length) {
+          <div class="lines-table-wrap">
+            <table class="lines-table" aria-label="Invoice items">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Products</th>
+                  <th>Quantity</th>
+                  <th>Unit price</th>
+                  <th>Taxes</th>
+                  <th>Untaxed amount</th>
+                  <th>Taxes amount</th>
+                  <th>Total amount</th>
+                  @if (isEditing()) { <th>Action</th> }
+                </tr>
+              </thead>
+              @if (isEditing()) {
+              <tbody formArrayName="lines">
+                @for (line of editLines.controls; track $index; let index = $index) {
+                <tr [formGroupName]="index" class="editable-line-row">
+                  <td>{{ index + 1 }}</td>
+                  <td>
+                    <app-common-dropdown [id]="'invoice-details-product-' + index" icon="package"
+                      placeholder="Select product" emptyMessage="No products available"
+                      [options]="productDropdownOptions()" [loading]="isServiceProductsLoading()"
+                      [selectedLabel]="$any(line.get('product_name')?.value)" formControlName="product_id"
+                      (valueChange)="onLineProductSelected(index, $event)"
+                      (openStateChange)="onLineDropdownOpenStateChange($event)" />
+                  </td>
+                  <td>
+                    <input class="line-edit-input" type="number" min="0.001" step="any" formControlName="quantity"
+                      aria-label="Quantity" (input)="onLineQuantityChanged(index, $any($event.target).value)" />
+                  </td>
+                  <td>
+                    <input class="line-edit-input" type="number" min="0" step="0.01" formControlName="price"
+                      aria-label="Unit price" (input)="onLinePriceChanged(index, $any($event.target).value)" />
+                  </td>
+                  <td>
+                    <app-common-multi-dropdown [id]="'invoice-details-taxes-' + index" icon="percent"
+                      placeholder="Select taxes" emptyMessage="No taxes available" [options]="taxDropdownOptions()"
+                      [loading]="isTaxesLoading()" [showSelectedAsTags]="true" formControlName="tax_ids"
+                      (valueChange)="onLineTaxesSelected(index, $event)"
+                      (openStateChange)="onLineDropdownOpenStateChange($event)" />
+                  </td>
+                  <td>{{ formatAmount($any(line.get('amount_untaxed')?.value)) }}</td>
+                  <td>{{ formatAmount($any(line.get('amount_tax')?.value)) }}</td>
+                  <td>{{ formatAmount($any(line.get('amount_total')?.value)) }}</td>
+                  <td>
+                    <button type="button" class="remove-line-btn" (click)="removeEditLine(index)"
+                      [disabled]="isSaving()" [attr.aria-label]="'Remove invoice line ' + (index + 1)">
+                      <app-icon name="trash-2" [size]="16"></app-icon>
+                    </button>
+                  </td>
+                </tr>
+                }
+              </tbody>
+              } @else {
+              <tbody>
+                @for (line of item.lines; track line.id ?? $index; let index = $index) {
+                <tr>
+                  <td>{{ index + 1 }}</td>
+                  <td>{{ getProductName(line) }}</td>
+                  <td>{{ getLineQuantity(line) }}</td>
+                  <td>{{ formatAmount(line.price) }}</td>
+                  <td>
+                    @if (getLineTaxes(line).length) {
+                    <div class="tax-tags">
+                      @for (tax of getLineTaxes(line); track tax.id) {
+                      <span class="tax-tag">{{ tax.name }}
+                        @if (tax.is_vat === true) { <span class="text-muted fw-light ms-1">(VAT)</span> }@if
+                        (tax.percentage !== null && tax.percentage !== undefined)
+                        { ({{ tax.percentage }}%) }</span>
+                      }
+                    </div>
+                    } @else {
+                    <span class="no-tax">-</span>
+                    }
+                  </td>
+                  <td>{{ formatAmount(getLineUntaxedAmount(line)) }}</td>
+                  <td>{{ formatAmount(getLineTaxAmount(line)) }}</td>
+                  <td>{{ formatAmount(getLineTotalAmount(line)) }}</td>
+                </tr>
+                }
+              </tbody>
+              }
+            </table>
+          </div>
+          } @else {
+          <p class="empty-lines">No invoice lines available.</p>
+          }
+        </div>
+        } @else if (activeDetailTab() === 'journal_items') {
+        <div class="items-section">
+          @if (item.journal_items?.length) {
+          <div class="lines-table-wrap">
+            <table class="lines-table lines-table--journal" aria-label="Journal items">
+              <thead>
+                <tr>
+                  <th style="width: 60px;">#</th>
+                  <th class="text-start">Account</th>
+                  <th class="text-start">Description</th>
+                  <th style="width: 160px;">Debit</th>
+                  <th style="width: 160px;">Credit</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (journal of item.journal_items; track journal.id ?? $index; let index = $index) {
+                <tr>
+                  <td>{{ index + 1 }}</td>
+                  <td class="text-start">
+                    <span class="journal-account-name">{{ journal.account_code ? journal.account_code + ' - ' : '' }}{{ journal.account_name || '-' }}</span>
+                  </td>
+                  <td class="text-start">{{ journal.description || journal.name || '-' }}</td>
+                  <td class="journal-amount-debit">{{ formatAmount(journal.debit) }}</td>
+                  <td class="journal-amount-credit">{{ formatAmount(journal.credit) }}</td>
+                </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr class="journal-total-row">
+                  <td colspan="3" class="text-end fw-bold">Total:</td>
+                  <td class="journal-amount-debit fw-bold">{{ formatAmount(getJournalTotalDebit(item.journal_items)) }}</td>
+                  <td class="journal-amount-credit fw-bold">{{ formatAmount(getJournalTotalCredit(item.journal_items)) }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          } @else {
+          <p class="empty-lines">No journal items available.</p>
+          }
+        </div>
+        }
+      </section>
+
+      <section class="available-credits-section" aria-labelledby="available-credits-title">
+        <div class="credits-header d-flex justify-content-between">
+          <div class="d-flex">
+            <span class="credits-icon me-3" aria-hidden="true">
+              <app-icon name="credit-card" [size]="20"></app-icon>
+            </span>
+            <div>
+              <h2 id="available-credits-title">Payment &amp; Credits</h2>
+              <p>Apply available customer payments to this invoice.</p>
+            </div>
+          </div>
+          <button type="button" class="status-action add-payment-action" (click)="openAddPaymentModal()"
+            [disabled]="isDraft(item.state) || isLoading()" aria-label="Add payment for this invoice customer">
+            <app-icon name="plus" [size]="15"></app-icon>
+            <span>Add Payment</span>
+          </button>
+        </div>
+
+        <div class="credit-summary" [class.credit-summary--with-due]="getInvoiceAmountDue() > 0"
+          aria-label="Invoice payment summary">
+          <div>
+            <span>Untaxed amount</span>
+            <strong>{{ formatAmount(getInvoiceUntaxedAmount()) }}</strong>
+          </div>
+          <div class="credit-summary-tax-card">
+            @if (getTaxBreakdown().length) {
+            <button type="button" class="tax-breakdown-info" aria-label="Tax breakdown">
+              <app-icon name="info" [size]="14"></app-icon>
+              <span class="tax-breakdown-tooltip" role="tooltip">
+                @for (tax of getTaxBreakdown(); track tax.id) {
+                <span class="tax-breakdown-tooltip__row">
+                  <span>{{ tax.name }}
+                    @if (tax.is_vat === true) { <span class="text-muted fw-light ms-1">(VAT)</span> }</span>
+                  <strong>{{ formatAmount(tax.amount) }}</strong>
+                </span>
+                }
+              </span>
+            </button>
+            }
+            <span>Taxes</span>
+            <strong>{{ formatAmount(getInvoiceTaxes()) }}</strong>
+          </div>
+          <div>
+            <span>Total</span>
+            <strong>{{ formatAmount(getInvoiceTotal()) }}</strong>
+          </div>
+          <div>
+            <span>Paid</span>
+            <strong>{{ formatAmount(getInvoicePaidAmount()) }}</strong>
+          </div>
+          @if (getInvoiceAmountDue() > 0) {
+          <div class="amount-due">
+            <span>Amount due</span>
+            <strong>{{ formatAmount(getInvoiceAmountDue()) }}</strong>
+          </div>
+          }
+        </div>
+
+        @if (item.payments?.length) {
+        <div class="payment-details" aria-label="Payment details">
+          @for (payment of item.payments; track payment.payment_id) {
+          <div class="payment-pill-item" (click)="openPaymentAllocationDetail(payment)" title="View payment allocation">
+            @if (payment.payment_name) {
+            <span class="payment-pill-name">{{ payment.payment_name }}</span>
+            <span class="payment-pill-sep">-</span>
+            }
+
+            <span class="payment-pill-date">
+              <i class="fa-regular fa-calendar"></i>
+              <span>{{ (payment.payment_date | localDateTime:'d MMM, yyyy') || '-' }}</span>
+            </span>
+
+            <span class="payment-pill-amount">{{ formatAmount(payment.amount_allocated ?? payment.amount) }}</span>
+
+            <button type="button" class="payment-pill-open-btn"
+              (click)="$event.stopPropagation(); openPaymentAllocationDetail(payment)"
+              [disabled]="deletingPaymentRelationId() !== null" aria-label="Open payment details"
+              title="Open payment details">
+              <app-icon name="info" [size]="13"></app-icon>
+            </button>
+          </div>
+          }
+        </div>
+        }
+
+        <div class="available-credits-heading">
+          <div>
+            <h3>Available Credits ({{ availablePayments().length }})</h3>
+            @if (isEditing()) {
+            <p class="save-credit-note">Applied credits will be saved with the invoice changes.</p>
+            }
+          </div>
+          @if (availablePaymentsLoadFailed()) {
+          <button type="button" class="retry-credits-btn" (click)="retryLoadAvailablePayments()">Retry</button>
+          }
+        </div>
+
+        @if (isAvailablePaymentsLoading()) {
+        <p class="credits-message">Loading available credits…</p>
+        } @else if (availablePaymentsLoadFailed()) {
+        <p class="credits-message credits-message--error">Unable to load available credits.</p>
+        } @else if (availablePayments().length) {
+        <div class="available-credits-table-wrap">
+          <table class="available-credits-table" aria-label="Available credits">
+            <thead>
+              <tr>
+                <th scope="col">Payment no.</th>
+                <th scope="col">Payment total</th>
+                <th scope="col">Available amount</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (payment of availablePayments(); track payment.payment_id) {
+              <tr>
+                <td>
+                  <app-entity-link entity="payment" [id]="payment.payment_id"
+                    [label]="payment.payment_name || ('Payment #' + payment.payment_id)" [origin]="paymentLinkOrigin()" />
+                </td>
+                <td>{{ formatAmount(payment.payment_total) }}</td>
+                <td class="available-amount">{{ formatAmount(payment.available_amount) }}</td>
+                <td class="credit-action-cell">
+                  <button type="button" class="apply-credit-btn" (click)="openMakePaymentModal(payment)"
+                    [disabled]="isDraft(item.state) || isSaving() || isLoading() || payment.available_amount <= 0 || payment.default_allocation_amount <= 0">
+                    Apply
+                  </button>
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        } @else {
+        <p class="credits-message">No available credits for this invoice.</p>
+        }
+
+        <div class="available-credits-heading">
+          <div>
+            <h3>Available Bills ({{ availableBills().length }})</h3>
+          </div>
+          @if (availableBillsLoadFailed()) {
+          <button type="button" class="retry-credits-btn" (click)="retryLoadAvailableBills()">Retry</button>
+          }
+        </div>
+
+        @if (isAvailableBillsLoading()) {
+        <p class="credits-message">Loading available bills...</p>
+        } @else if (availableBillsLoadFailed()) {
+        <p class="credits-message credits-message--error">Unable to load available bills.</p>
+        } @else if (availableBills().length) {
+        <div class="available-credits-table-wrap">
+          <table class="available-credits-table" aria-label="Available bills">
+            <thead>
+              <tr>
+                <th scope="col">Bill no.</th>
+                <th scope="col">Bill total</th>
+                <th scope="col">Available amount</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (bill of availableBills(); track bill.id) {
+              <tr>
+                <td>{{ bill.name || bill.ref || '-' }}</td>
+                <td>{{ formatAmount(bill.total_amount) }}</td>
+                <td class="available-amount">{{ formatAmount(bill.outstanding_amount) }}</td>
+                <td class="credit-action-cell">
+                  <button type="button" class="apply-credit-btn" (click)="openBillSettlementModal(bill)"
+                    [disabled]="isDraft(item.state) || isSaving() || isLoading() || !bill.outstanding_amount || getInvoiceAmountDue() <= 0">
+                    Apply
+                  </button>
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        } @else {
+        <p class="credits-message">No available bills for this invoice.</p>
+        }
+
+      </section>
+    </main>
+  </div>
+  } @else {
+  <app-breadcrumb label="Invoices" backAriaLabel="Go to invoices list" (navigate)="backToInvoices()" />
+  <div class="unavailable-card">
+    <h2 class="font-display">Invoice Details Unavailable</h2>
+    <p>Return to the invoice list and select a record to view its details.</p>
+  </div>
+  }
+</section>

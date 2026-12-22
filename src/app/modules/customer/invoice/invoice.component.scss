@@ -1,0 +1,56 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.table-wrap table {
+  min-width: 900px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 720px) {
+  .header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    > .customer-invoice-actions {
+      align-items: stretch;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      width: 100%;
+
+      app-search-bar {
+        display: block;
+        width: 100%;
+      }
+
+      .create-btn,
+      .filter-toggle-btn {
+        margin-left: 0 !important;
+      }
+
+      .create-btn,
+      .filter-toggle-btn {
+        flex: 1 1 calc(50% - 0.25rem);
+        justify-content: center;
+      }
+    }
+  }
+
+  @media (max-width: 360px) {
+    .header > .customer-invoice-actions {
+      flex-direction: column;
+
+      .create-btn,
+      .filter-toggle-btn {
+        flex: 1 1 100%;
+        width: 100%;
+      }
+    }
+  }
+}

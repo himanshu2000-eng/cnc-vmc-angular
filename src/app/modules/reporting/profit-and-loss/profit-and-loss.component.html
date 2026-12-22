@@ -1,0 +1,486 @@
+<div class="main-section pnl-page" [class.pnl-page--drilldown-open]="isDrilldownOpen()">
+  <div class="pnl-main">
+    <div class="pnl-header">
+      <div class="pnl-title">
+        <div class="d-flex align-items-center gap-2">
+          <div class="header-icon">
+            <app-icon name="bar-chart-3" [size]="22" />
+          </div>
+          <div>
+            <h2 class="mb-0">Profit &amp; Loss Statement</h2>
+            <app-report-info reportId="profit-and-loss" />
+            <p class="pnl-subtitle mb-0">
+              {{
+                isAdminMode()
+                  ? 'Admin Accounting · Statement of Financial Performance'
+                  : 'Industry Accounting · Statement of Financial Performance'
+              }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pnl-actions">
+        <app-history-button />
+
+        <button type="button" class="pnl-btn pnl-btn--secondary"
+          [disabled]="isLoading() || foldableRowKeys().length === 0" (click)="toggleUnfoldAll()">
+          <app-icon [name]="isAllUnfolded() ? 'minimize-2' : 'maximize-2'" [size]="15" />
+          <span>{{ isAllUnfolded() ? 'Fold All' : 'Unfold All' }}</span>
+        </button>
+
+        <button type="button" class="pnl-btn pnl-btn--secondary" [disabled]="isLoading()" (click)="loadProfitAndLoss()"
+          title="Refresh Profit &amp; Loss Statement">
+          <app-icon name="refresh-cw" [size]="15" [class.spin]="isLoading()" />
+          <span>Refresh</span>
+        </button>
+
+        <button type="button" class="pnl-btn pnl-btn--primary" [disabled]="isLoading() || isDownloadingPdf() || !report()"
+          (click)="printPdf()">
+          <app-icon [name]="isDownloadingPdf() ? 'refresh-cw' : 'printer'" [size]="15"
+            [class.spin]="isDownloadingPdf()" />
+          <span>{{ isDownloadingPdf() ? 'Printing...' : 'Print PDF' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter & Reporting Controls Toolbar -->
+    <div class="pnl-toolbar">
+      <div class="pnl-toolbar-row">
+        @if (!isAdminMode()) {
+        <div class="pnl-control-group pnl-control-group--station">
+          <label for="pnlStationFilter-trigger">Industry</label>
+          <app-common-multi-dropdown id="pnlStationFilter" placeholder="Select Industry"
+            emptyMessage="No fuel stations available" [loading]="isStationLoading()" [options]="stationOptions()"
+            [showSelectedAsTags]="true" [ngModel]="selectedStationIds()"
+            (ngModelChange)="onStationFilterChange($event)" />
+        </div>
+        }
+
+        <div class="pnl-control-group">
+          <label for="pnlFromDisplay">From Date (DD/MM/YYYY)</label>
+          <div class="pnl-date-picker">
+            <div class="pnl-input-wrap pnl-input-wrap--date">
+              <app-icon name="calendar" [size]="14" />
+              <input id="pnlFromDisplay" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY"
+                [value]="fromDisplay()" (input)="onFromDisplayInput($any($event.target).value)"
+                (blur)="onFromDisplayBlur()" />
+              <button type="button" class="pnl-calendar-trigger" title="Pick From date"
+                (click)="fromNativePicker.showPicker ? fromNativePicker.showPicker() : fromNativePicker.click()">
+                <app-icon name="calendar" [size]="14" />
+              </button>
+              <input #fromNativePicker type="date" class="pnl-hidden-date-input" [value]="fromDate()"
+                (change)="onFromDatePickerChange($any($event.target).value)" aria-label="Pick From date" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pnl-control-group">
+          <label for="pnlToDisplay">To Date (DD/MM/YYYY)</label>
+          <div class="pnl-date-picker">
+            <div class="pnl-input-wrap pnl-input-wrap--date">
+              <app-icon name="calendar" [size]="14" />
+              <input id="pnlToDisplay" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY"
+                [value]="toDisplay()" (input)="onToDisplayInput($any($event.target).value)"
+                (blur)="onToDisplayBlur()" />
+              <button type="button" class="pnl-calendar-trigger" title="Pick To date"
+                (click)="toNativePicker.showPicker ? toNativePicker.showPicker() : toNativePicker.click()">
+                <app-icon name="calendar" [size]="14" />
+              </button>
+              <input #toNativePicker type="date" class="pnl-hidden-date-input" [value]="toDate()"
+                (change)="onToDatePickerChange($any($event.target).value)" aria-label="Pick To date" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pnl-control-group">
+          <label>Quick Period</label>
+          <div class="pnl-presets">
+            <button type="button" class="pnl-chip" (click)="applyPeriodPreset('this_month')">This Month</button>
+            <button type="button" class="pnl-chip" (click)="applyPeriodPreset('last_month')">Last Month</button>
+            <button type="button" class="pnl-chip" (click)="applyPeriodPreset('this_quarter')">This Qtr</button>
+            <button type="button" class="pnl-chip" (click)="applyPeriodPreset('this_fy')">This FY</button>
+            <button type="button" class="pnl-chip" (click)="applyPeriodPreset('last_fy')">Last FY</button>
+          </div>
+        </div>
+
+        <div class="pnl-control-group">
+          <label for="pnlComparisonSelect">Comparison</label>
+          <select id="pnlComparisonSelect" [value]="comparisonPreset()"
+            (change)="onComparisonPresetChange($any($event.target).value)">
+            <option value="none">No Comparison</option>
+            <option value="previous_period">Previous Period</option>
+            <option value="previous_year">Same Period Last Year</option>
+            <option value="custom">Custom Range</option>
+          </select>
+        </div>
+
+        @if (comparisonPreset() === 'previous_period' || comparisonPreset() === 'previous_year') {
+        <div class="pnl-control-group pnl-control-group--compact">
+          <label for="pnlCompPeriods">Periods</label>
+          <select id="pnlCompPeriods" [value]="comparisonPeriods()"
+            (change)="onComparisonPeriodsChange($any($event.target).value)">
+            <option [value]="1">1 Period</option>
+            <option [value]="2">2 Periods</option>
+            <option [value]="3">3 Periods</option>
+          </select>
+        </div>
+        }
+
+        @if (comparisonPreset() === 'custom') {
+        <div class="pnl-control-group">
+          <label for="pnlCustomCompFrom">Compare From</label>
+          <div class="pnl-input-wrap pnl-input-wrap--date">
+            <app-icon name="calendar" [size]="14" />
+            <input id="pnlCustomCompFrom" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY"
+              [value]="customCompFromDisplay()" (input)="onCustomCompFromDisplayInput($any($event.target).value)"
+              (blur)="onCustomCompFromDisplayBlur()" />
+            <button type="button" class="pnl-calendar-trigger" title="Pick comparison From date"
+              (click)="customFromPicker.showPicker ? customFromPicker.showPicker() : customFromPicker.click()">
+              <app-icon name="calendar" [size]="14" />
+            </button>
+            <input #customFromPicker type="date" class="pnl-hidden-date-input" [value]="customCompFromDate()"
+              (change)="onCustomCompFromChange($any($event.target).value)" aria-label="Pick comparison From date" />
+          </div>
+        </div>
+
+        <div class="pnl-control-group">
+          <label for="pnlCustomCompTo">Compare To</label>
+          <div class="pnl-input-wrap pnl-input-wrap--date">
+            <app-icon name="calendar" [size]="14" />
+            <input id="pnlCustomCompTo" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY"
+              [value]="customCompToDisplay()" (input)="onCustomCompToDisplayInput($any($event.target).value)"
+              (blur)="onCustomCompToDisplayBlur()" />
+            <button type="button" class="pnl-calendar-trigger" title="Pick comparison To date"
+              (click)="customToPicker.showPicker ? customToPicker.showPicker() : customToPicker.click()">
+              <app-icon name="calendar" [size]="14" />
+            </button>
+            <input #customToPicker type="date" class="pnl-hidden-date-input" [value]="customCompToDate()"
+              (change)="onCustomCompToChange($any($event.target).value)" aria-label="Pick comparison To date" />
+          </div>
+        </div>
+        }
+
+        <div class="pnl-control-group">
+          <label>Entries Scope</label>
+          <div class="pnl-segmented" role="group" aria-label="Entries posting filter">
+            <button type="button" class="pnl-seg-btn" [class.is-active]="!includeUnposted()"
+              (click)="setIncludeUnposted(false)">
+              Posted Entries
+            </button>
+            <button type="button" class="pnl-seg-btn" [class.is-active]="includeUnposted()"
+              (click)="setIncludeUnposted(true)">
+              Include Unposted
+            </button>
+          </div>
+        </div>
+
+        <div class="pnl-control-group pnl-control-group--toggle">
+          <label>Display</label>
+          <button type="button" class="pnl-toggle-btn" [class.is-active]="hideZeroLines()"
+            (click)="toggleHideZeroLines()">
+            <app-icon name="sliders-horizontal" [size]="14" />
+            <span>{{ hideZeroLines() ? 'Zero Lines Hidden' : 'Hide Zero Lines' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unposted Journal Entries Banner (Odoo 20 Info Bar) -->
+    @if (report(); as rep) {
+    @if (rep.has_unposted_entries && !includeUnposted()) {
+    <div class="pnl-info-banner" role="status">
+      <div class="pnl-info-banner-content">
+        <app-icon name="info" [size]="18" />
+        <span>
+          There {{ rep.unposted_entries_count === 1 ? 'is' : 'are' }}
+          <strong>{{ rep.unposted_entries_count }}</strong>
+          unposted Journal {{ rep.unposted_entries_count === 1 ? 'Entry' : 'Entries' }}
+          prior or included in this period.
+        </span>
+      </div>
+      <button type="button" class="pnl-info-banner-action" (click)="setIncludeUnposted(true)">
+        Include Unposted
+      </button>
+    </div>
+    }
+
+    @if (rep.unbalanced_moves_count > 0) {
+    <div class="pnl-warning-banner" role="alert">
+      <app-icon name="alert-triangle" [size]="18" />
+      <span>
+        Warning: {{ rep.unbalanced_moves_count }} posted {{ isAdminMode() ? 'Admin' : 'station' }} journal
+        {{ rep.unbalanced_moves_count === 1 ? 'entry is' : 'entries are' }} unbalanced (Debit ≠ Credit).
+      </span>
+    </div>
+    }
+    }
+
+    <!-- Executive KPI Strip -->
+    @if (report()) {
+    <div class="pnl-kpi-grid">
+      <div class="pnl-kpi-card">
+        <span class="pnl-kpi-label">Revenue</span>
+        <span class="pnl-kpi-value" [class.is-negative]="isNegative(kpiSummary().revenue)">
+          {{ formatCurrency(kpiSummary().revenue) }}
+        </span>
+      </div>
+
+      <div class="pnl-kpi-card">
+        <span class="pnl-kpi-label">Gross Profit</span>
+        <span class="pnl-kpi-value" [class.is-negative]="isNegative(kpiSummary().grossProfit)">
+          {{ formatCurrency(kpiSummary().grossProfit) }}
+        </span>
+      </div>
+
+      <div class="pnl-kpi-card">
+        <span class="pnl-kpi-label">EBITDA</span>
+        <span class="pnl-kpi-value" [class.is-negative]="isNegative(kpiSummary().ebitda)">
+          {{ formatCurrency(kpiSummary().ebitda) }}
+        </span>
+      </div>
+
+      <div class="pnl-kpi-card">
+        <span class="pnl-kpi-label">Operating Profit</span>
+        <span class="pnl-kpi-value" [class.is-negative]="isNegative(kpiSummary().operatingProfit)">
+          {{ formatCurrency(kpiSummary().operatingProfit) }}
+        </span>
+      </div>
+
+      <div class="pnl-kpi-card">
+        <span class="pnl-kpi-label">Profit Before Tax</span>
+        <span class="pnl-kpi-value" [class.is-negative]="isNegative(kpiSummary().profitBeforeTax)">
+          {{ formatCurrency(kpiSummary().profitBeforeTax) }}
+        </span>
+      </div>
+
+      <div class="pnl-kpi-card pnl-kpi-card--net" [class.is-profit]="!isNegative(kpiSummary().profitAfterTax)"
+        [class.is-loss]="isNegative(kpiSummary().profitAfterTax)">
+        <span class="pnl-kpi-label">Profit After Tax</span>
+        <span class="pnl-kpi-value" [class.is-negative]="isNegative(kpiSummary().profitAfterTax)">
+          {{ formatCurrency(kpiSummary().profitAfterTax) }}
+        </span>
+      </div>
+    </div>
+    }
+
+    @if (errorMessage(); as err) {
+    <div class="pnl-error-card">
+      <app-icon name="alert-circle" [size]="18" />
+      <span>{{ err }}</span>
+    </div>
+    }
+
+    <!-- Odoo 20 Profit &amp; Loss Statement Sheet -->
+    <div class="pnl-sheet-card">
+      <div class="pnl-sheet-meta">
+        <div>
+          <span class="pnl-sheet-meta-title">Profit &amp; Loss Statement</span>
+          <span class="pnl-sheet-meta-date">
+            {{ formatDisplayDate(fromDate()) }} – {{ formatDisplayDate(toDate()) }}
+            · {{ includeUnposted() ? 'Posted + Unposted Entries' : 'Posted Entries Only' }}
+          </span>
+        </div>
+        <span class="pnl-sheet-currency">Currency: INR (₹) · Indian FY (Apr – Mar)</span>
+      </div>
+
+      @if (isLoading() && !report()) {
+      <div class="pnl-loading-state">
+        <app-icon name="refresh-cw" [size]="24" [class.spin]="true" />
+        <span>Computing Profit &amp; Loss Statement from General Ledger...</span>
+      </div>
+      } @else if (report(); as rep) {
+      <div class="pnl-table-wrap">
+        <table class="pnl-table">
+          <thead>
+            <tr>
+              <th class="pnl-col-label">Account / Line Item</th>
+              @for (col of columns(); track col.key) {
+              <th class="pnl-col-amount" [class.is-primary-col]="col.is_primary">
+                <div class="pnl-col-head-title">{{ col.label }}</div>
+                <div class="pnl-col-head-sub">
+                  {{ col.is_primary ? 'Current Period' : 'Comparison' }}
+                </div>
+              </th>
+              }
+            </tr>
+          </thead>
+
+          <tbody>
+            @if (rows().length === 0) {
+            <tr>
+              <td [attr.colspan]="columns().length + 1" class="pnl-empty-state">
+                <app-icon name="file-text" [size]="26" />
+                <div>No non-zero accounts match the selected filters.</div>
+              </td>
+            </tr>
+            } @else {
+            @for (row of rows(); track row.key) {
+            <tr [class]="'pnl-row pnl-row--' + row.row_type + ' pnl-level--' + row.level">
+              <td class="pnl-cell-label">
+                <div class="pnl-label-inner" [style.padding-left.px]="row.level * 18">
+                  @if (row.accounts && row.accounts.length > 0) {
+                  <button type="button" class="pnl-caret-btn" (click)="toggleGroupRow(row)"
+                    [attr.aria-expanded]="isGroupExpanded(row)">
+                    <app-icon [name]="isGroupExpanded(row) ? 'chevron-down' : 'chevron-right'" [size]="15" />
+                  </button>
+                  <button type="button" class="pnl-group-label-btn" (click)="toggleGroupRow(row)">
+                    <span>{{ row.label }}</span>
+                    <span class="pnl-acct-count">({{ row.accounts.length }})</span>
+                  </button>
+                  } @else {
+                  <span class="pnl-caret-spacer"></span>
+                  <span>{{ row.label }}</span>
+                  }
+                </div>
+              </td>
+
+              @for (col of columns(); track col.key; let colIdx = $index) {
+              <td class="pnl-cell-amount" [class.is-primary-col]="col.is_primary">
+                <span class="pnl-amt" [class.is-negative]="isNegative(row.values[colIdx])">
+                  {{ formatCurrency(row.values[colIdx]) }}
+                </span>
+              </td>
+              }
+            </tr>
+
+            @if (row.accounts && row.accounts.length > 0 && isGroupExpanded(row)) {
+            @for (acct of row.accounts; track acct.account_id + '_' + acct.code) {
+            <tr class="pnl-row pnl-row--account" (click)="openAccountDrilldown(acct)">
+              <td class="pnl-cell-label">
+                <div class="pnl-label-inner" [style.padding-left.px]="(row.level + 1) * 18 + 20">
+                  @if (acct.code) {
+                  <span class="pnl-acct-code">{{ acct.code }}</span>
+                  }
+                  <span class="pnl-acct-name">{{ acct.name }}</span>
+                  <span class="pnl-drill-hint">
+                    <app-icon name="eye" [size]="12" />
+                    <span>Ledger</span>
+                  </span>
+                </div>
+              </td>
+
+              @for (col of columns(); track col.key; let colIdx = $index) {
+              <td class="pnl-cell-amount" [class.is-primary-col]="col.is_primary">
+                <span class="pnl-amt" [class.is-negative]="isNegative(acct.values[colIdx])">
+                  {{ formatCurrency(acct.values[colIdx]) }}
+                </span>
+              </td>
+              }
+            </tr>
+            }
+            }
+            }
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+    </div>
+  </div>
+
+  <!-- Journal Items Drilldown Drawer -->
+  @if (isDrilldownOpen()) {
+  <div class="pnl-drawer-backdrop" (click)="closeDrilldown()"></div>
+  <aside class="pnl-drawer" aria-label="Account Journal Items Drilldown">
+    <div class="pnl-drawer-header">
+      <div>
+        <div class="pnl-drawer-eyebrow">General Ledger Breakdown</div>
+        <h3 class="pnl-drawer-title mb-0">
+          @if (activeDrilldownAccount(); as acct) {
+          {{ acct.code ? acct.code + ' · ' : '' }}{{ acct.name }}
+          }
+        </h3>
+        @if (drilldownData(); as dd) {
+        <div class="pnl-drawer-meta">
+          {{ dd.account.type_name || 'Account' }} · Period: {{ formatDisplayDate(dd.from_date) }} –
+          {{ formatDisplayDate(dd.to_date) }} ·
+          {{ dd.total_records }} {{ dd.total_records === 1 ? 'item' : 'items' }}
+        </div>
+        }
+      </div>
+
+      <button type="button" class="pnl-drawer-close" (click)="closeDrilldown()" aria-label="Close drilldown">
+        <app-icon name="x" [size]="18" />
+      </button>
+    </div>
+
+    <div class="pnl-drawer-body">
+      @if (isDrilldownLoading()) {
+      <div class="pnl-loading-state">
+        <app-icon name="refresh-cw" [size]="22" [class.spin]="true" />
+        <span>Loading journal items...</span>
+      </div>
+      } @else if (drilldownData(); as dd) {
+      <div class="pnl-drawer-summary">
+        <div class="pnl-drawer-stat">
+          <span>Total Debit</span>
+          <strong>{{ formatCurrency(dd.total_debit) }}</strong>
+        </div>
+        <div class="pnl-drawer-stat">
+          <span>Total Credit</span>
+          <strong>{{ formatCurrency(dd.total_credit) }}</strong>
+        </div>
+        <div class="pnl-drawer-stat">
+          <span>Net Period Amount</span>
+          <strong [class.is-negative]="isNegative(dd.total_balance)">
+            {{ formatCurrency(dd.total_balance) }}
+          </strong>
+        </div>
+      </div>
+
+      @if (dd.items.length === 0) {
+      <div class="pnl-empty-state">
+        <app-icon name="file-text" [size]="24" />
+        <div>No journal items found in this period.</div>
+      </div>
+      } @else {
+      <div class="pnl-drill-table-wrap">
+        <table class="pnl-drill-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Entry</th>
+              <th>Partner / Label</th>
+              <th class="text-end">Debit</th>
+              <th class="text-end">Credit</th>
+              <th class="text-end">Running</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of dd.items; track item.line_id) {
+            <tr>
+              <td class="text-nowrap">{{ formatDisplayDate(item.move_date) }}</td>
+              <td>
+                <button type="button" class="pnl-move-link" (click)="navigateToJournalEntry(item.move_id)"
+                  title="Open Journal Entry">
+                  <span>{{ item.move_name || ('#' + item.move_id) }}</span>
+                  <app-icon name="external-link" [size]="11" />
+                </button>
+                <div class="pnl-move-sub">
+                  {{ item.move_type }} ·
+                  <span [class.is-draft]="item.move_state === 'draft'">{{ item.move_state }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="pnl-line-label">{{ item.label || item.move_ref || '—' }}</div>
+                @if (item.partner_name) {
+                <div class="pnl-line-partner">{{ item.partner_name }}</div>
+                }
+              </td>
+              <td class="text-end text-nowrap">{{ formatCurrency(item.debit) }}</td>
+              <td class="text-end text-nowrap">{{ formatCurrency(item.credit) }}</td>
+              <td class="text-end text-nowrap" [class.is-negative]="isNegative(item.running_balance)">
+                {{ formatCurrency(item.running_balance) }}
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+      }
+    </div>
+  </aside>
+  }
+</div>

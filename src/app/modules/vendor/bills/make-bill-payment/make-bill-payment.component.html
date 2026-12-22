@@ -1,0 +1,50 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="make-payment-title">
+  <div class="modal-header">
+    <h3 id="make-payment-title">Apply Payment</h3>
+    <button type="button" class="close-btn" (click)="cancel()" [disabled]="isSubmitting()" aria-label="Close">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="modal-form-scroll">
+      <dl class="invoice-details">
+        <div>
+          <dt>Payment no.</dt>
+          <dd>{{ payment.payment_name || '-' }}</dd>
+        </div>
+        <div>
+          <dt>Payment date</dt>
+          <dd>{{ payment.payment_date || '-' }}</dd>
+        </div>
+        <div>
+          <dt>Total payment</dt>
+          <dd>{{ payment.payment_total || '-' }}</dd>
+        </div>
+        <div>
+          <dt>Available amount</dt>
+          <dd>{{ payment.available_amount || '-' }}</dd>
+        </div>
+      </dl>
+
+      <div class="field">
+        <label for="allocation-amount">Allocation amount <span class="req">*</span></label>
+        <div class="input-with-icon" [class.is-invalid]="form.controls.amount.touched && form.controls.amount.invalid">
+          <span class="field-icon"><app-icon name="indian-rupee" [size]="18"></app-icon></span>
+          <input id="allocation-amount" type="number" min="0.01" step="0.01" formControlName="amount"
+            placeholder="Enter allocation amount" />
+        </div>
+        @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <span class="field-error">Enter an amount from ₹0.01 to {{ formatAmount(maximumAllocationAmount) }}.</span>
+        }
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="cancel-btn" (click)="cancel()" [disabled]="isSubmitting()">Cancel</button>
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting() ? 'Applying...' : 'Apply' }}
+      </button>
+    </div>
+  </form>
+</div>

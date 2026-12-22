@@ -1,0 +1,275 @@
+@use '../../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.modal-sheet {
+  display: flex;
+  width: min(1480px, calc(100vw - 2rem));
+  max-height: min(860px, 92vh);
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lines-header,
+.modal-footer {
+  display: flex;
+  align-items: center;
+}
+
+.remove-line-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+}
+
+.modal-form {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.modal-form-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 1.25rem 1.5rem;
+
+  // Only the line table moves when the form scrolls sideways.
+  > :not(.lines-section) {
+    position: sticky;
+    z-index: 2;
+    left: 0;
+  }
+}
+
+// Overrides the global modal `overflow: visible` so the line table can scroll sideways
+// without clipping its dropdown menus.
+:host .modal-form-scroll {
+  overflow-x: auto;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+// Lets the header stick to the scrolling form body instead of the section.
+.lines-section {
+  display: contents;
+}
+
+.lines-header {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid $border;
+
+  h4,
+  p {
+    margin: 0;
+  }
+
+  h4 {
+    color: $primary;
+    font-size: 1rem;
+  }
+
+  p {
+    margin-top: 0.2rem;
+    color: $muted-foreground;
+    font-size: 0.8rem;
+  }
+}
+
+.add-line-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0 0.7rem;
+  border: 1px solid rgba(9, 78, 144, 0.25);
+  border-radius: 8px;
+  background: rgba(9, 78, 144, 0.08);
+  color: $primary;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.line-table-wrap {
+  margin-top: 1rem;
+}
+
+.lines-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1rem;
+  padding: 2rem 1rem;
+  border: 1px dashed $border;
+  border-radius: 12px;
+  background: rgba(9, 78, 144, 0.02);
+  text-align: center;
+
+  p {
+    margin: 0;
+    color: $muted-foreground;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  .add-line-btn {
+    margin-top: 0.75rem;
+  }
+}
+
+.line-table {
+  width: 100%;
+  min-width: 980px;
+  border: 1px solid $border;
+  border-spacing: 0;
+  border-collapse: separate;
+  border-radius: 14px;
+  background: $card;
+  box-sizing: border-box;
+
+  th,
+  td {
+    box-sizing: border-box;
+    padding: 0.65rem 0.45rem;
+    border-bottom: 1px solid $border;
+    vertical-align: top;
+  }
+
+  th {
+    background: $primary;
+    color: $primary-foreground;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+
+    &:first-child { border-top-left-radius: 13px; }
+    &:last-child { border-top-right-radius: 13px; }
+  }
+
+  td:first-child,
+  th:first-child { padding-left: 0.7rem; }
+
+  td:last-child,
+  th:last-child { padding-right: 0.7rem; }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+
+    &:first-child { border-bottom-left-radius: 13px; }
+    &:last-child { border-bottom-right-radius: 13px; }
+  }
+
+  th:nth-child(1) { min-width: 200px; width: 20%; }
+  th:nth-child(2) { min-width: 85px; width: 10%; }
+  th:nth-child(3) { min-width: 120px; width: 14%; }
+  th:nth-child(4) { min-width: 160px; width: 18%; }
+  th:nth-child(5) { min-width: 110px; width: 12%; }
+  th:nth-child(6) { min-width: 100px; width: 11%; }
+  th:nth-child(7) { min-width: 110px; width: 12%; }
+  th:nth-child(8) { min-width: 55px; width: 6%; }
+
+  input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 0.7rem;
+    border: 1px solid $border;
+    border-radius: 12px;
+    outline: none;
+    color: $foreground;
+    font-size: 0.85rem;
+
+    &:focus {
+      border-color: $primary;
+      box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+    }
+
+    &[readonly] {
+      background: rgba(9, 78, 144, 0.04);
+      color: $primary;
+      cursor: default;
+      font-weight: 600;
+    }
+  }
+}
+
+.action-heading,
+.action-cell {
+  text-align: center !important;
+}
+
+.action-cell .remove-line-btn {
+  margin: 9px auto 0;
+}
+
+.remove-line-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 640px) {
+  .modal-sheet {
+    width: calc(100vw - 1rem);
+    max-height: 94vh;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lines-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .lines-header-actions {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    .tax-included-tabs,
+    .add-line-btn {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .tax-included-tab {
+      flex: 1;
+    }
+  }
+
+  .modal-form-scroll,
+  .modal-footer,
+  .modal-header {
+    padding-right: 0.85rem;
+    padding-left: 0.85rem;
+  }
+}

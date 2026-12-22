@@ -1,0 +1,26 @@
+<div class="confirm-dialog" [class.confirm-dialog--warning]="variant === 'warning'" role="dialog" aria-modal="true">
+  <div class="confirm-icon" [class.confirm-icon--primary]="variant === 'primary'"
+    [class.confirm-icon--success]="variant === 'success'"
+    [class.confirm-icon--warning]="variant === 'warning'" aria-hidden="true">
+    <app-icon [name]="iconName" [size]="20"></app-icon>
+  </div>
+  <h3>{{ title }}</h3>
+  @if (message || entityName) {
+  <p class="confirm-message">
+    <span [innerHTML]="message"></span>
+    @if (entityName) {
+      <strong>{{ entityName }}</strong>{{ messageSuffix }}
+    }
+  </p>
+  }
+  <div class="confirm-actions">
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isLoading">
+      {{ cancelLabel }}
+    </button>
+    <button type="button" class="btn-confirm" [class.btn-confirm--primary]="variant === 'primary'"
+      [class.btn-confirm--success]="variant === 'success'"
+      [class.btn-confirm--warning]="variant === 'warning'" (click)="onConfirm()" [disabled]="isLoading">
+      {{ isLoading ? (confirmLabel === 'Delete' ? 'Deleting...' : 'Please wait...') : confirmLabel }}
+    </button>
+  </div>
+</div>

@@ -1,0 +1,58 @@
+<section class="logo-section" aria-label="Logo upload">
+
+  <div class="logo-field">
+    <label class="logo-label">
+      {{ label() }}
+      @if (required()) {
+      <span class="req" aria-hidden="true">*</span>
+      }
+    </label>
+
+    <div class="logo-upload-box" [class.logo-upload-box--disabled]="isDisabled()">
+      <button
+        type="button"
+        class="logo-preview"
+        (click)="openFilePicker()"
+        [disabled]="isDisabled()"
+        [attr.aria-label]="displayPreviewUrl() ? 'Change logo' : 'Upload logo'"
+      >
+        @if (displayPreviewUrl(); as url) {
+        <img [src]="url" alt="Logo preview" class="logo-preview-image" />
+        } @else if (placeholderImage()) {
+        <img [src]="placeholderImage()" alt="" class="logo-preview-image" />
+        } @else {
+        <span class="logo-placeholder" aria-hidden="true">
+          <app-icon name="image" [size]="36"></app-icon>
+        </span>
+        }
+      </button>
+
+      <button
+        type="button"
+        class="logo-camera-btn"
+        (click)="openFilePicker()"
+        [disabled]="isDisabled()"
+        aria-label="Upload logo"
+      >
+        <app-icon name="camera" [size]="16"></app-icon>
+      </button>
+
+      <input
+        #fileInput
+        type="file"
+        class="logo-file-input"
+        accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
+        (change)="onFileSelected($event)"
+        [disabled]="isDisabled()"
+        tabindex="-1"
+        aria-hidden="true"
+      />
+    </div>
+
+    @if (showError()) {
+    <span class="field-error">
+      {{ errorMessage() || (label() + ' is required') }}
+    </span>
+    }
+  </div>
+</section>

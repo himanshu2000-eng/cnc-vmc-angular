@@ -1,0 +1,125 @@
+<div class="report-info">
+  <button
+    #triggerButton
+    type="button"
+    class="report-info__trigger"
+    [attr.aria-label]="'Report information for ' + info().title"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="panelId"
+    (click)="onTriggerClick($event)"
+    (pointerenter)="onTriggerPointerEnter($event)"
+    (pointerleave)="onTriggerPointerLeave($event)"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 11v5"></path>
+      <path d="M12 7.6h.01"></path>
+    </svg>
+  </button>
+
+  <div
+    #popoverPanel
+    class="report-info__panel"
+    [class.report-info__panel--open]="!supportsPopover && isOpen()"
+    [attr.popover]="supportsPopover ? 'manual' : null"
+    [id]="panelId"
+    role="dialog"
+    aria-modal="false"
+    [attr.aria-label]="info().title + ' report information'"
+    tabindex="-1"
+    (pointerenter)="onPanelPointerEnter()"
+    (pointerleave)="onPanelPointerLeave($event)"
+  >
+    <header class="report-info__header">
+      <div class="report-info__header-text">
+        <span class="report-info__eyebrow">Report information</span>
+        <h3 class="report-info__title">{{ info().title }}</h3>
+      </div>
+      <button
+        type="button"
+        class="report-info__close"
+        aria-label="Close report information"
+        (click)="close(true)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12"></path>
+          <path d="M18 6L6 18"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div class="report-info__content">
+      <section class="report-info__section report-info__section--purpose">
+        <div class="report-info__section-heading">
+          <span class="report-info__section-icon">
+            <app-icon name="file-text" [size]="15" />
+          </span>
+          <h4>Purpose</h4>
+        </div>
+        <p class="report-info__purpose">{{ info().purpose }}</p>
+      </section>
+
+      <section class="report-info__section">
+        <div class="report-info__section-heading">
+          <span class="report-info__section-icon">
+            <app-icon name="book-open" [size]="15" />
+          </span>
+          <h4>What it shows</h4>
+        </div>
+        <ul class="report-info__list">
+          @for (item of info().whatItShows; track $index) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </section>
+
+      <section class="report-info__section">
+        <div class="report-info__section-heading">
+          <span class="report-info__section-icon">
+            <app-icon name="bar-chart-3" [size]="15" />
+          </span>
+          <h4>How to interpret</h4>
+        </div>
+        @for (paragraph of info().howToInterpret; track $index) {
+          <p class="report-info__text">{{ paragraph }}</p>
+        }
+        @if (info().equation; as equation) {
+          <div class="report-info__equation">{{ equation }}</div>
+        }
+      </section>
+
+      <section class="report-info__section">
+        <div class="report-info__section-heading">
+          <span class="report-info__section-icon">
+            <app-icon name="calendar" [size]="15" />
+          </span>
+          <h4>When to use</h4>
+        </div>
+        <p class="report-info__text">{{ info().whenToUse }}</p>
+      </section>
+
+      <section class="report-info__section">
+        <div class="report-info__section-heading">
+          <span class="report-info__section-icon report-info__section-icon--example">
+            <app-icon name="fuel" [size]="15" />
+          </span>
+          <h4>Fuel station example</h4>
+        </div>
+        <div class="report-info__example">
+          <span class="report-info__example-icon">
+            <app-icon name="fuel" [size]="16" />
+          </span>
+          <p>{{ info().example }}</p>
+        </div>
+      </section>
+
+      @if (info().note; as note) {
+        <div class="report-info__note" role="note">
+          <app-icon name="alert-triangle" [size]="16" />
+          <p>{{ note }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,131 @@
+<div class="modal-sheet" [class.modal-sheet--dropdown-open]="isLineDropdownOpen()" role="dialog" aria-modal="true" aria-labelledby="add-edit-admin-journal-entry-title">
+  <div class="modal-header">
+    <div class="d-flex align-items-center gap-2">
+      <h3 id="add-edit-admin-journal-entry-title" class="mb-0">
+        {{ isEditMode() ? 'Update Journal Entry' : 'Create Journal Entry' }}
+      </h3>
+    </div>
+    <button type="button" class="close-btn" (click)="close(false)" [disabled]="isSubmitting()" aria-label="Close">
+      <app-icon name="x" [size]="20"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="modal-form-scroll" [class.modal-form-scroll--dropdown-open]="isLineDropdownOpen()">
+      <div class="form-grid">
+        <div class="field">
+          <label for="admin-journal-entry-date">Date <span class="required-star">*</span></label>
+          <div class="input-with-icon">
+            <span class="field-icon"><app-icon name="calendar" [size]="18"></app-icon></span>
+            <input id="admin-journal-entry-date" type="date" formControlName="move_date" required />
+          </div>
+        </div>
+      </div>
+
+      <section class="lines-section" aria-labelledby="admin-journal-lines-title">
+        <div class="lines-header">
+          <div>
+            <h4 id="admin-journal-lines-title">Journal Items</h4>
+          </div>
+          <button type="button" class="add-line-btn" (click)="addLine()" [disabled]="isSubmitting()">
+            <app-icon name="plus" [size]="16"></app-icon>
+            <span>Add Line</span>
+          </button>
+        </div>
+
+        @if (isLoadingOptions()) {
+        <app-loader [centered]="true"></app-loader>
+        } @else {
+        <div class="line-table-wrap" [class.line-table-wrap--dropdown-open]="isLineDropdownOpen()">
+          <table class="line-table" aria-label="Journal entry lines table">
+            <thead>
+              <tr>
+                <th scope="col" class="th-num">#</th>
+                <th scope="col" class="th-account">Account <span class="required-star">*</span></th>
+                <th scope="col" class="th-partner">Partner</th>
+                <th scope="col" class="th-label">Label</th>
+                <th scope="col" class="th-debit text-end">Debit</th>
+                <th scope="col" class="th-credit text-end">Credit</th>
+                <th scope="col" class="th-action text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody formArrayName="lines">
+              @for (line of lines.controls; track $index; let index = $index) {
+              <tr [formGroupName]="index">
+                <td class="td-num">{{ index + 1 }}</td>
+                <td class="td-account">
+                  <app-common-dropdown [id]="'admin-journal-account-' + index"
+                    placeholder="Select account" emptyMessage="No accounts available" [required]="true"
+                    [options]="accountOptions()" [selectedLabel]="getAccountLabel(index)"
+                    [invalid]="line.get('account_id')?.touched && line.get('account_id')?.invalid"
+                    (valueChange)="onAccountSelected(index, $event)"
+                    (openStateChange)="onLineDropdownOpenStateChange($event)" />
+                </td>
+                <td class="td-partner">
+                  <app-common-dropdown [id]="'admin-journal-partner-' + index"
+                    placeholder="Select partner (optional)" emptyMessage="No partners available"
+                    [options]="partnerOptions()" [selectedLabel]="getPartnerLabel(index)"
+                    (valueChange)="onPartnerSelected(index, $event)"
+                    (openStateChange)="onLineDropdownOpenStateChange($event)" />
+                </td>
+                <td class="td-label">
+                  <input type="text" formControlName="name" placeholder="e.g. Cash adjustment" class="line-input" />
+                </td>
+                <td class="td-debit">
+                  <input type="number" min="0" step="0.01" [value]="line.get('debit')?.value"
+                    (input)="onDebitChange(index, $any($event.target).value)" class="line-input text-end font-semibold"
+                    placeholder="0.00" />
+                </td>
+                <td class="td-credit">
+                  <input type="number" min="0" step="0.01" [value]="line.get('credit')?.value"
+                    (input)="onCreditChange(index, $any($event.target).value)" class="line-input text-end font-semibold"
+                    placeholder="0.00" />
+                </td>
+                <td class="td-action text-center">
+                  <button type="button" class="delete-line-btn" (click)="removeLine(index)"
+                    [disabled]="lines.length <= 2 || isSubmitting()" aria-label="Delete line">
+                    <app-icon name="trash-2" [size]="16"></app-icon>
+                  </button>
+                </td>
+              </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td colspan="4" class="text-end fw-bold">Total:</td>
+                <td class="text-end fw-bold">{{ formatAmount(totalDebit()) }}</td>
+                <td class="text-end fw-bold">{{ formatAmount(totalCredit()) }}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="balance-status-bar mt-2">
+          @if (isBalanced()) {
+          <div class="balance-badge balance-badge--matched">
+            <app-icon name="check-circle" [size]="16"></app-icon>
+            <span>Balanced: Debit and Credit are equal ({{ formatAmount(totalDebit()) }})</span>
+          </div>
+          } @else {
+          <div class="balance-badge balance-badge--unbalanced">
+            <app-icon name="alert-circle" [size]="16"></app-icon>
+            <span>Unbalanced: Difference is {{ formatAmount(difference()) }} (Total Debit must equal Total Credit)</span>
+          </div>
+          }
+        </div>
+        }
+      </section>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid || !isBalanced()">
+        @if (isSubmitting()) {
+        <span>{{ isEditMode() ? 'Updating...' : 'Saving...' }}</span>
+        } @else {
+        <span>{{ isEditMode() ? 'Update Journal Entry' : 'Save Journal Entry' }}</span>
+        }
+      </button>
+    </div>
+  </form>
+</div>

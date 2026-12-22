@@ -1,0 +1,153 @@
+<div class="common-dropdown" [class.common-dropdown--open]="isOpen()">
+  @if (label) {
+  <label [for]="triggerId">
+    {{ label }}
+    @if (required) { <span class="common-dropdown__required">*</span> }
+  </label>
+  }
+
+  <div class="common-dropdown__control" [class.common-dropdown__control--opens-up]="opensUp()">
+    @if (isSearchable) {
+    <div class="common-dropdown__trigger common-dropdown__trigger--searchable"
+      [class.common-dropdown__trigger--invalid]="invalid"
+      [class.common-dropdown__trigger--disabled]="isDisabled"
+      (click)="onSearchableTriggerClick($event)">
+      @if (icon) { <app-icon class="common-dropdown__icon" [name]="icon" [size]="18"></app-icon> }
+      @if (!loading && selectedOption; as selectedOptionValue) {
+      <ng-container *ngTemplateOutlet="optionImage; context: { $implicit: selectedOptionValue }"></ng-container>
+      }
+      @if (loading) {
+      <span class="common-dropdown__placeholder">Loading...</span>
+      } @else {
+      <input
+        #inlineSearchInput
+        type="text"
+        class="common-dropdown__inline-input"
+        [id]="triggerId"
+        [disabled]="isDisabled"
+        [placeholder]="placeholder"
+        [value]="searchInputValue()"
+        (focus)="onInlineInputFocus()"
+        (input)="onInlineInput($event)"
+        (keydown)="onInlineInputKeydown($event)"
+        role="combobox"
+        aria-autocomplete="list"
+        [attr.aria-expanded]="isOpen()"
+        [attr.aria-controls]="id + '-menu'"
+        [attr.aria-invalid]="invalid"
+        [attr.aria-describedby]="errorMessage ? errorId : null"
+        autocomplete="off"
+      />
+      }
+      <app-icon class="common-dropdown__chevron" name="chevron-down" [size]="16"></app-icon>
+    </div>
+    } @else {
+    <button #trigger type="button" class="common-dropdown__trigger" [class.common-dropdown__trigger--invalid]="invalid"
+      [disabled]="isDisabled" [id]="triggerId" role="combobox" aria-haspopup="listbox" [attr.aria-expanded]="isOpen()"
+      [attr.aria-controls]="id + '-menu'" [attr.aria-invalid]="invalid"
+      [attr.aria-describedby]="errorMessage ? errorId : null" (click)="toggle($event)" (keydown)="onKeydown($event)"
+    >
+      @if (icon) { <app-icon class="common-dropdown__icon" [name]="icon" [size]="18"></app-icon> }
+      @if (loading) {
+      <span class="common-dropdown__placeholder">Loading...</span>
+      } @else if (selectedOption; as option) {
+      <span class="common-dropdown__selection">
+        @if (showSelectedAsTag) {
+        <span class="common-dropdown__tag">
+          <span>{{ option.name }}</span>
+          <button type="button" class="common-dropdown__tag-clear" (click)="clearSelection($event)" aria-label="Clear selection">
+            <app-icon name="x" [size]="12"></app-icon>
+          </button>
+        </span>
+        } @else {
+        <ng-container *ngTemplateOutlet="optionImage; context: { $implicit: option }"></ng-container>
+        <div class="d-flex align-items-center gap-1">
+          <span>{{ option.name }}</span>
+          @if (option.suffix) { <span class="text-muted">{{ option.suffix }}</span> }
+        </div>
+        @if (option.subtitle) { <small>{{ option.subtitle }}</small> }
+        }
+      </span>
+      } @else if (selectedLabel) {
+      <span class="common-dropdown__selection">
+        @if (showSelectedAsTag) {
+        <span class="common-dropdown__tag">
+          <span>{{ selectedLabel }}</span>
+          <button type="button" class="common-dropdown__tag-clear" (click)="clearSelection($event)" aria-label="Clear selection">
+            <app-icon name="x" [size]="12"></app-icon>
+          </button>
+        </span>
+        } @else {
+        {{ selectedLabel }}
+        }
+      </span>
+      } @else {
+      <span class="common-dropdown__placeholder">{{ placeholder }}</span>
+      }
+      <app-icon class="common-dropdown__chevron" name="chevron-down" [size]="16"></app-icon>
+    </button>
+    }
+
+    @if (isOpen()) {
+    <div class="common-dropdown__menu" [id]="id + '-menu'"
+      [style.max-height.px]="menuMaxHeight()" [attr.aria-labelledby]="label ? null : triggerId">
+      <ul #optionsList class="common-dropdown__options" role="listbox">
+        @if (loading) {
+        <li class="common-dropdown__empty" role="presentation">Loading...</li>
+        } @else if (loadFailed) {
+        <li role="presentation">
+          <button type="button" class="common-dropdown__option common-dropdown__option--retry"
+            (click)="requestRetry($event)">
+            {{ retryLabel }}
+          </button>
+        </li>
+        } @else if (options.length === 0) {
+        <li class="common-dropdown__empty" role="presentation">{{ emptyMessage }}</li>
+        } @else if (filteredOptions().length === 0) {
+        <li class="common-dropdown__empty" role="presentation">No options matching "{{ searchQuery() }}"</li>
+        } @else {
+        @for (option of filteredOptions(); track option.id; let optionIndex = $index) {
+        <li role="option" [attr.aria-selected]="selectedValue() === optionValue(option)">
+          <button type="button" class="common-dropdown__option"
+            [class.common-dropdown__option--custom]="!!optionTemplate"
+            [class.common-dropdown__option--selected]="selectedValue() === optionValue(option)"
+            [class.common-dropdown__option--active]="activeIndex() === optionIndex" [disabled]="option.disabled"
+            (click)="select(option, $event)">
+            @if (optionTemplate) {
+              <ng-container *ngTemplateOutlet="optionTemplate; context: { $implicit: option }"></ng-container>
+            } @else {
+              <div class="common-dropdown__option-content">
+                <ng-container *ngTemplateOutlet="optionImage; context: { $implicit: option }"></ng-container>
+                <div class="common-dropdown__option-text">
+                  <div class="d-flex align-items-center gap-1">
+                    <span>{{ option.name }}</span>
+                    @if (option.suffix) { <span class="text-muted">{{ option.suffix }}</span> }
+                  </div>
+                  @if (option.subtitle) { <small>{{ option.subtitle }}</small> }
+                </div>
+              </div>
+            }
+          </button>
+        </li>
+        }
+        }
+      </ul>
+    </div>
+    }
+  </div>
+
+  @if (errorMessage) {
+  <span class="common-dropdown__error" [id]="errorId">{{ errorMessage }}</span>
+  }
+</div>
+
+<ng-template #optionImage let-option>
+  @if (option?.imageUrl) {
+    @if (hasOptionImage(option)) {
+    <img class="common-dropdown__media" [src]="option.imageUrl" [alt]="option.name" loading="lazy"
+      referrerpolicy="no-referrer" (error)="onOptionImageError(option)" />
+    } @else {
+    <span class="common-dropdown__media common-dropdown__media--fallback" aria-hidden="true">{{ optionInitials(option.name) }}</span>
+    }
+  }
+</ng-template>

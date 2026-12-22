@@ -1,0 +1,129 @@
+@let directMode = directEntryMoveId() !== null;
+<div class="modal-sheet reconciled-journal-items-modal" role="dialog" aria-modal="true"
+  aria-labelledby="reconciled-journal-items-title">
+  <div class="modal-header">
+    <div>
+      <h3 id="reconciled-journal-items-title">Reconciled Items ({{ items().length }})</h3>
+      <p class="mb-0 text-muted">Journal items reconciled with this entry.</p>
+    </div>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close reconciled items">
+      <app-icon name="x" [size]="20"></app-icon>
+    </button>
+  </div>
+
+  <div class="modal-form-scroll">
+    @if (isLoading()) {
+    <div class="reconciled-items-modal-state" role="status">
+      <app-loader [centered]="true"></app-loader>
+    </div>
+    } @else if (error(); as errorMessage) {
+    <div class="reconciled-items-modal-state reconciled-items-modal-state--error" role="alert">
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="status-action" (click)="retry.emit()">
+        <app-icon name="refresh-cw" [size]="15"></app-icon>
+        <span>Retry</span>
+      </button>
+    </div>
+    } @else if (items().length) {
+    <div class="available-credits-table-wrap reconciled-journal-items-table-wrap">
+      <table class="available-credits-table reconciled-journal-items-table" aria-label="Reconciled Journal Items">
+        <thead>
+          <tr>
+            @if (canUnreconcile()) {
+            <th scope="col">
+              @if (directMode) {
+              <input type="checkbox" class="form-check-input" aria-label="Select all eligible journal items"
+                [checked]="allDirectItemsSelected()"
+                [indeterminate]="!allDirectItemsSelected() && selectedAllocationIds().length > 0"
+                [disabled]="isUnreconciling() || !eligibleDirectItems().length"
+                (change)="selectAllDirectItems($any($event.target).checked)" />
+              } @else {
+              Select
+              }
+            </th>
+            }
+            <th scope="col">Date</th>
+            <th scope="col">Journal Entry</th>
+            <th scope="col">Account</th>
+            <th scope="col">Partner</th>
+            @if (directMode) {
+            <th scope="col">Reconciled Amount</th>
+            } @else if (showDescription() || showMatching()) {
+            <th scope="col">Description</th>
+            }
+            <th scope="col">Debit</th>
+            <th scope="col">Credit</th>
+            @if (showMatching()) {
+            <th scope="col">Matching</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.move_line_id) {
+          <tr>
+            @if (canUnreconcile()) {
+            <td>
+              @if (directMode ? item.partial_reconcile_ids?.length : groupUnreconcile || !item.is_related_document) {
+              <input type="checkbox" class="form-check-input"
+                [attr.aria-label]="'Select Journal Item ' + item.move_line_id + ' from ' + (item.journal_entry || item.move_id)"
+                [checked]="selectedLineIds().has(item.move_line_id)" [disabled]="isUnreconciling()"
+                (change)="selectLine(item.move_line_id, $any($event.target).checked)" />
+              }
+            </td>
+            }
+            <td>{{ (item.journal_entry_date | localDateTime:'d MMM, yyyy') || '-' }}</td>
+            <td>{{ item.journal_entry || '-' }}</td>
+            <td>
+              <span class="journal-account-name">
+                {{ item.account_code ? (item.account_code + ' - ' + (item.account_name || '')) : (item.account_name || '-') }}
+              </span>
+            </td>
+            <td>{{ item.partner_name || item.partner_id || '-' }}</td>
+            @if (directMode) {
+            <td>{{ formatAmount(item.amount_reconciled) }}</td>
+            } @else if (showDescription() || showMatching()) {
+            <td>{{ item.description || '-' }}</td>
+            }
+            <td>{{ formatAmount(item.debit) }}</td>
+            <td>{{ formatAmount(item.credit) }}</td>
+            @if (showMatching()) {
+            <td class="align-middle">
+              @if (item.matching_number; as matchingNumber) {
+              <span class="badge rounded-pill matching-badge"
+                [class.matching-badge--partial]="matchingNumber.startsWith('P')">{{ matchingNumber }}</span>
+              }
+            </td>
+            }
+          </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr class="border-top fw-bold">
+            <td class="text-end" [attr.colspan]="4 + (canUnreconcile() ? 1 : 0) + (directMode || showDescription() || showMatching() ? 1 : 0)">
+              Total:
+            </td>
+            <td class="text-end"><span class="visually-hidden">Total Debit </span>{{ formatAmount(totals().debit) }}</td>
+            <td class="text-end"><span class="visually-hidden">Total Credit </span>{{ formatAmount(totals().credit) }}</td>
+            @if (showMatching()) {
+            <td></td>
+            }
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    } @else {
+    <p class="credits-message" role="status">No reconciled Journal Items found.</p>
+    }
+  </div>
+
+  @if ((directMode ? canUnreconcile() && items().length : showUnreconcile()) && !isLoading() && !error()) {
+  <div class="modal-footer">
+    <button type="button" class="btn btn-danger d-inline-flex align-items-center gap-2"
+      [disabled]="isUnreconciling() || (directMode && !selectedAllocationIds().length)"
+      (click)="requestUnreconcile()">
+      <app-icon name="unlink" [size]="16" aria-hidden="true" />
+      <span>{{ isUnreconciling() ? 'Unreconciling…' : 'Unreconcile' }}</span>
+    </button>
+  </div>
+  }
+</div>

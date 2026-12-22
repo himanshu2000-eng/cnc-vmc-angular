@@ -1,0 +1,381 @@
+<div class="main-section partner-ledger-page" [class.partner-ledger-page--preview-open]="isPreviewOpen()">
+  <div class="partner-ledger-main">
+  <header class="header partner-ledger-header">
+    @if (origin) {
+    <div class="partner-ledger-title">
+      <div class="d-flex align-items-center gap-2">
+        <app-breadcrumb [showHistory]="false"
+          [label]="origin.label"
+          detail="Partner Ledger"
+          [iconSrc]="origin.iconSrc || 'assets/vendors.png'"
+          iconAlt="Partner Ledger"
+          backAriaLabel="Go back"
+          (navigate)="backToOrigin()"
+        />
+        <app-report-info reportId="partner-ledger" />
+      </div>
+    </div>
+    } @else {
+    <div class="partner-ledger-title">
+      <div class="d-flex align-items-center">
+        <span class="page-header-icon" aria-hidden="true"><app-icon name="users" [size]="25" /></span>
+        <h2 class="font-display ms-2 mb-0">Partner Ledger</h2>
+        <app-report-info reportId="partner-ledger" />
+      </div>
+      <p class="partner-ledger-subtitle mb-0">
+        Ledger of all customers and vendors, including invoices, bills, and payments.
+      </p>
+    </div>
+    }
+
+    <div class="partner-ledger-period-controls" aria-label="Date range navigation">
+      <button
+        type="button"
+        class="partner-ledger-date-nav-btn prev-period-btn"
+        aria-label="Previous period"
+        title="Previous period"
+        (click)="onPreviousPeriod()"
+      >
+        <app-icon name="arrow-left" [size]="14" />
+        <span class="btn-text">Previous</span>
+      </button>
+
+      <app-date-range-filter
+        #dateFilter
+        class="partner-ledger-date-filter"
+        [showPresetDropdown]="false"
+        initialPreset="this_month"
+        (filterChange)="onDateFilterChange($event)"
+      />
+
+      <button
+        type="button"
+        class="partner-ledger-date-nav-btn next-period-btn"
+        aria-label="Next period"
+        title="Next period"
+        (click)="onNextPeriod()"
+      >
+        <span class="btn-text">Next</span>
+        <app-icon name="arrow-right" [size]="14" />
+      </button>
+      <app-history-button />
+    </div>
+  </header>
+
+  <section class="partner-ledger-filters-row" aria-label="Partner ledger filters">
+    <div class="partner-ledger-filter-group partner-ledger-filter-group--partners">
+      <label for="partner-ledger-partners-trigger">Partners</label>
+      <app-common-multi-dropdown
+        id="partner-ledger-partners"
+        class="partner-ledger-partner-filter"
+        placeholder="Partners"
+        aria-label="Partners filter"
+        icon="users"
+        [options]="partnerOptions()"
+        [ngModel]="partnerSelection()"
+        [loading]="isLoadingPartners()"
+        [searchable]="true"
+        [showSelectionActions]="true"
+        [showSelectedAsTags]="isNavigationPartnerSelection() || !areAllPartnersSelected()"
+        allSelectedLabel="All Partners"
+        selectedCountLabel="Partners Selected"
+        (ngModelChange)="onPartnerIdsChange($event)"
+      />
+    </div>
+
+    <div class="partner-ledger-filter-group partner-ledger-filter-group--account-type">
+      <label for="partner-ledger-filters-trigger">Account Type</label>
+      <app-common-multi-dropdown
+        id="partner-ledger-filters"
+        class="partner-ledger-account-type-filter"
+        placeholder="Filters"
+        aria-label="Account Type filter"
+        icon="list"
+        [options]="accountTypeOptions"
+        [ngModel]="accountTypeSelection()"
+        [displayLabel]="accountTypeFilterLabel()"
+        [showSelectedAsTags]="false"
+        (ngModelChange)="onLedgerFiltersChange($event, 'account-type')"
+      />
+    </div>
+
+    <div class="partner-ledger-filter-group partner-ledger-filter-group--display">
+      <label for="partner-ledger-display-trigger">Ledger Options</label>
+      <app-common-multi-dropdown
+        id="partner-ledger-display"
+        class="partner-ledger-display-filter"
+        placeholder="Ledger Options"
+        aria-label="Ledger options"
+        icon="sliders-horizontal"
+        [options]="displayOptions"
+        [ngModel]="displaySelection()"
+        [showSelectedAsTags]="true"
+        (ngModelChange)="onLedgerFiltersChange($event, 'display')"
+      />
+    </div>
+  </section>
+
+  <section class="partner-ledger-summary" aria-label="Partner ledger totals">
+    <article class="partner-summary-card partner-summary-card--debit">
+      <span class="partner-summary-icon"><app-icon name="file-text" [size]="27" /></span>
+      <div>
+        <div class="partner-summary-label">Total Debit</div>
+        <div class="partner-summary-value">₹ {{ grandTotal().total_debit | number: '1.2-2' }}</div>
+      </div>
+    </article>
+
+    <article class="partner-summary-card partner-summary-card--credit">
+      <span class="partner-summary-icon"><app-icon name="file-text" [size]="27" /></span>
+      <div>
+        <div class="partner-summary-label">Total Credit</div>
+        <div class="partner-summary-value">₹ {{ grandTotal().total_credit | number: '1.2-2' }}</div>
+      </div>
+    </article>
+
+    <article class="partner-summary-card partner-summary-card--balance">
+      <span class="partner-summary-icon"><app-icon name="indian-rupee" [size]="27" /></span>
+      <div>
+        <div class="partner-summary-label">Net Balance</div>
+        <div class="partner-summary-value" [class.balance-negative]="grandTotal().balance < 0">
+          ₹ {{ grandTotal().balance | number: '1.2-2' }}
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="partner-ledger-section" aria-label="Partner account ledger">
+    <div class="partner-ledger-ledger-heading">
+      <div class="partner-ledger-ledger-tab">
+        <app-icon name="file-text" [size]="15" />
+        <span>Ledger</span>
+      </div>
+      @if (hasSinglePartnerSelected() && groups().length === 1) {
+      <button
+        type="button"
+        class="partner-ledger-report-download-btn"
+        aria-label="Download partner ledger PDF"
+        title="Download PDF"
+        [disabled]="downloadingPartnerId() !== null"
+        (click)="downloadPartnerLedgerReport(groups()[0])"
+      >
+        <app-icon
+          [name]="isDownloadingPartnerReport(groups()[0].partner_id) ? 'refresh-cw' : 'download'"
+          [size]="16"
+          [class.spin]="isDownloadingPartnerReport(groups()[0].partner_id)"
+        />
+      </button>
+      }
+    </div>
+
+    @if (isLoading() && groups().length === 0) {
+      <app-loader [centered]="true" />
+    } @else {
+      <div class="partner-transaction-table-wrap">
+        <table class="partner-transaction-table" aria-label="Partner ledger transactions">
+          <colgroup>
+            <col class="partner-transaction-column--date" />
+            <col class="partner-transaction-column--reference" />
+            <col class="partner-transaction-column--type" />
+            <col class="partner-transaction-column--account" />
+            <col class="partner-transaction-column--due-date" />
+            <col class="partner-transaction-column--debit" />
+            <col class="partner-transaction-column--credit" />
+            <col class="partner-transaction-column--balance" />
+            <col class="partner-transaction-column--pdf" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col" class="text-center">Date</th>
+              <th scope="col" class="text-center">Reference</th>
+              <th scope="col" class="text-center">Transaction Type</th>
+              <th scope="col" class="text-center">Account</th>
+              <th scope="col" class="text-center">Due date</th>
+              <th scope="col" class="text-end">Debit</th>
+              <th scope="col" class="text-end">Credit</th>
+              <th scope="col" class="text-end">Balance</th>
+              <th scope="col" class="text-center partner-pdf-col">PDF</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (groups().length === 0) {
+              <tr>
+                <td class="partner-ledger-empty-cell" colspan="9">
+                  <div class="partner-ledger-empty">
+                    No records available.
+                  </div>
+                </td>
+              </tr>
+            }
+            @for (group of groups(); track groupKey(group)) {
+              @if (!hasSinglePartnerSelected()) {
+                <tr class="partner-group-row" [class.partner-group--expanded]="isExpanded(group)">
+                  <th
+                    scope="rowgroup"
+                    [attr.colspan]="isExpanded(group) ? 8 : 5"
+                    class="partner-group-header-cell"
+                  >
+                    <button
+                      type="button"
+                      class="partner-group-heading"
+                      [attr.aria-expanded]="isExpanded(group)"
+                      (click)="toggleGroup(group)"
+                    >
+                      <span class="partner-group-leading">
+                        <app-icon
+                          name="chevron-down"
+                          [size]="17"
+                          class="partner-group-chevron"
+                          [class.partner-group-chevron--expanded]="isExpanded(group)"
+                        />
+                        <app-icon name="user" [size]="20" class="partner-avatar-icon" />
+                        <span class="partner-name">{{ group.partner_name || 'Unnamed partner' }}</span>
+                      </span>
+                    </button>
+                  </th>
+                  @if (!isExpanded(group)) {
+                    <td class="partner-group-collapsed-value text-end">
+                      ₹ {{ group.subtotal.total_debit | number: '1.2-2' }}
+                    </td>
+                    <td class="partner-group-collapsed-value text-end">
+                      ₹ {{ group.subtotal.total_credit | number: '1.2-2' }}
+                    </td>
+                    <td
+                      class="partner-group-collapsed-value text-end transaction-balance"
+                      [class.balance-negative]="group.subtotal.balance < 0"
+                    >
+                      ₹ {{ group.subtotal.balance | number: '1.2-2' }}
+                    </td>
+                  }
+                  <td class="text-center partner-pdf-cell">
+                    <button
+                      type="button"
+                      class="partner-ledger-report-download-btn"
+                      aria-label="Download partner ledger PDF"
+                      title="Download PDF"
+                      [disabled]="downloadingPartnerId() !== null"
+                      (click)="downloadPartnerLedgerReport(group, $event)"
+                    >
+                      <app-icon
+                        [name]="isDownloadingPartnerReport(group.partner_id) ? 'refresh-cw' : 'download'"
+                        [size]="16"
+                        [class.spin]="isDownloadingPartnerReport(group.partner_id)"
+                      />
+                    </button>
+                  </td>
+                </tr>
+              }
+
+              @if (isExpanded(group) || hasSinglePartnerSelected()) {
+                @if (group.initial_balance !== 0) {
+                  <tr class="partner-opening-balance-row">
+                    <td class="text-center"></td>
+                    <td class="partner-opening-balance-label text-center">Initial Balance</td>
+                    <td class="text-center"></td>
+                    <td class="text-center"></td>
+                    <td class="text-center"></td>
+                    <td class="text-end"></td>
+                    <td class="text-end"></td>
+                    <td class="text-end transaction-balance" [class.balance-negative]="group.initial_balance < 0">
+                      ₹ {{ group.initial_balance | number: '1.2-2' }}
+                    </td>
+                    <td class="partner-pdf-cell"></td>
+                  </tr>
+                }
+                @for (transaction of group.transactions; track transaction.move_line_id) {
+                  <tr [class.partner-transaction-row--selected]="selectedPreviewMoveId() === transaction.move_id">
+                    <td class="text-center">{{ transaction.date ? (transaction.date | localDateTime: 'd MMM, yyyy') : '—' }}</td>
+                    <td class="transaction-reference text-center" [attr.title]="transaction.reference || '—'">
+                      @if (transaction.move_id) {
+                      <button
+                        type="button"
+                        class="transaction-reference-link"
+                        (click)="openTransactionPreview(transaction)"
+                      >
+                        {{ transaction.reference || '—' }}
+                      </button>
+                      } @else {
+                      {{ transaction.reference || '—' }}
+                      }
+                    </td>
+                    <td class="text-center">{{ transaction.transaction_type_display || '—' }}</td>
+                    <td class="partner-account-cell text-center">
+                      <span class="partner-account-code">{{ transaction.account_code || '—' }}</span>
+                      @if (transaction.account_name) {
+                        <small class="partner-account-name">{{ transaction.account_name }}</small>
+                      }
+                    </td>
+                    <td class="text-center">{{ transaction.due_date ? (transaction.due_date | localDateTime: 'd MMM, yyyy') : '—' }}</td>
+                    <td class="text-end">₹ {{ transaction.debit | number: '1.2-2' }}</td>
+                    <td class="text-end">₹ {{ transaction.credit | number: '1.2-2' }}</td>
+                    <td class="text-end transaction-balance" [class.balance-negative]="transaction.balance < 0">
+                      ₹ {{ transaction.balance | number: '1.2-2' }}
+                    </td>
+                    <td class="partner-pdf-cell"></td>
+                  </tr>
+                }
+                @if (!hasSinglePartnerSelected()) {
+                  <tr class="partner-subtotal-row">
+                    <th scope="row" colspan="5" class="partner-subtotal-label">Partner Subtotal</th>
+                    <td class="text-end">₹ {{ group.subtotal.total_debit | number: '1.2-2' }}</td>
+                    <td class="text-end">₹ {{ group.subtotal.total_credit | number: '1.2-2' }}</td>
+                    <td class="text-end transaction-balance" [class.balance-negative]="group.subtotal.balance < 0">
+                      ₹ {{ group.subtotal.balance | number: '1.2-2' }}
+                    </td>
+                    <td class="partner-pdf-cell"></td>
+                  </tr>
+                }
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+  </div>
+
+  @if (isPreviewOpen()) {
+  <aside class="partner-ledger-preview-panel" aria-label="Transaction document preview">
+    <header class="partner-ledger-preview-header">
+      <div class="partner-ledger-preview-title-wrap">
+        <app-icon name="file-text" [size]="18" />
+        <div>
+          <h3 class="partner-ledger-preview-title">{{ previewTitle() }}</h3>
+          <p class="partner-ledger-preview-subtitle">Document preview</p>
+        </div>
+      </div>
+      <div class="partner-ledger-preview-actions">
+        <button
+          type="button"
+          class="partner-ledger-preview-action"
+          aria-label="Download PDF"
+          title="Download PDF"
+          [disabled]="isPreviewLoading() || isDownloadingPdf() || !selectedPreviewMoveId()"
+          (click)="downloadTransactionPdf()"
+        >
+          <app-icon [name]="isDownloadingPdf() ? 'refresh-cw' : 'download'" [size]="18" [class.spin]="isDownloadingPdf()" />
+        </button>
+        <button
+          type="button"
+          class="partner-ledger-preview-action"
+          aria-label="Close preview"
+          (click)="closeTransactionPreview()"
+        >
+          <app-icon name="x" [size]="18" />
+        </button>
+      </div>
+    </header>
+
+    <div class="partner-ledger-preview-body">
+      @if (isPreviewLoading()) {
+      <div class="partner-ledger-preview-loading">
+        <app-loader [centered]="true" />
+      </div>
+      } @else if (previewHtml(); as html) {
+      <iframe [srcdoc]="html" class="partner-ledger-preview-frame" title="Transaction document preview"></iframe>
+      } @else {
+      <div class="partner-ledger-preview-empty">Preview unavailable.</div>
+      }
+    </div>
+  </aside>
+  }
+</div>

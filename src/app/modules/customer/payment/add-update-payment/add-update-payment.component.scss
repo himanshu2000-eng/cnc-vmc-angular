@@ -1,0 +1,135 @@
+:host {
+  display: block;
+}
+
+.modal-sheet {
+  width: min(620px, calc(100vw - 2rem));
+  max-height: min(620px, 92vh);
+}
+
+.modal-form {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.modal-form-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem;
+}
+
+.payment-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.payment-direction-field,
+#payment-customer {
+  grid-column: 1 / -1;
+}
+
+.payment-direction-radios {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.direction-radio-card {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-radius: 8px;
+  background: var(--bg-card, #ffffff);
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s ease-in-out;
+  user-select: none;
+
+  input[type='radio'] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+  }
+
+  .custom-radio-circle {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border-light, #cbd5e1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s ease-in-out;
+
+    &::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: transparent;
+      transition: background 0.15s ease-in-out;
+    }
+  }
+
+  .direction-label {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-primary, #1e293b);
+  }
+
+  &:hover {
+    border-color: rgba(9, 78, 144, 0.4);
+    background: #f8fafc;
+  }
+
+  &.selected {
+    border-color: var(--brand-blue, #094e90);
+    background: rgba(9, 78, 144, 0.05);
+
+    .custom-radio-circle {
+      border-color: var(--brand-blue, #094e90);
+
+      &::after {
+        background: var(--brand-blue, #094e90);
+      }
+    }
+
+    .direction-label {
+      color: var(--brand-blue, #094e90);
+      font-weight: 600;
+    }
+  }
+}
+
+.modal-footer {
+  display: flex;
+  gap: 0.75rem;
+
+  .submit-btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .payment-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-direction-field,
+  #payment-customer {
+    grid-column: auto;
+  }
+
+  .modal-form-scroll {
+    padding: 1rem;
+  }
+}

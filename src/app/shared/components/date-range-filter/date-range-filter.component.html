@@ -1,0 +1,130 @@
+<div class="split-date-container" #container>
+  @if (label) {
+    <label class="split-date-label" [for]="id">{{ label }}</label>
+  }
+  <div
+    class="split-date-picker"
+    [class.split-date-picker--open]="isOpenPresets() || isOpenCustom()"
+    [class.split-date-picker--active]="isFilterActive()"
+    [class.split-date-picker--single]="!showPresetDropdown || singleDate"
+  >
+    <!-- Left Segment: Preset dropdown trigger (e.g. "Last 7 days ∨" / "This Week ∨") -->
+    @if (showPresetDropdown && !singleDate) {
+      <button
+        type="button"
+        [id]="id"
+        class="split-date-picker__preset"
+        [class.split-date-picker__preset--open]="isOpenPresets()"
+        (click)="togglePresets()"
+        [attr.aria-expanded]="isOpenPresets()"
+        title="Select date preset"
+      >
+        <span class="split-date-picker__preset-text">{{ presetDisplayLabel() }}</span>
+        <span class="split-date-picker__chevron" aria-hidden="true">
+          <app-icon name="chevron-down" [size]="14"></app-icon>
+        </span>
+      </button>
+    }
+
+    <!-- Right Segment: Calendar icon + Date range text (e.g. "📅 Sep 05 - Oct 15 2025") -->
+    <button
+      type="button"
+      class="split-date-picker__range"
+      [class.split-date-picker__range--open]="isOpenCustom()"
+      [class.split-date-picker__range--static]="!allowCustomRange"
+      [attr.aria-disabled]="!allowCustomRange"
+      (click)="toggleCustom()"
+      [title]="!allowCustomRange ? 'Reporting period' : (singleDate ? 'Click to pick a date' : 'Click to pick custom date range')"
+    >
+      <span class="split-date-picker__icon" aria-hidden="true">
+        <app-icon name="calendar" [size]="15"></app-icon>
+      </span>
+      <span class="split-date-picker__range-text">{{ rangeDisplayLabel() }}</span>
+
+      <!-- Clear (x) button when filter is active -->
+      @if (isFilterActive() && allowCustomRange && !singleDate) {
+        <span
+          role="button"
+          tabindex="0"
+          class="split-date-picker__clear"
+          (click)="clearFilter($event); $event.stopPropagation()"
+          (keydown.enter)="clearFilter($event); $event.stopPropagation()"
+          title="Clear date filter"
+          aria-label="Clear date filter"
+        >
+          <app-icon name="x" [size]="12"></app-icon>
+        </span>
+      }
+    </button>
+  </div>
+
+  <!-- 1. Preset Dropdown Menu (ONLY the presets as requested by user) -->
+  @if (isOpenPresets() && showPresetDropdown && !singleDate) {
+    <div class="preset-dropdown-menu" role="menu" aria-label="Date Presets">
+      @for (option of presetOptions; track option.value) {
+        <button
+          type="button"
+          class="preset-dropdown-item"
+          [class.preset-dropdown-item--active]="selectedPreset() === option.value"
+          (click)="onPresetClick(option.value)"
+          role="menuitem"
+        >
+          <span>{{ option.label }}</span>
+          @if (selectedPreset() === option.value) {
+            <app-icon name="check" [size]="15" class="preset-dropdown-item__check"></app-icon>
+          }
+        </button>
+      }
+    </div>
+  }
+
+  <!-- 2. Custom Date Popover (single date or From/To range) -->
+  @if (isOpenCustom() && allowCustomRange) {
+    <div
+      class="custom-date-menu"
+      role="dialog"
+      [attr.aria-label]="singleDate ? 'Select Date' : 'Custom Date Range'"
+    >
+      <div class="custom-date-menu__fields" [class.custom-date-menu__fields--single]="singleDate">
+        @if (singleDate) {
+          <div class="custom-date-menu__field">
+            <label [for]="id + '-date'">Select Date</label>
+            <input
+              type="date"
+              [id]="id + '-date'"
+              class="custom-date-menu__input"
+              [value]="localFrom()"
+              (change)="onSingleDateChange($event)"
+            />
+          </div>
+        } @else {
+          <div class="custom-date-menu__field">
+            <label [for]="id + '-from'">From Date</label>
+            <input
+              type="date"
+              [id]="id + '-from'"
+              class="custom-date-menu__input"
+              [value]="localFrom()"
+              (input)="onFromDateChange($event)"
+              (change)="onFromDateChange($event)"
+            />
+          </div>
+          <div class="custom-date-menu__field">
+            <label [for]="id + '-to'">To Date</label>
+            <input
+              type="date"
+              [id]="id + '-to'"
+              class="custom-date-menu__input"
+              [value]="localTo()"
+              (input)="onToDateChange($event)"
+              (change)="onToDateChange($event)"
+            />
+          </div>
+        }
+      </div>
+      <div class="custom-date-menu__actions">
+        <button type="button" class="custom-date-menu__done" (click)="closeAll()">Done</button>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,349 @@
+@use '../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.split-date-container {
+  position: relative;
+  display: inline-block;
+
+  @media (max-width: 768px) {
+    display: block;
+    width: 100%;
+  }
+}
+
+.split-date-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: $foreground;
+  margin-bottom: 0.35rem;
+}
+
+/* Main Split Control: Exactly 48px height and 12px radius matching project filters */
+.split-date-picker {
+  display: inline-flex;
+  align-items: stretch;
+  height: 48px;
+  min-height: 48px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+  box-sizing: border-box;
+
+  @media (max-width: 768px) {
+    display: flex;
+    width: 100%;
+
+    .split-date-picker__preset {
+      flex-shrink: 0;
+    }
+
+    .split-date-picker__range {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  &:hover,
+  &--open {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+  }
+
+  &--active {
+    border-color: $primary;
+
+    .split-date-picker__icon {
+      color: $primary;
+    }
+  }
+
+  &--single {
+    .split-date-picker__range {
+      border-radius: 11px;
+    }
+  }
+
+  /* Left Segment: Preset selector */
+  &__preset {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    padding: 0 14px;
+    background: transparent;
+    border: none;
+    border-right: 1px solid $border;
+    border-radius: 11px 0 0 11px;
+    color: $foreground;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover,
+    &--open {
+      color: $primary;
+      background: rgba(9, 78, 144, 0.04);
+    }
+  }
+
+  &__preset-text {
+    line-height: 1;
+  }
+
+  &__chevron {
+    display: inline-flex;
+    align-items: center;
+    color: $primary;
+    transition: transform 0.2s ease, color 0.15s ease;
+
+    .split-date-picker__preset--open & {
+      transform: rotate(180deg);
+    }
+  }
+
+  /* Right Segment: Date range text + Calendar icon */
+  &__range {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    padding: 0 14px 0 16px;
+    background: transparent;
+    border: none;
+    border-radius: 0 11px 11px 0;
+    color: $foreground;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover,
+    &--open {
+      color: $primary;
+      background: rgba(9, 78, 144, 0.04);
+    }
+  }
+
+  &__range--static {
+    cursor: default;
+
+    &:hover,
+    &--open {
+      color: $foreground;
+      background: transparent;
+    }
+
+    .split-date-picker__icon {
+      color: $primary;
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    color: $primary;
+    flex-shrink: 0;
+  }
+
+  &__range-text {
+    line-height: 1;
+  }
+
+  /* Clear (x) button */
+  &__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.07);
+    color: $muted-foreground;
+    cursor: pointer;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+
+    &:hover {
+      background: $destructive;
+      color: #ffffff;
+    }
+  }
+}
+
+/* 1. Preset Dropdown Menu: Clean ERP dropdown list */
+.preset-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 100;
+  min-width: 185px;
+  padding: 0.35rem;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(15, 42, 74, 0.14);
+  animation: fadeInDown 0.15s ease-out;
+
+  .preset-dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 40px;
+    padding: 0.5rem 0.75rem;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: $foreground;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.12s ease;
+
+    &:hover {
+      background: rgba(9, 78, 144, 0.08);
+      color: $primary;
+    }
+
+    &--active {
+      background: rgba(9, 78, 144, 0.12);
+      color: $primary;
+      font-weight: 600;
+    }
+
+    &__check {
+      color: $primary;
+      margin-left: 8px;
+    }
+  }
+}
+
+/* 2. Custom Date Range Popover */
+.custom-date-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 100;
+  box-sizing: border-box;
+  min-width: 320px;
+  max-width: min(360px, 92vw);
+  padding: 0.95rem;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(15, 42, 74, 0.16);
+  animation: fadeInDown 0.15s ease-out;
+
+  @media (max-width: 480px) {
+    left: 0;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem;
+
+    &--single {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__field {
+    min-width: 0;
+
+    label {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: $muted-foreground;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.75rem;
+  }
+
+  &__done {
+    min-height: 34px;
+    padding: 0.35rem 0.9rem;
+    border: none;
+    border-radius: 8px;
+    background: $primary;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      filter: brightness(0.95);
+    }
+  }
+
+  &__input {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid $border;
+    border-radius: 8px;
+    background: $card;
+    color: $foreground;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: none;
+      border-color: $primary;
+      box-shadow: 0 0 0 2px rgba(9, 78, 144, 0.15);
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .split-date-picker__range {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .custom-date-menu {
+    right: auto;
+    left: 0;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
