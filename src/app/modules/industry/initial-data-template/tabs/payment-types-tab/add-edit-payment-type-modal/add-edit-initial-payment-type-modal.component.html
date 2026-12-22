@@ -1,0 +1,53 @@
+<div class="modal-sheet" role="dialog" aria-modal="true"
+  [attr.aria-labelledby]="isEditMode ? 'update-payment-type-title' : 'create-payment-type-title'">
+  <div class="modal-header">
+    <h3 [id]="isEditMode ? 'update-payment-type-title' : 'create-payment-type-title'">
+      {{ isEditMode ? 'Update Payment Method' : 'Create Payment Method' }}
+    </h3>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close" [disabled]="isSubmitting()">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <div class="modal-form-scroll">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="field">
+            <label for="initial-payment-type-name">Name <span class="req">*</span></label>
+            <div class="input-with-icon" [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid">
+              <span class="field-icon"><app-icon name="credit-card" [size]="18"></app-icon></span>
+              <input id="initial-payment-type-name" type="text" formControlName="name" placeholder="Enter name"
+                autocomplete="off" />
+            </div>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field-error">Name is required</span>
+            }
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="field">
+            <label for="initial-payment-type-type-id">Type <span class="req">*</span></label>
+            <app-common-dropdown
+              id="initial-payment-type-type-id"
+              [options]="typeOptions()"
+              formControlName="type_id"
+              [loading]="isTypesLoading()"
+              placeholder="Select type"
+            />
+            @if (form.controls.type_id.touched && form.controls.type_id.invalid) {
+            <span class="field-error">Type is required</span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting() ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Payment Method' : 'Create Payment Method') }}
+      </button>
+    </div>
+  </form>
+</div>

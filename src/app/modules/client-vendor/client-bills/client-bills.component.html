@@ -1,0 +1,136 @@
+<div class="main-section">
+  <header class="header client-bills-header">
+    <div class="d-flex align-items-center client-bills-title">
+      <img src="assets/customer_invoice.png" alt="" class="breadcrumb-icon" />
+      <h2 class="font-display ms-2 mb-0">Bills</h2>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-end gap-2 client-bills-controls">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search bills" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (fieldChange)="onSearchFieldChange($event)" (searchSubmit)="onSearchSubmit($event)"
+        (clearClick)="onSearchClear()" />
+      <div class="client-bills-buttons d-flex align-items-center gap-2">
+        <button type="button" class="filter-toggle-btn" (click)="toggleFilterVisibility()"
+          [attr.aria-expanded]="isFilterVisible()" aria-label="Toggle filter visibility">
+          <app-icon name="filter" [size]="16"></app-icon>
+          @if (isFilterVisible()) {
+          <span>Hide Filter</span>
+          } @else {
+          <span>Show Filter</span>
+          }
+        </button>
+        @if (canCreateBills()) {
+        <button type="button" class="create-btn" (click)="addBill()" aria-label="Add Bill">
+          <app-icon name="plus" [size]="18"></app-icon>
+          <span>Add Bill</span>
+        </button>
+        }
+      </div>
+      <app-history-button />
+    </div>
+  </header>
+
+  @if (isFilterVisible()) {
+  <div class="filters-row mt-3">
+    <div class="filter-col filter-col--status">
+      <label class="filter-label" for="client-bill-filter-status">Status</label>
+      <app-common-multi-dropdown id="client-bill-filter-status" placeholder="Select Status"
+        [loading]="isStatusLoading()" [options]="statusOptions()" [showSelectedAsTags]="true"
+        [ngModel]="selectedStatusIds()" (ngModelChange)="onStatusFilterChange($event)" />
+    </div>
+
+    <div class="filter-col filter-col--status">
+      <label class="filter-label" for="client-bill-filter-payment-status">Payment Status</label>
+      <app-common-multi-dropdown id="client-bill-filter-payment-status" placeholder="Select Payment Status"
+        [options]="paymentStatusOptions" [showSelectedAsTags]="true" [ngModel]="selectedPaymentStatuses()"
+        (ngModelChange)="onPaymentStatusFilterChange($event)" />
+    </div>
+
+    <div class="filter-col filter-col--date">
+      <app-date-range-filter (filterChange)="onDateFilterChange($event)"></app-date-range-filter>
+    </div>
+  </div>
+  }
+
+  <div class="mt-3">
+    @if (isLoading() && bills().length === 0) {
+    <app-loader [centered]="true"></app-loader>
+    } @else {
+    <div class="table-wrap">
+      <table class="w-100 list-table--wide client-bills-table" aria-label="Bills list">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Date</th>
+            <th scope="col">Bill no.</th>
+            <th scope="col">Vendor</th>
+            <th scope="col">Due date</th>
+            <th scope="col">Status</th>
+            <th scope="col">Payment</th>
+            <th scope="col">Total</th>
+            <th scope="col">Due</th>
+            @if (canManageBills()) {
+            <th scope="col" class="list-actions-head">Action</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @if (bills().length === 0) {
+          <tr>
+            <td [attr.colspan]="canManageBills() ? 10 : 9" class="empty-text">
+              {{ emptyListMessage() }}
+            </td>
+          </tr>
+          } @else {
+          @for (bill of bills(); track bill.id; let rowIndex = $index) {
+          <tr class="list-table-row list-table-row--interactive list-fade" [style.animation-delay.ms]="rowIndex * 40"
+            tabindex="0" role="link" [attr.aria-label]="'View bill ' + (bill.name || bill.id)"
+            (click)="openBillDetails(bill)" (keydown)="onBillRowKeydown($event, bill)">
+            <td class="list-number-cell">
+              {{ (currentPage() - 1) * (pageSize() === allPageSize ? 0 : pageSize()) + rowIndex + 1 }}
+            </td>
+            <td>{{ (bill.move_date | localDateTime:'dd-MM-yyyy') || '-' }}</td>
+            <td class="list-primary-cell">{{ bill.name || ('#' + bill.id) }}</td>
+            <td><app-entity-link entity="client-vendor" [id]="bill.mobile_user_id" [label]="bill.mobile_user_name"
+                [origin]="{ label: 'Bills', commands: ['/client-vendor/bills'], iconSrc: 'assets/customer_invoice.png' }" /></td>
+            <td>{{ (bill.due_date | localDateTime:'dd-MM-yyyy') || '-' }}</td>
+            <td [class]="'record-status-' + getStatusTone(bill.state)">
+              {{ getStateLabel(bill.state) }}
+            </td>
+            <td [class]="'payment-status-' + getPaymentStatusTone(bill.payment_status)">
+              {{ bill.payment_status || '-' }}
+            </td>
+            <td class="list-primary-cell">{{ formatAmount(bill.amount_total) }}</td>
+            <td class="list-primary-cell">{{ formatAmount(bill.amount_residual) }}</td>
+            @if (canManageBills()) {
+            <td class="list-actions-cell" (click)="$event.stopPropagation()">
+              <div class="list-actions-wrapper">
+                @if (isDraft(bill.state)) {
+                <button type="button" class="list-edit-btn" (click)="editBill(bill, $event)"
+                  [disabled]="isDeletingBill(bill)" [attr.aria-label]="'Edit bill ' + bill.name">
+                  <app-icon name="pencil" [size]="15"></app-icon>
+                </button>
+                <button type="button" class="list-delete-btn" (click)="deleteBill(bill, $event)"
+                  [disabled]="isDeletingBill(bill)" [attr.aria-label]="'Delete bill ' + bill.name">
+                  <app-icon name="trash-2" [size]="15"></app-icon>
+                </button>
+                }
+              </div>
+            </td>
+            }
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  @if (bills().length > 0) {
+  <app-pagination [totalRecords]="totalRecords()" [pageSize]="pageSize()" [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)" />
+  }
+</div>

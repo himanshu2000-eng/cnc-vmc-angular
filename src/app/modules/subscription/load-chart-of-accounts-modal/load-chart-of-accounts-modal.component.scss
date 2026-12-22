@@ -1,0 +1,79 @@
+@use '../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.modal-sheet {
+  width: min(840px, calc(100vw - 1rem));
+  max-height: min(720px, 88vh);
+}
+
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid $border;
+}
+
+.submit-btn {
+  display: inline-flex;
+  min-height: 40px;
+  padding: 0 1.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid $primary;
+  background: $primary;
+  color: $primary-foreground;
+  box-shadow: 0 2px 8px rgba(6, 59, 234, 0.2);
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    background: #c5ced9;
+    border-color: #c5ced9;
+    color: #ffffff;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+}
+
+@media (max-width: 576px) {
+  .modal-sheet {
+    width: min(840px, calc(100vw - 0.75rem));
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .modal-footer {
+    padding: 0.75rem 1rem;
+
+    .submit-btn {
+      width: 100%;
+    }
+  }
+}
+
+@media (max-width: 360px) {
+  .modal-sheet {
+    width: calc(100vw - 0.5rem);
+    border-radius: 10px;
+  }
+}

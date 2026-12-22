@@ -1,0 +1,59 @@
+<div class="modal-sheet" role="dialog" aria-modal="true">
+  <div class="modal-header">
+    <h3>{{ isEditMode ? 'Update Product' : 'Create Product' }}</h3>
+    <button type="button" class="close-btn" (click)="close()" [disabled]="isSubmitting()">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="modal-form-scroll">
+      <div class="modal-form-fields">
+        <div class="field">
+          <label for="name">Name <span class="text-danger">*</span></label>
+          <div class="input-wrap">
+            <input id="name" formControlName="name" placeholder="Enter product name" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="price">Price</label>
+          <div class="input-wrap">
+            <input id="price" type="number" min="0" step="0.01" formControlName="price" placeholder="Enter price" />
+          </div>
+        </div>
+
+        <app-common-multi-dropdown id="system-product-purchase-tax-dropdown" label="Purchase Tax" icon="percent"
+          placeholder="Select taxes" emptyMessage="No taxes available" retryLabel="Failed to load taxes - Retry"
+          [required]="true" [options]="purchaseTaxDropdownOptions()" [loading]="isTaxesLoading()"
+          [loadFailed]="taxesLoadFailed()"
+          [invalid]="form.controls.purchase_tax_ids.touched && form.controls.purchase_tax_ids.invalid"
+          [errorMessage]="form.controls.purchase_tax_ids.touched && form.controls.purchase_tax_ids.invalid ? 'Purchase tax is required' : ''"
+          [showSelectedAsTags]="true" formControlName="purchase_tax_ids" (valueChange)="onPurchaseTaxesSelected($event)"
+          (retry)="loadTaxes()" />
+
+        <app-common-multi-dropdown id="system-product-sales-tax-dropdown" label="Sales Tax" icon="percent"
+          placeholder="Select taxes" emptyMessage="No taxes available" retryLabel="Failed to load taxes - Retry"
+          [required]="true" [options]="salesTaxDropdownOptions()" [loading]="isTaxesLoading()"
+          [loadFailed]="taxesLoadFailed()"
+          [invalid]="form.controls.sales_tax_ids.touched && form.controls.sales_tax_ids.invalid"
+          [errorMessage]="form.controls.sales_tax_ids.touched && form.controls.sales_tax_ids.invalid ? 'Sales tax is required' : ''"
+          [showSelectedAsTags]="true" formControlName="sales_tax_ids" (valueChange)="onSalesTaxesSelected($event)"
+          (retry)="loadTaxes()" />
+
+        <app-common-dropdown id="system-product-income-account-dropdown" label="Income Account" icon="receipt"
+          placeholder="Select income account" [options]="accountOptions()" [loading]="isAccountsLoading()"
+          [loadFailed]="accountsLoadFailed()" [selectedLabel]="incomeAccountLabel()"
+          formControlName="income_account_id" (retry)="loadAccounts()" />
+
+        <app-common-dropdown id="system-product-expense-account-dropdown" label="Expense Account" icon="shopping-cart"
+          placeholder="Select expense account" [options]="accountOptions()" [loading]="isAccountsLoading()"
+          [loadFailed]="accountsLoadFailed()" [selectedLabel]="expenseAccountLabel()"
+          formControlName="expense_account_id" (retry)="loadAccounts()" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting() ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Product' : 'Create Product') }}
+      </button>
+    </div>
+  </form>
+</div>

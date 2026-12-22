@@ -1,0 +1,118 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="split-payment-modal-title">
+  <div class="modal-header">
+    <div class="split-header-title">
+      <div class="split-header-icon">
+        <i class="fa-solid fa-code-branch"></i>
+      </div>
+      <div>
+        <h3 id="split-payment-modal-title">Split Payment</h3>
+        @if (totalAmount > 0) {
+        <p class="split-header-subtitle">Bill total: ₹{{ totalAmount | number:'1.2-2' }}</p>
+        }
+      </div>
+    </div>
+    <button type="button" class="close-btn" (click)="onDismiss()" aria-label="Close">
+      <app-icon name="x" [size]="20"></app-icon>
+    </button>
+  </div>
+
+  <div class="modal-form-scroll split-modal-body">
+    <div class="split-method-list">
+      @for (pt of paymentTypes; track pt.id) {
+      <div class="split-method-row">
+        <div class="split-method-identity">
+          <div class="split-method-icon">
+            <i [class]="getMethodIcon(pt)"></i>
+          </div>
+          <span class="split-method-name">{{ pt.name }}</span>
+        </div>
+
+        <div class="split-method-controls">
+          <div class="split-amount-input-wrap">
+            <span class="split-currency-prefix">₹</span>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              class="split-amount-input"
+              [value]="getDisplayAmount(pt.id)"
+              [attr.aria-label]="pt.name + ' amount'"
+              placeholder="0.00"
+              (input)="onAmountInput(pt.id, $any($event.target).value, $any($event.target))"
+            />
+          </div>
+
+          <button
+            type="button"
+            class="split-sync-btn"
+            [disabled]="!canFillRemaining(pt.id)"
+            (click)="fillRemaining(pt.id)"
+            title="Auto-fill remaining balance"
+            aria-label="Auto-fill remaining balance"
+          >
+            <app-icon name="refresh-cw" [size]="15"></app-icon>
+          </button>
+
+          @if (!isCashMethod(pt)) {
+          @if (getProof(pt.id)) {
+          <div class="split-proof-actions">
+            <button
+              type="button"
+              class="split-proof-btn split-proof-btn--uploaded"
+              (click)="openProofModal(pt.id)"
+              title="View or change proof"
+              aria-label="View or change proof"
+            >
+              <app-icon name="eye" [size]="15"></app-icon>
+            </button>
+            <button
+              type="button"
+              class="split-proof-clear-btn"
+              (click)="clearProof(pt.id, $event)"
+              title="Remove proof"
+              aria-label="Remove proof"
+            >
+              <app-icon name="x" [size]="12"></app-icon>
+            </button>
+          </div>
+          } @else {
+          <label class="split-proof-btn" title="Upload payment proof" aria-label="Upload payment proof">
+            <input
+              type="file"
+              accept="image/*,.pdf"
+              (change)="onProofSelected(pt.id, $event)"
+            />
+            <app-icon name="camera" [size]="15"></app-icon>
+          </label>
+          }
+          }
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+
+  <div class="modal-footer split-modal-footer">
+    <div class="split-total-summary">
+      <div class="split-total-row">
+        <span class="split-total-label">Total</span>
+        <span class="split-total-value">₹{{ totalPaid() | number:'1.2-2' }}</span>
+      </div>
+      @if (totalAmount > 0) {
+      <div class="split-balance-row">
+        @if (exceedsTotal()) {
+        <span class="split-exceeds-pill">Exceeds bill total by ₹{{ excessAmount() | number:'1.2-2' }}</span>
+        } @else if (remainingAmount() > 0) {
+        <span class="split-remaining-pill">Remaining: ₹{{ remainingAmount() | number:'1.2-2' }}</span>
+        } @else {
+        <span class="split-complete-pill">Full bill amount allocated</span>
+        }
+      </div>
+      }
+    </div>
+
+    <button type="button" class="submit-btn" [disabled]="exceedsTotal()" (click)="onDone()">
+      Done
+    </button>
+  </div>
+</div>

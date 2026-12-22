@@ -1,0 +1,94 @@
+<div
+  class="modal-sheet"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="isEditMode ? 'update-shift-type-title' : 'create-shift-type-title'"
+>
+  <div class="modal-header">
+    <h3 [id]="isEditMode ? 'update-shift-type-title' : 'create-shift-type-title'">
+      {{ isEditMode ? 'Update Shift Type' : 'Create Shift Type' }}
+    </h3>
+    <button
+      type="button"
+      class="close-btn"
+      (click)="close()"
+      aria-label="Close"
+      [disabled]="isSubmitting() || isDetailsLoading()"
+    >
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <div class="modal-form-stage" [class.is-loading]="isDetailsLoading()">
+    @if (isDetailsLoading()) {
+    <div class="modal-form-stage__loader">
+      <app-loader [centered]="true"></app-loader>
+    </div>
+    }
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <div class="modal-form-scroll">
+      <div class="modal-form-fields shift-type-fields">
+        <div class="field">
+          <label for="shift-type-name">Shift name <span class="req">*</span></label>
+          <div class="input-with-icon" [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid">
+            <span class="field-icon"><app-icon name="clock" [size]="18"></app-icon></span>
+            <input
+              id="shift-type-name"
+              type="text"
+              formControlName="name"
+              placeholder="Enter shift name"
+              autocomplete="off"
+            />
+          </div>
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+          <span class="field-error">Shift name is required</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="shift-type-start-time">Start time <span class="req">*</span></label>
+          <div
+            class="input-with-icon"
+            [class.is-invalid]="form.controls.start_time.touched && form.controls.start_time.invalid"
+          >
+            <span class="field-icon"><app-icon name="clock" [size]="18"></app-icon></span>
+            <input id="shift-type-start-time" type="time" formControlName="start_time" />
+          </div>
+          @if (form.controls.start_time.touched && form.controls.start_time.invalid) {
+          <span class="field-error">Start time is required</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="shift-type-end-time">End time <span class="req">*</span></label>
+          <div
+            class="input-with-icon"
+            [class.is-invalid]="form.controls.end_time.touched && form.controls.end_time.invalid"
+          >
+            <span class="field-icon"><app-icon name="clock" [size]="18"></app-icon></span>
+            <input id="shift-type-end-time" type="time" formControlName="end_time" />
+          </div>
+          @if (form.controls.end_time.touched && form.controls.end_time.invalid) {
+          <span class="field-error">End time is required</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || isDetailsLoading() || form.invalid">
+        {{
+          isSubmitting()
+            ? isEditMode
+              ? 'Updating...'
+              : 'Creating...'
+            : isEditMode
+              ? 'Update Shift Type'
+              : 'Create Shift Type'
+        }}
+      </button>
+    </div>
+  </form>
+  </div>
+</div>

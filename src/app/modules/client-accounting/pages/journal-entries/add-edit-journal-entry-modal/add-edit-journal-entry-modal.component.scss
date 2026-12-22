@@ -1,0 +1,319 @@
+@use '../../../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.modal-sheet {
+  display: flex;
+  width: min(1180px, calc(100vw - 2rem));
+  max-width: 100%;
+  max-height: min(860px, 92vh);
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  &--dropdown-open {
+    overflow: visible;
+  }
+}
+
+.modal-form {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.modal-form-scroll {
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 1.25rem 1.5rem;
+
+  // Keep non-table fields sticky when the line table scrolls sideways.
+  > :not(.lines-section) {
+    position: sticky;
+    z-index: 2;
+    left: 0;
+  }
+}
+
+// Match add-subscription: horizontal scroll on the form body so table dropdowns are not clipped.
+:host .modal-form-scroll {
+  overflow-x: auto;
+}
+
+.modal-form-scroll--dropdown-open {
+  overflow: visible;
+}
+
+.lines-section {
+  display: contents;
+}
+
+.form-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  .field {
+    width: 240px;
+    max-width: 100%;
+  }
+}
+
+.required-star {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+.lines-header {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid $border;
+
+  h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: $foreground;
+  }
+}
+
+.add-line-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border: 1px solid $brand-primary;
+  color: $brand-primary;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(9, 78, 144, 0.08);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.line-table-wrap {
+  margin-top: 0.75rem;
+
+  &--dropdown-open {
+    position: relative;
+    z-index: 5;
+    overflow: visible;
+  }
+}
+
+.line-table {
+  width: 100%;
+  min-width: 900px;
+  overflow: visible;
+  border: 1px solid $border;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 8px;
+  font-size: 0.875rem;
+
+  thead {
+    background: #063bea;
+    border-bottom: 1px solid rgba(9, 78, 144, 0.2);
+
+    th {
+      padding: 0.625rem 0.75rem;
+      font-weight: 600;
+      color: #ffffff !important;
+      background: #063bea !important;
+      font-size: 0.8125rem;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      text-align: left;
+
+      .required-star {
+        color: #fca5a5;
+      }
+    }
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background-color: #fafbfd;
+    }
+  }
+
+  td {
+    padding: 0.5rem 0.75rem;
+    vertical-align: middle;
+    overflow: visible;
+  }
+
+  .th-num {
+    width: 40px;
+    text-align: center;
+    color: #ffffff !important;
+  }
+
+  .td-num {
+    width: 40px;
+    text-align: center;
+    color: $muted-foreground;
+  }
+
+  .th-account,
+  .td-account {
+    min-width: 240px;
+    width: 260px;
+  }
+
+  .th-partner,
+  .td-partner {
+    min-width: 200px;
+    width: 220px;
+  }
+
+  .th-label,
+  .td-label {
+    min-width: 180px;
+  }
+
+  .th-debit {
+    width: 130px;
+    text-align: right;
+    color: #ffffff !important;
+  }
+
+  .td-debit {
+    width: 130px;
+  }
+
+  .th-credit {
+    width: 130px;
+    text-align: right;
+    color: #ffffff !important;
+  }
+
+  .td-credit {
+    width: 130px;
+  }
+
+  .th-action {
+    width: 60px;
+    text-align: center;
+    color: #ffffff !important;
+  }
+
+  .td-action {
+    width: 60px;
+  }
+
+  tfoot {
+    background: #f8fafc;
+    border-top: 2px solid $border;
+
+    td {
+      padding: 0.625rem 0.75rem;
+      font-size: 0.875rem;
+      color: $foreground;
+    }
+  }
+}
+
+.line-input {
+  width: 100%;
+  padding: 0.45rem 0.625rem;
+  border: 1px solid $border;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  background: #fff;
+  color: $foreground;
+  outline: none;
+  transition: border-color 0.15s ease;
+
+  &:focus {
+    border-color: $brand-primary;
+    box-shadow: 0 0 0 1px $brand-primary;
+  }
+}
+
+.delete-line-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: #ef4444;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: #fee2e2;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+.balance-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.balance-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+
+  &--matched {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+  }
+
+  &--unbalanced {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+  }
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid $border;
+  background: #f8fafc;
+}

@@ -51,7 +51,7 @@
   &:focus-visible,
   .multi-dropdown--open & {
     border-color: $primary;
-    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+    box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.12);
     outline: none;
   }
 
@@ -237,7 +237,7 @@
 
   &:hover:not(:disabled),
   &--selected {
-    background: rgba(9, 78, 144, 0.1);
+    background: rgba(6, 59, 234, 0.1);
     color: $primary;
   }
 }

@@ -9,8 +9,6 @@ import { ChangeDetectionStrategy, Component, HostBinding, Input } from '@angular
 })
 export class AppLoaderComponent {
   /** Centers the loader horizontally and vertically (use inside modals/sheets). */
-  @Input() size: 'small' | 'medium' | 'large' = 'medium';
-
   @Input() centered = false;
 
   @HostBinding('class.app-loader--centered')

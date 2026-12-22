@@ -10,7 +10,7 @@ export type EntityLinkType =
   | 'client-bill'
   | 'client-vendor-payment'
   | 'customer'
-  | 'fuel-station'
+  | 'industry'
   | 'subscription'
   | 'invoice'
   | 'payment'
@@ -32,7 +32,7 @@ export const ENTITY_ROUTES: Record<EntityLinkType, EntityRouteBuilder> = {
   'client-bill': (id) => ['/client-vendor', 'bills', 'details', id],
   'client-vendor-payment': (id) => ['/client-vendor', 'payments', 'details', id],
   'customer': (id) => ['/customers', 'customers', 'details', id],
-  'fuel-station': (id) => ['/industries', 'details', id],
+  'industry': (id) => ['/industries', 'details', id],
   'subscription': (id) => ['/subscriptions', 'details', id],
   'invoice': (id) => ['/customers', 'invoices', 'details', id],
   'payment': (id) => ['/customers', 'payments', 'details', id],

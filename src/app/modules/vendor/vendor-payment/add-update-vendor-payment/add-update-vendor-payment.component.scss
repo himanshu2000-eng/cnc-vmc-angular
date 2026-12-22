@@ -87,24 +87,24 @@
   }
 
   &:hover {
-    border-color: rgba(9, 78, 144, 0.4);
+    border-color: rgba(6, 59, 234, 0.4);
     background: #f8fafc;
   }
 
   &.selected {
-    border-color: var(--brand-blue, #094e90);
-    background: rgba(9, 78, 144, 0.05);
+    border-color: var(--brand-blue, #063bea);
+    background: rgba(6, 59, 234, 0.05);
 
     .custom-radio-circle {
-      border-color: var(--brand-blue, #094e90);
+      border-color: var(--brand-blue, #063bea);
 
       &::after {
-        background: var(--brand-blue, #094e90);
+        background: var(--brand-blue, #063bea);
       }
     }
 
     .direction-label {
-      color: var(--brand-blue, #094e90);
+      color: var(--brand-blue, #063bea);
       font-weight: 600;
     }
   }

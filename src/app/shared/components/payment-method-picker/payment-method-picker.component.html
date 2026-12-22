@@ -1,0 +1,199 @@
+<div class="payment-block">
+  <div class="payment-block-header">
+    <span class="payment-block-title">{{ title }}</span>
+    @if (showCalculatorButton) {
+    <button
+      type="button"
+      class="btn-calc-return"
+      [disabled]="disabledState()"
+      (click)="calculatorClick.emit()"
+      title="Cash return calculator"
+      aria-label="Cash return calculator"
+    >
+      <i class="fa-solid fa-calculator"></i>
+    </button>
+    }
+  </div>
+
+  <div class="payment-segmented-control">
+    @if (loadingState()) {
+    <div class="payment-loading">
+      <app-loader [centered]="true" />
+    </div>
+    } @else if (loadFailedState()) {
+    <button type="button" class="payment-retry" (click)="retryLoad.emit()">Retry</button>
+    } @else if (paymentTypesList().length === 0) {
+    <div class="payment-empty">No payment methods available</div>
+    } @else {
+    @for (pt of paymentTypesList(); track pt.id) {
+    <button
+      type="button"
+      class="pm-tab"
+      [class.active]="isMethodActive(pt.id)"
+      [disabled]="disabledState()"
+      (click)="selectMethod(pt)"
+    >
+      <i [class]="getMethodIcon(pt)"></i>
+      <span>{{ pt.name }}</span>
+    </button>
+    }
+    <button
+      type="button"
+      class="pm-tab pm-tab--split"
+      [class.active]="isSplit()"
+      [disabled]="disabledState()"
+      (click)="openSplitModal()"
+    >
+      <i class="fa-solid fa-code-branch"></i>
+      <span>Split</span>
+    </button>
+    }
+  </div>
+
+  @if (!loadingState() && !loadFailedState() && paymentTypesList().length > 0) {
+  @if (!isSplit()) {
+  @if (activeMethod(); as pt) {
+  @if (!isCash(pt)) {
+  <div class="payment-entry-list">
+    <div class="proof-only-bar">
+      <div class="proof-bar-meta">
+        <i [class]="getMethodIcon(pt)"></i>
+        <span>{{ pt.name }} — Payment proof (Optional)</span>
+      </div>
+
+      <div class="proof-inline">
+        @if (getProof(pt.id)) {
+        <div class="proof-view-group">
+          <button
+            type="button"
+            class="proof-view-btn"
+            (click)="openProofModal(pt.id)"
+            title="View payment proof"
+          >
+            <i class="fa-solid fa-eye"></i>
+            <span>View Proof</span>
+          </button>
+          <button
+            type="button"
+            class="proof-download-btn"
+            [disabled]="disabledState()"
+            (click)="downloadProof(pt.id, $event)"
+            title="Download proof"
+            aria-label="Download proof"
+          >
+            <i class="fa-solid fa-download"></i>
+          </button>
+          <button
+            type="button"
+            class="proof-clear-btn"
+            [disabled]="disabledState()"
+            (click)="clearProof(pt.id, $event)"
+            title="Remove proof"
+            aria-label="Remove proof"
+          >
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+        } @else {
+        <label class="proof-inline-upload">
+          <input
+            type="file"
+            accept="image/*,.pdf"
+            [disabled]="disabledState()"
+            (change)="onProofSelected(pt.id, $event)"
+          />
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>Upload proof</span>
+        </label>
+        }
+      </div>
+    </div>
+  </div>
+  }
+  }
+  } @else if (splitRows().length > 0) {
+  <div class="split-summary-card">
+    <div class="split-summary-header">
+      <div class="split-summary-title-wrap">
+        <span class="split-summary-title">Split Payment Breakdown</span>
+        @if (splitExceedsTotal()) {
+        <span class="split-warning-badge">Exceeds total (₹{{ totalAmount | number:'1.2-2' }})</span>
+        }
+      </div>
+      <button
+        type="button"
+        class="split-edit-btn"
+        [disabled]="disabledState()"
+        (click)="openSplitModal()"
+      >
+        <app-icon name="pencil" [size]="13"></app-icon>
+        <span>Edit Split</span>
+      </button>
+    </div>
+
+    <div class="split-summary-list">
+      @for (row of splitRows(); track row.method.id) {
+      <div class="split-summary-row">
+        <div class="split-summary-method">
+          <i [class]="getMethodIcon(row.method)"></i>
+          <div class="split-summary-method-text">
+            <span class="split-summary-name">{{ row.method.name }}</span>
+            <span class="split-summary-amount">₹{{ row.amount | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        @if (!isCash(row.method)) {
+        <div class="proof-inline">
+          @if (row.proofBase64) {
+          <div class="proof-view-group">
+            <button
+              type="button"
+              class="proof-view-btn"
+              (click)="openProofModal(row.method.id)"
+              title="View payment proof"
+            >
+              <i class="fa-solid fa-eye"></i>
+              <span>View Proof</span>
+            </button>
+            <button
+              type="button"
+              class="proof-download-btn"
+              [disabled]="disabledState()"
+              (click)="downloadProof(row.method.id, $event)"
+              title="Download proof"
+              aria-label="Download proof"
+            >
+              <i class="fa-solid fa-download"></i>
+            </button>
+            <button
+              type="button"
+              class="proof-clear-btn"
+              [disabled]="disabledState()"
+              (click)="clearProof(row.method.id, $event)"
+              title="Remove proof"
+              aria-label="Remove proof"
+            >
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+          } @else {
+          <label class="proof-inline-upload">
+            <input
+              type="file"
+              accept="image/*,.pdf"
+              [disabled]="disabledState()"
+              (change)="onProofSelected(row.method.id, $event)"
+            />
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Upload proof</span>
+          </label>
+          }
+        </div>
+        }
+      </div>
+      }
+    </div>
+  </div>
+  }
+  }
+</div>

@@ -1,0 +1,134 @@
+<div class="main-section">
+  <header class="header client-users-header">
+    <div class="d-flex align-items-center client-users-title">
+      <span class="page-header-icon" aria-hidden="true">
+        <img src="assets/users/users.png" alt="Users" class="breadcrumb-icon" />
+      </span>
+      <h2 class="font-display ms-2 mb-0">Users</h2>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-end gap-2 client-users-controls">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search users" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (fieldChange)="onSearchFieldChange($event)" (searchSubmit)="onSearchSubmit($event)"
+        (clearClick)="onSearchClear()" />
+      <div class="client-users-buttons d-flex align-items-center gap-2">
+        <button type="button" class="filter-toggle-btn" (click)="toggleFilterVisibility()"
+          [attr.aria-expanded]="isFilterVisible()" aria-label="Toggle filter visibility">
+          <app-icon name="filter" [size]="16"></app-icon>
+          @if (isFilterVisible()) {
+          <span>Hide Filter</span>
+          } @else {
+          <span>Show Filter</span>
+          }
+        </button>
+        @if (canManageUsers()) {
+        <button type="button" class="create-btn" (click)="openCreateUserModal()" aria-label="Add User">
+          <app-icon name="plus" [size]="18"></app-icon>
+          <span>Add User</span>
+        </button>
+        }
+      </div>
+      <app-history-button />
+    </div>
+  </header>
+
+  @if (isFilterVisible()) {
+  <div class="filters-row mt-3">
+    <div class="filter-col">
+      <label class="filter-label" for="client-user-filter-status">Is Active</label>
+      <app-common-dropdown id="client-user-filter-status" placeholder="Select Is Active"
+        [options]="statusFilterOptions"
+        [ngModel]="selectedStatus()" (ngModelChange)="onStatusFilterChange($event)" />
+    </div>
+  </div>
+  }
+
+  <div class="mt-3">
+    @if (isClientUsersLoading() && clientUsers().length === 0) {
+    <app-loader [centered]="true"></app-loader>
+    } @else {
+    <div class="table-wrap">
+      <table class="w-100 client-users-table" aria-label="Users list">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col"></th>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Mobile</th>
+            <th scope="col">Role</th>
+            <th scope="col">Is Active</th>
+            @if (canManageUsers()) {
+            <th scope="col" class="list-actions-head">Action</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @if (clientUsers().length === 0) {
+          <tr>
+            <td class="empty-text" [attr.colspan]="canManageUsers() ? 8 : 7">
+              {{ searchQuery().trim() ? 'No users match your search.' : 'No users listed yet.' }}
+            </td>
+          </tr>
+          } @else {
+          @for (user of clientUsers(); track user.id; let rowIndex = $index) {
+          <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+            <td class="list-number-cell">
+              {{ (currentPage() - 1) * (pageSize() === allPageSize ? 0 : pageSize()) + rowIndex + 1 }}
+            </td>
+            <td class="list-image-cell">
+              @if (user.image_url) {
+              <img class="list-company-image" [src]="user.image_url" [alt]="(user.name || 'User') + ' image'" />
+              } @else {
+              <img class="list-company-image" src="assets/users/user-dummy.png" alt="" />
+              }
+            </td>
+            <td class="list-primary-cell">{{ user.name || '-' }}</td>
+            <td class="list-secondary-cell">{{ user.email || '-' }}</td>
+            <td>{{ user.mobile_number || '-' }}</td>
+            <td>
+              <span class="user-role-badge">{{ user.user_role_name || user.role || '-' }}</span>
+            </td>
+            <td>
+              @if (canManageUsers()) {
+              <button type="button" class="table-switch" [class.on]="user.is_active !== false"
+                [disabled]="isStatusUpdating(user.id)" (click)="onStatusToggleClick(user, $event)"
+                [attr.aria-pressed]="user.is_active !== false"
+                [attr.title]="user.is_active !== false ? 'Click to deactivate user' : 'Click to activate user'"
+                [attr.aria-label]="'Toggle status for ' + (user.name || 'user')">
+                <span class="table-knob"></span>
+              </button>
+              } @else {
+              <span>{{ user.is_active !== false ? 'Active' : 'Inactive' }}</span>
+              }
+            </td>
+            @if (canManageUsers()) {
+            <td class="list-actions-cell" (click)="$event.stopPropagation()">
+              <div class="list-actions-wrapper">
+                <button type="button" class="list-edit-btn" (click)="openUpdateUserModal(user, $event)"
+                  [attr.aria-label]="'Update ' + (user.name || 'user')">
+                  <app-icon name="pencil" [size]="15"></app-icon>
+                </button>
+                <button type="button" class="list-delete-btn" (click)="deleteClientUser(user, $event)"
+                  [attr.aria-label]="'Delete ' + (user.name || 'user')">
+                  <app-icon name="trash-2" [size]="15"></app-icon>
+                </button>
+              </div>
+            </td>
+            }
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  @if (clientUsers().length > 0) {
+  <app-pagination [totalRecords]="totalRecords()" [pageSize]="pageSize()" [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)" />
+  }
+</div>

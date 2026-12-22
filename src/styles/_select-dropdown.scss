@@ -28,7 +28,7 @@
 
   &:hover {
     border-color: $primary;
-    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+    box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.12);
   }
 
   &:disabled {
@@ -103,13 +103,13 @@
   cursor: pointer;
 
   &:hover {
-    background: rgba(9, 78, 144, 0.08);
+    background: rgba(6, 59, 234, 0.08);
     color: $primary;
   }
 
   &.is-selected,
   &.selected {
-    background: rgba(9, 78, 144, 0.12);
+    background: rgba(6, 59, 234, 0.12);
     color: $primary;
   }
 }

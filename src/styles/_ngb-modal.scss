@@ -57,14 +57,14 @@ ngb-modal-window.modal {
     height: 40px;
     border: none;
     border-radius: 10px;
-    background: rgba(9, 78, 144, 0.08) !important;
+    background: rgba(6, 59, 234, 0.08) !important;
     color: $primary !important;
     cursor: pointer;
     line-height: 0;
     transition: background 0.15s ease;
 
     &:hover {
-      background: rgba(9, 78, 144, 0.14) !important;
+      background: rgba(6, 59, 234, 0.14) !important;
     }
 
     &:disabled {
@@ -277,7 +277,7 @@ ngb-modal-window.modal {
     font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(9, 78, 144, 0.25);
+    box-shadow: 0 4px 12px rgba(6, 59, 234, 0.25);
     transition: all 0.15s ease;
 
     &:hover:not(:disabled) {

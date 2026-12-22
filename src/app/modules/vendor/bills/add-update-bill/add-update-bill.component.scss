@@ -98,9 +98,9 @@
   gap: 0.35rem;
   min-height: 36px;
   padding: 0 0.7rem;
-  border: 1px solid rgba(9, 78, 144, 0.25);
+  border: 1px solid rgba(6, 59, 234, 0.25);
   border-radius: 8px;
-  background: rgba(9, 78, 144, 0.08);
+  background: rgba(6, 59, 234, 0.08);
   color: $primary;
   cursor: pointer;
   font-size: 0.82rem;
@@ -120,7 +120,7 @@
   padding: 2rem 1rem;
   border: 1px dashed $border;
   border-radius: 12px;
-  background: rgba(9, 78, 144, 0.02);
+  background: rgba(6, 59, 234, 0.02);
   text-align: center;
 
   p {
@@ -199,11 +199,11 @@
 
     &:focus {
       border-color: $primary;
-      box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+      box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.12);
     }
 
     &[readonly] {
-      background: rgba(9, 78, 144, 0.04);
+      background: rgba(6, 59, 234, 0.04);
       color: $primary;
       cursor: default;
       font-weight: 600;

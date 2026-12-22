@@ -1,0 +1,228 @@
+@use '../../../../styles/variables' as *;
+
+.report-config-header {
+  margin-bottom: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+
+  @media (max-width: 640px) {
+    margin-bottom: 1.25rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+}
+
+.report-config-title {
+  min-width: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  @media (max-width: 640px) {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.5rem;
+
+    .create-btn {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+
+  .create-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.report-config-cancel-btn {
+  border-color: $border;
+  background: $background;
+  color: $foreground;
+
+  &:hover:not(:disabled) {
+    border-color: rgba(9, 78, 144, 0.2);
+    background: rgba(9, 78, 144, 0.05);
+  }
+}
+
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  background: $card;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+
+  @media (max-width: 640px) {
+    gap: 1.25rem;
+  }
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 1.5rem;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .settings-card {
+      position: relative;
+      background: $card;
+      border-radius: 16px;
+      padding: 0;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      transition: all 0.3s ease;
+      border: 1px solid rgba($border, 0.5);
+      overflow: visible;
+
+      &:hover {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+      }
+
+      &:has(.common-dropdown--open) {
+        z-index: 20;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+      }
+
+      .card-header-banner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        padding: 1.15rem 1.5rem;
+        background: linear-gradient(135deg, rgba($primary, 0.1) 0%, rgba($primary, 0.05) 100%);
+        color: $primary;
+        border-top-left-radius: 15px;
+        border-top-right-radius: 15px;
+
+        @media (max-width: 640px) {
+          padding: 0.9rem 1.25rem;
+        }
+
+        .card-title {
+          font-size: 1.15rem;
+          font-weight: 700;
+          color: currentColor;
+          margin: 0;
+          line-height: 1;
+        }
+      }
+
+      &.vat-card .card-header-banner {
+        background: linear-gradient(135deg, rgba($primary, 0.12) 0%, rgba($primary, 0.06) 100%);
+        color: $primary;
+      }
+
+      &.gst-card .card-header-banner {
+        background: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(34, 197, 94, 0.06) 100%);
+        color: #16a34a;
+      }
+
+      .card-content {
+        padding: 1.5rem;
+
+        @media (max-width: 640px) {
+          padding: 1.25rem 1rem;
+        }
+
+        @media (max-width: 400px) {
+          padding: 1rem 0.75rem;
+        }
+
+        .card-fields {
+          display: flex;
+          flex-direction: column;
+          gap: 1.25rem;
+
+          // Override disabled gray/slate field background so it remains clean white
+          .input-wrap,
+          .input-with-icon {
+            background: #ffffff !important;
+            border: 1px solid $border !important;
+
+            &:has(input:disabled),
+            &:has(input[readonly]) {
+              background: #ffffff !important;
+              cursor: default;
+            }
+
+            input,
+            input:disabled {
+              background: transparent !important;
+              color: $foreground;
+            }
+          }
+
+          ::ng-deep app-common-dropdown {
+            .common-dropdown__trigger {
+              background: #ffffff !important;
+              border: 1px solid $border !important;
+
+              &:disabled {
+                background: #ffffff !important;
+                opacity: 1 !important;
+                cursor: default;
+              }
+            }
+          }
+        }
+
+        .empty-card-content {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          padding: 3rem 1.5rem;
+          background: rgba($border, 0.12);
+          border: 1px dashed rgba($border, 0.8);
+          border-radius: 12px;
+
+          .empty-card-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(34, 197, 94, 0.12);
+            color: #16a34a;
+            margin-bottom: 0.85rem;
+          }
+
+          .empty-card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: $foreground;
+            margin: 0 0 0.35rem 0;
+          }
+
+          .empty-card-subtitle {
+            font-size: 0.825rem;
+            color: $muted-foreground;
+            margin: 0;
+            max-width: 280px;
+          }
+        }
+      }
+    }
+  }
+}

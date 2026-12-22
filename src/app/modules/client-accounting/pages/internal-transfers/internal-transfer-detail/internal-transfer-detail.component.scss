@@ -1,0 +1,32 @@
+@use '../../../../../../styles/variables' as *;
+@use '../../../../../shared/styles/record-details' as *;
+
+.journal-entry-detail-page {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.payment-details-content {
+  position: relative;
+  overflow: hidden;
+}
+
+.unavailable-card {
+  margin: 1.5rem;
+  padding: 2rem;
+  background: $card;
+  border-radius: 12px;
+  border: 1px solid $border;
+  text-align: center;
+
+  h2 {
+    color: $foreground;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: $muted-foreground;
+    margin: 0;
+  }
+}

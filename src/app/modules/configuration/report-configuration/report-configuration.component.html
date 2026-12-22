@@ -1,0 +1,117 @@
+<div class="main-section">
+  <header class="header report-config-header flex-wrap">
+    <div class="d-flex align-items-center report-config-title">
+      <span class="page-header-icon" aria-hidden="true">
+        <img src="assets/customer_invoice.png" alt="" class="breadcrumb-icon" />
+      </span>
+      <h2 class="font-display ms-2 mb-0">Report Configuration</h2>
+    </div>
+    <div class="d-flex justify-content-end header-actions">
+      @if (!isEditing()) {
+      <button type="button" class="create-btn" (click)="toggleEdit()" [disabled]="isLoading()">
+        <app-icon name="pencil" [size]="18"></app-icon>
+        <span>Edit</span>
+      </button>
+      } @else {
+      <button type="button" class="create-btn report-config-cancel-btn" (click)="cancelEdit()"
+        [disabled]="isSaving()">
+        <app-icon name="x" [size]="18"></app-icon>
+        <span>Cancel</span>
+      </button>
+      <button type="button" class="create-btn" (click)="saveSettings()"
+        [disabled]="isSaving() || reportConfigForm.invalid">
+        @if (isSaving()) {
+        <app-icon name="refresh-cw" [size]="18"></app-icon>
+        <span>Saving...</span>
+        } @else {
+        <app-icon name="save" [size]="18"></app-icon>
+        <span>Save Changes</span>
+        }
+      </button>
+      }
+      <app-history-button />
+    </div>
+  </header>
+
+  @if (isLoading()) {
+  <div class="loading-container">
+    <app-loader [centered]="true"></app-loader>
+  </div>
+  } @else {
+  <form [formGroup]="reportConfigForm" class="settings-form">
+    <div class="settings-grid">
+      <!-- VAT Configuration Card -->
+      <div class="settings-card vat-card">
+        <div class="card-header-banner">
+          <app-icon name="percent" [size]="20"></app-icon>
+          <h3 class="card-title">VAT</h3>
+        </div>
+        <div class="card-content">
+          <div class="card-fields">
+            <div class="field">
+              <label for="vat_start_date">Start date</label>
+              <div class="input-with-icon">
+                <span class="field-icon"><app-icon name="calendar" [size]="18"></app-icon></span>
+                <input id="vat_start_date" type="date" placeholder="Select start date"
+                  formControlName="vat_start_date" />
+              </div>
+            </div>
+
+            <app-common-dropdown id="vat_payment_partner_id" label="Payment Customer"
+              icon="user" placeholder="Select payment customer" [options]="vendorOptions()"
+              [loading]="isVendorsLoading()" formControlName="vat_payment_partner_id" />
+
+            <app-common-dropdown id="vat_period_type" label="Period" icon="calendar"
+              placeholder="Select period" [options]="periodOptions" formControlName="vat_period_type" />
+
+            <div class="field">
+              <label for="vat_filing_deadline_days">Filing Deadline (Days)</label>
+              <div class="input-wrap">
+                <input id="vat_filing_deadline_days" type="number"
+                  placeholder="Enter filing deadline days (e.g. 30)"
+                  formControlName="vat_filing_deadline_days" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GST Configuration Card -->
+      <div class="settings-card gst-card">
+        <div class="card-header-banner">
+          <app-icon name="receipt" [size]="20"></app-icon>
+          <h3 class="card-title">GST</h3>
+        </div>
+        <div class="card-content">
+          <div class="card-fields">
+            <div class="field">
+              <label for="gst_start_date">Start date</label>
+              <div class="input-with-icon">
+                <span class="field-icon"><app-icon name="calendar" [size]="18"></app-icon></span>
+                <input id="gst_start_date" type="date" placeholder="Select start date"
+                  formControlName="gst_start_date" />
+              </div>
+            </div>
+
+            <app-common-dropdown id="gst_payment_partner_id" label="Payment Customer"
+              icon="user" placeholder="Select payment customer" [options]="vendorOptions()"
+              [loading]="isVendorsLoading()" formControlName="gst_payment_partner_id" />
+
+            <app-common-dropdown id="gst_period_type" label="Period" icon="calendar"
+              placeholder="Select period" [options]="periodOptions" formControlName="gst_period_type" />
+
+            <div class="field">
+              <label for="gst_filing_deadline_days">Filing Deadline (Days)</label>
+              <div class="input-wrap">
+                <input id="gst_filing_deadline_days" type="number"
+                  placeholder="Enter filing deadline days (e.g. 20)"
+                  formControlName="gst_filing_deadline_days" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  }
+</div>

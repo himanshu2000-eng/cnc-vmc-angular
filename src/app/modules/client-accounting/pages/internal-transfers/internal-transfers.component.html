@@ -1,0 +1,93 @@
+<div class="main-section">
+  <header class="header">
+    <div class="d-flex">
+      <span class="page-header-icon" aria-hidden="true">
+        <img src="assets/account/accounts.png" alt="Internal Transfers" class="breadcrumb-icon" />
+      </span>
+      <h2 class="font-display ms-2">Internal Transfers</h2>
+    </div>
+
+    <div class="d-flex account-actions justify-content-end gap-2">
+      <app-search-bar [value]="searchQuery()" (valueChange)="onSearchInput($event)"
+        (searchSubmit)="onSearchSubmit($event)" (clearClick)="onSearchClear()" placeholder="Search here..."
+        ariaLabel="Search internal transfers" variant="bordered" [compact]="true" />
+      <button type="button" class="create-btn" (click)="openCreateModal()" aria-label="Add transfer">
+        <app-icon name="plus" [size]="18"></app-icon>
+        <span>Add Transfer</span>
+      </button>
+      <app-history-button />
+    </div>
+  </header>
+
+  <div class="mt-3">
+    @if (isLoading() && transfersList().length === 0) {
+    <app-loader [centered]="true"></app-loader>
+    } @else {
+    <div class="table-wrap">
+      <table class="w-100" aria-label="Internal transfers list table">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Date</th>
+            <th scope="col">Reference</th>
+            <th scope="col">From</th>
+            <th scope="col">To</th>
+            <th scope="col" class="text-end">Amount</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="list-actions-head">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (transfersList().length === 0) {
+          <tr>
+            <td class="empty-text" colspan="8">
+              {{
+              searchQuery().trim()
+              ? 'No internal transfers match your search.'
+              : 'No internal transfers recorded yet.'
+              }}
+            </td>
+          </tr>
+          } @else {
+          @for (transfer of transfersList(); track transfer.id; let rowIndex = $index) {
+          <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40" role="link" tabindex="0"
+            (click)="openTransferDetails(transfer)" (keydown.enter)="openTransferDetails(transfer)">
+            <td class="list-number-cell">
+              {{ (currentPage() - 1) * (pageSize() === -1 ? 0 : pageSize()) + rowIndex + 1 }}
+            </td>
+            <td>{{ (transfer.date | localDateTime: 'dd MMM, yyyy') || '-' }}</td>
+            <td class="list-primary-cell">{{ transfer.name || '-' }}</td>
+            <td>{{ transfer.source_payment || '-' }}</td>
+            <td>{{ transfer.to_payment || '-' }}</td>
+            <td class="text-end font-semibold">{{ formatAmount(transfer.amount) }}</td>
+            <td [class]="'record-status-' + getStatusTone(transfer.state)">
+              {{ getStateLabel(transfer.state) || '-' }}
+            </td>
+            <td class="list-actions-cell">
+              <div class="list-actions-wrapper">
+                <button type="button" class="list-edit-btn" (click)="$event.stopPropagation(); openEditModal(transfer)"
+                  aria-label="Edit {{ transfer.name }}">
+                  <app-icon name="pencil" [size]="15"></app-icon>
+                </button>
+                <button type="button" class="list-delete-btn"
+                  (click)="$event.stopPropagation(); openDeleteConfirm(transfer)"
+                  aria-label="Delete {{ transfer.name }}">
+                  <app-icon name="trash-2" [size]="15"></app-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  @if (totalRecords() > 0) {
+  <app-pagination [totalRecords]="totalRecords()" [pageSize]="pageSize()" [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)" />
+  }
+</div>

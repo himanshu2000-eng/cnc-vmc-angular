@@ -1,0 +1,74 @@
+<div class="modal-sheet modal-sheet--refund-list" role="dialog" aria-modal="true" aria-labelledby="tax-refund-list-title">
+  <div class="modal-header">
+    <div class="header-titles">
+      <h3 id="tax-refund-list-title">Tax Refunds</h3>
+      <span class="statement-subtitle">{{ statementName }}</span>
+    </div>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close">
+      <app-icon name="x" [size]="22" />
+    </button>
+  </div>
+
+  <div class="modal-body modal-form-scroll">
+    @if (isLoading()) {
+    <div class="py-4 text-center">
+      <app-loader [centered]="true" />
+    </div>
+    } @else if (refundList().length === 0) {
+    <div class="empty-state py-4 text-center text-muted">
+      <app-icon name="rotate-ccw" [size]="32" class="mb-2 text-muted" />
+      <p class="mb-0">No tax refunds recorded for this statement.</p>
+    </div>
+    } @else {
+    <div class="table-responsive">
+      <table class="table erp-table mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Reference</th>
+            <th>Payment Type</th>
+            <th class="text-end">Credit Adj.</th>
+            <th class="text-end">Refund Amount</th>
+            <th>Status</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of refundList(); track item.id; let idx = $index) {
+          <tr class="refund-row" (click)="selectRefund(item.id)">
+            <td class="text-muted">{{ idx + 1 }}</td>
+            <td>{{ item.date | localDateTime:'d MMM, yyyy' }}</td>
+            <td class="fw-semibold text-primary-dark">
+              {{ item.name }}
+            </td>
+            <td>{{ item.payment_type_name || '-' }}</td>
+            <td class="text-end fw-medium text-muted">
+              ₹ {{ (item.credit_amount || 0) | number:'1.2-2' }}
+            </td>
+            <td class="text-end fw-bold text-success">
+              ₹ {{ (item.refund_amount || 0) | number:'1.2-2' }}
+            </td>
+            <td>
+              <span class="badge rounded-pill bg-light-success text-success border border-success-subtle">
+                {{ item.state_name || item.state || 'Confirmed' }}
+              </span>
+            </td>
+            <td class="text-center" (click)="$event.stopPropagation()">
+              <button type="button" class="btn btn-sm btn-outline-primary action-btn" (click)="selectRefund(item.id)" title="View Refund Details">
+                <app-icon name="arrow-up-right" [size]="16" />
+                <span class="ms-1">View</span>
+              </button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="cancel-btn" (click)="close()">Close</button>
+  </div>
+</div>

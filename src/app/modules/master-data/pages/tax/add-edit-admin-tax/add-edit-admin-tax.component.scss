@@ -1,0 +1,22 @@
+@use '../../../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.modal-sheet {
+  width: min(520px, 100vw - 2rem);
+}
+
+@media (max-width: 576px) {
+  .modal-sheet {
+    width: min(520px, calc(100vw - 1rem));
+  }
+}
+
+@media (max-width: 360px) {
+  .modal-sheet {
+    width: calc(100vw - 0.75rem);
+    border-radius: 10px;
+  }
+}

@@ -92,7 +92,7 @@ select {
 }
 
 .btn.primary {
-  background: #094e90;
+  background: #063bea;
   color: #fff;
   border-color: transparent;
 }
@@ -194,7 +194,7 @@ select {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--table-head-bg, #094E90);
+  background: var(--table-head-bg, #063bea);
   color: var(--table-head-color, #fff);
   text-align: left;
   padding: 9px 10px;
@@ -236,7 +236,7 @@ select {
 
 .date-label {
   font-weight: 700;
-  color: #094e90;
+  color: #063bea;
 }
 
 .date-total {
@@ -288,7 +288,7 @@ select {
   margin-right: 6px;
   font-size: 15px;
   line-height: 1;
-  color: #094e90;
+  color: #063bea;
   transition: transform .15s ease;
 }
 
@@ -340,7 +340,7 @@ select {
 .link {
   border: 0;
   background: transparent;
-  color: #094e90;
+  color: #063bea;
   padding: 0;
   cursor: pointer;
   font: inherit;

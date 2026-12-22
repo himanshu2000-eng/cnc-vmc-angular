@@ -1,0 +1,125 @@
+<div class="main-section">
+  <header class="header client-tax-header">
+    <div class="d-flex align-items-center client-tax-title">
+      <span class="page-header-icon" aria-hidden="true">
+        <app-icon name="percent" [size]="22"></app-icon>
+      </span>
+      <h2 class="font-display ms-2 mb-0">Taxes</h2>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-end gap-2 client-tax-controls">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search taxes" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (fieldChange)="onSearchFieldChange($event)" (searchSubmit)="onSearchSubmit($event)"
+        (clearClick)="onSearchClear()" />
+      <div class="client-tax-buttons d-flex align-items-center gap-2">
+        <button type="button" class="filter-toggle-btn" (click)="toggleFilterVisibility()"
+          [attr.aria-expanded]="isFilterVisible()" aria-label="Toggle filter visibility">
+          <app-icon name="filter" [size]="16"></app-icon>
+          @if (isFilterVisible()) {
+          <span>Hide Filter</span>
+          } @else {
+          <span>Show Filter</span>
+          }
+        </button>
+        <button type="button" class="create-btn" (click)="addUpdateTax()" aria-label="Add tax">
+          <app-icon name="plus" [size]="18"></app-icon>
+          <span>Add Tax</span>
+        </button>
+      </div>
+      <app-history-button />
+    </div>
+  </header>
+
+  @if (isFilterVisible()) {
+  <div class="filters-row mt-3">
+    <div class="filter-col">
+      <label class="filter-label" for="client-tax-filter-type">Tax Type</label>
+      <app-common-dropdown id="client-tax-filter-type" placeholder="Select Tax Type"
+        [loading]="isTaxTypeLoading()" [options]="taxTypeOptions()"
+        [ngModel]="selectedTypeId()" (ngModelChange)="onTaxTypeFilterChange($event)" />
+    </div>
+  </div>
+  }
+
+  <div class="mt-3">
+    @if (isLoading() && taxes().length === 0) {
+    <app-loader [centered]="true"></app-loader>
+    } @else {
+    <div class="table-wrap">
+      <table class="w-100 client-tax-table" aria-label="Taxes list">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Name</th>
+            <th scope="col">Percentage</th>
+            <th scope="col">Type</th>
+            <th scope="col">Is Active</th>
+            <th scope="col" class="list-actions-head">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (taxes().length === 0) {
+          <tr>
+            <td colspan="6" class="empty-text">
+              {{ searchQuery().trim() ? 'No taxes match your search.' : 'No taxes configured yet.' }}
+            </td>
+          </tr>
+          } @else {
+          @for (tax of taxes(); track tax.id; let rowIndex = $index) {
+          <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+            <td class="list-number-cell">
+              {{ (currentPage() - 1) * (pageSize() === allPageSize ? 0 : pageSize()) + rowIndex + 1 }}
+            </td>
+            <td class="list-primary-cell">
+                {{ tax.name }}
+                @if (tax.is_vat === true) {
+                <span class="text-muted"> (VAT)</span>
+                }
+              </td>
+            <td class="list-primary-cell">{{ tax.percentage }}%</td>
+            <td>
+              <span class="tax-type-tag" [class.tax-type-tag--blue]="tax.type_name?.toLowerCase().includes('purchase')"
+                [class.tax-type-tag--green]="tax.type_name && !tax.type_name.toLowerCase().includes('purchase')"
+                [class.tax-type-tag--empty]="!tax.type_name">
+                {{ tax.type_name || '-' }}
+              </span>
+            </td>
+            <td>
+              @if (tax.is_active) {
+              <span class="permission-icon permission-icon--tick" aria-hidden="true">
+                <app-icon name="circle-check" [size]="18"></app-icon>
+              </span>
+              } @else {
+              <span class="permission-icon permission-icon--cross" aria-hidden="true">
+                <app-icon name="circle-x" [size]="18"></app-icon>
+              </span>
+              }
+            </td>
+            <td class="list-actions-cell">
+              <div class="list-actions-wrapper">
+                <button type="button" class="list-edit-btn" (click)="addUpdateTax(tax)"
+                  [attr.aria-label]="'Edit ' + tax.name">
+                  <app-icon name="pencil" [size]="15"></app-icon>
+                </button>
+                <button type="button" class="list-delete-btn" (click)="openDeleteConfirm(tax)"
+                  [attr.aria-label]="'Delete ' + tax.name">
+                  <app-icon name="trash-2" [size]="15"></app-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  @if(taxes().length > 0){
+  <app-pagination [totalRecords]="totalRecords()" [pageSize]="pageSize()" [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)" />
+  }
+</div>

@@ -1,0 +1,123 @@
+<div class="main-section">
+  <header class="header account-config-header">
+    <div class="d-flex">
+      <span class="page-header-icon" aria-hidden="true">
+        <img src="assets/account/accounts.png" alt="" class="breadcrumb-icon" />
+      </span>
+      <h2 class="font-display ms-2">Accounts Configuration</h2>
+    </div>
+    <div class="d-flex justify-content-end header-actions">
+      @if (canEdit()) {
+      @if (!isEditing()) {
+      <button type="button" class="create-btn" (click)="toggleEdit()" [disabled]="isLoading()">
+        <app-icon name="pencil" [size]="18"></app-icon>
+        <span>Edit</span>
+      </button>
+      } @else {
+      <button type="button" class="create-btn account-config-cancel-btn" (click)="cancelEdit()"
+        [disabled]="isSaving()">
+        <app-icon name="x" [size]="18"></app-icon>
+        <span>Cancel</span>
+      </button>
+      <button type="button" class="create-btn" (click)="saveSettings()"
+        [disabled]="isSaving() || accountConfigForm.invalid">
+        @if (isSaving()) {
+        <app-icon name="refresh-cw" [size]="18"></app-icon>
+        <span>Saving...</span>
+        } @else {
+        <app-icon name="save" [size]="18"></app-icon>
+        <span>Save Changes</span>
+        }
+      </button>
+      }
+      }
+      <app-history-button />
+    </div>
+  </header>
+
+  @if (isLoading()) {
+  <div class="loading-container">
+    <app-loader [centered]="true"></app-loader>
+  </div>
+  } @else {
+  <form [formGroup]="accountConfigForm" class="settings-form">
+    <div class="settings-grid">
+      <!-- Default Accounts Card -->
+      <div class="settings-card accounts-card">
+        <div class="card-header-banner">
+          <app-icon name="book-open" [size]="20"></app-icon>
+          <h3 class="card-title">Default Accounts</h3>
+        </div>
+        <div class="card-content">
+          <div class="card-fields">
+            <div class="row g-4">
+              <div class="col-12 col-md-6 col-lg-4">
+                <app-common-dropdown id="default_sales_account_id" label="Default Sales Account"
+                  icon="receipt" placeholder="Select sales account" [options]="accountOptions()"
+                  [selectedLabel]="salesAccountLabel()" [loading]="isAccountsLoading()"
+                  formControlName="default_sales_account_id" />
+              </div>
+
+              <div class="col-12 col-md-6 col-lg-4">
+                <app-common-dropdown id="default_purchase_account_id" label="Default Purchase Account"
+                  icon="shopping-cart" placeholder="Select purchase account" [options]="accountOptions()"
+                  [selectedLabel]="purchaseAccountLabel()" [loading]="isAccountsLoading()"
+                  formControlName="default_purchase_account_id" />
+              </div>
+
+              <div class="col-12 col-md-6 col-lg-4">
+                <app-common-dropdown id="default_account_receivable_id" label="Default Accounts Receivable"
+                  icon="users" placeholder="Select accounts receivable" [options]="accountOptions()"
+                  [selectedLabel]="receivableAccountLabel()" [loading]="isAccountsLoading()"
+                  formControlName="default_account_receivable_id" />
+              </div>
+
+              <div class="col-12 col-md-6 col-lg-4">
+                <app-common-dropdown id="default_account_payable_id" label="Default Accounts Payable"
+                  icon="building" placeholder="Select accounts payable" [options]="accountOptions()"
+                  [selectedLabel]="payableAccountLabel()" [loading]="isAccountsLoading()"
+                  formControlName="default_account_payable_id" />
+              </div>
+
+              <div class="col-12 col-md-6 col-lg-4">
+                <app-common-dropdown id="default_account_tax_received_id" label="Default Tax Received (Output Tax)"
+                  icon="percent" placeholder="Select tax received account" [options]="accountOptions()"
+                  [selectedLabel]="taxReceivedAccountLabel()" [loading]="isAccountsLoading()"
+                  formControlName="default_account_tax_received_id" />
+              </div>
+
+              <div class="col-12 col-md-6 col-lg-4">
+                <app-common-dropdown id="default_account_tax_paid_id" label="Default Tax Paid (Input Tax)"
+                  icon="percent" placeholder="Select tax paid account" [options]="accountOptions()"
+                  [selectedLabel]="taxPaidAccountLabel()" [loading]="isAccountsLoading()"
+                  formControlName="default_account_tax_paid_id" />
+              </div>
+
+              <div class="col-12 col-md-6 col-lg-4">
+                <app-common-dropdown id="default_payment_account_id" label="Default Payment Account"
+                  icon="credit-card" placeholder="Select payment account" [options]="accountOptions()"
+                  [selectedLabel]="paymentAccountLabel()" [loading]="isAccountsLoading()"
+                  formControlName="default_payment_account_id" />
+              </div>
+
+              <div class="col-12 col-md-6 col-lg-4">
+                <app-common-dropdown id="default_inventory_account_id" label="Inventory Valuation Account"
+                  icon="package" placeholder="Select inventory valuation account" [options]="accountOptions()"
+                  [selectedLabel]="inventoryAccountLabel()" [loading]="isAccountsLoading()"
+                  formControlName="default_inventory_account_id" />
+              </div>
+
+              <div class="col-12 col-md-6 col-lg-4">
+                <app-common-dropdown id="default_cogs_account_id" label="Cost of Goods Sold (COGS) Account"
+                  icon="calculator" placeholder="Select COGS account" [options]="accountOptions()"
+                  [selectedLabel]="cogsAccountLabel()" [loading]="isAccountsLoading()"
+                  formControlName="default_cogs_account_id" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  }
+</div>

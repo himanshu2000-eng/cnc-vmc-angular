@@ -1,0 +1,56 @@
+@use '../../../../styles/variables' as *;
+
+:host {
+  display: contents;
+}
+
+.scroll-top-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: $z-fab;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 999px;
+  background: $primary;
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(6, 59, 234, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  animation: scroll-top-in 0.2s ease both;
+
+  &:hover {
+    background: $primary-dark;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(6, 59, 234, 0.4);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 640px) {
+  .scroll-top-btn {
+    right: 16px;
+    bottom: 16px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-top-btn {
+    transition: none;
+    animation: none;
+  }
+}

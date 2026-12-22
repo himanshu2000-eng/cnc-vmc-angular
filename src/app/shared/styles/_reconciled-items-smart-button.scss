@@ -5,13 +5,13 @@
     flex-shrink: 0;
     gap: 0.5rem;
     padding: 0.3rem 0.75rem 0.3rem 0.45rem;
-    border-color: rgba(9, 78, 144, 0.45);
+    border-color: rgba(6, 59, 234, 0.45);
     background: $card;
     color: $primary;
 
     &:hover:not(:disabled) {
       border-color: $primary;
-      background: rgba(9, 78, 144, 0.06);
+      background: rgba(6, 59, 234, 0.06);
     }
   }
 

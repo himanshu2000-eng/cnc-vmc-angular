@@ -14,7 +14,7 @@ import {
   UpdateUserResponse,
 } from '../../users/pages/users-page/users-page.model';
 import { UsersService } from '../../users/pages/users-page/users-page.service';
-import { AdminAccountDropdownItem, createCustomerRequest, CustomerFormValues, FuelstationCustomerList } from '../customer.model';
+import { AdminAccountDropdownItem, createCustomerRequest, CustomerFormValues, IndustryCustomerList } from '../customer.model';
 import { CustomerService } from '../customer.service';
 import { StateService } from '../../master-data/pages/states/states.service';
 import { LogoDocument } from '../../../shared/components/logo-upload/logo-upload.model';
@@ -35,7 +35,7 @@ export class AddEditCustomerComponent implements OnInit {
   private readonly customerService = inject(CustomerService);
   private readonly stateService = inject(StateService);
 
-  @Input() customer: FuelstationCustomerList | null = null;
+  @Input() customer: IndustryCustomerList | null = null;
 
   readonly customerFormData = signal<MobileUserFormData | null>(null);
   readonly isSubmitting = signal(false);

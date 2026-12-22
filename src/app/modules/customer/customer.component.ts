@@ -14,7 +14,7 @@ import {
 import { CommonHelperService } from '../../shared/services/common-helper.service';
 import { UsersService } from '../users/pages/users-page/users-page.service';
 import { AddEditCustomerComponent } from './add-edit-customer/add-edit-customer.component';
-import { CustomerListRequest, FuelstationCustomerList } from './customer.model';
+import { CustomerListRequest, IndustryCustomerList } from './customer.model';
 import { CustomerService } from './customer.service';
 
 @Component({
@@ -33,7 +33,7 @@ export class CustomerComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly commonHelper = inject(CommonHelperService);
 
-  readonly customers = signal<FuelstationCustomerList[]>([]);
+  readonly customers = signal<IndustryCustomerList[]>([]);
   readonly isCustomersLoading = signal(false);
   readonly updatingCustomerIds = signal<ReadonlySet<number>>(new Set());
   readonly searchQuery = signal('');
@@ -108,12 +108,12 @@ export class CustomerComponent implements OnInit {
     this.pageSize.set(size);
     this.resetAndLoad();
   }
-  openCreateUpdateModal(customer?: FuelstationCustomerList, event?: Event): void {
+  openCreateUpdateModal(customer?: IndustryCustomerList, event?: Event): void {
     event?.preventDefault();
     event?.stopPropagation();
     this.openCustomerModal(customer ?? null);
   }
-  openCustomerDetails(customer: FuelstationCustomerList): void {
+  openCustomerDetails(customer: IndustryCustomerList): void {
     const customerId = this.commonHelper.getRecordId(customer.id);
     if (!customerId) {
       this.toastService.error('Customer ID not found');
@@ -126,12 +126,12 @@ export class CustomerComponent implements OnInit {
       state: { customerIds },
     });
   }
-  onCustomerRowKeydown(event: KeyboardEvent, customer: FuelstationCustomerList): void {
+  onCustomerRowKeydown(event: KeyboardEvent, customer: IndustryCustomerList): void {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
     this.openCustomerDetails(customer);
   }
-  onStatusToggleClick(customer: FuelstationCustomerList, event: Event): void {
+  onStatusToggleClick(customer: IndustryCustomerList, event: Event): void {
     event.preventDefault();
     event.stopPropagation();
     if (this.isCustomerUpdating(customer.id)) return;
@@ -152,7 +152,7 @@ export class CustomerComponent implements OnInit {
   isCustomerUpdating(customerId: number): boolean {
     return this.updatingCustomerIds().has(customerId);
   }
-  deleteCustomer(customer: FuelstationCustomerList, event: Event): void {
+  deleteCustomer(customer: IndustryCustomerList, event: Event): void {
     event.preventDefault();
     event.stopPropagation();
     const modalRef = this.modalService.open(ConfirmModalComponent, {
@@ -166,7 +166,7 @@ export class CustomerComponent implements OnInit {
     modalRef.componentInstance.variant = 'destructive';
     modalRef.result.then((confirmed) => confirmed && this.confirmDeleteCustomer(customer)).catch(() => { });
   }
-  private openCustomerModal(customer: FuelstationCustomerList | null = null): void {
+  private openCustomerModal(customer: IndustryCustomerList | null = null): void {
     const modalRef = this.modalService.open(AddEditCustomerComponent, {
       centered: true,
       backdrop: 'static',
@@ -224,7 +224,7 @@ export class CustomerComponent implements OnInit {
     this.customers.set([]);
     this.totalRecords.set(0);
   }
-  private updateCustomerStatus(customer: FuelstationCustomerList, isActive: boolean): void {
+  private updateCustomerStatus(customer: IndustryCustomerList, isActive: boolean): void {
     const customerId = this.commonHelper.getRecordId(customer.id);
     if (!customerId) {
       this.toastService.error('Customer ID not found');
@@ -258,7 +258,7 @@ export class CustomerComponent implements OnInit {
     }
     this.updatingCustomerIds.set(updatingIds);
   }
-  private confirmDeleteCustomer(customer: FuelstationCustomerList): void {
+  private confirmDeleteCustomer(customer: IndustryCustomerList): void {
     const customerId = this.commonHelper.getRecordId(customer.id);
     if (!customerId) {
       this.toastService.error('Customer ID not found');

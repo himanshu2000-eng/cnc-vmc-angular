@@ -1,0 +1,11 @@
+@if (isVisible()) {
+  <button
+    type="button"
+    class="scroll-top-btn"
+    aria-label="Scroll to top"
+    title="Back to top"
+    (click)="scrollToTop()"
+  >
+    <app-icon name="arrow-up-from-line" [size]="20"></app-icon>
+  </button>
+}

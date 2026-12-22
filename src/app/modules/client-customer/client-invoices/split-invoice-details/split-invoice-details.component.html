@@ -1,0 +1,148 @@
+<section class="split-invoice-page">
+  <header class="header-breadcrumb">
+    @if (shiftId) {
+      <app-breadcrumb [showHistory]="false"
+        [label]="'Daily operations'"
+        [middle]="shiftName || 'Shift'"
+        [detail]="move()?.name || (invoiceId() ? 'Move #' + invoiceId() : '')"
+        [iconSrc]="'assets/operation/daily_operation.png'"
+        [iconAlt]="'Daily operations'"
+        [backAriaLabel]="'Back to daily operations'"
+        (navigate)="backToOperations()"
+        (middleNavigate)="backToShift()"
+      >
+        <div breadcrumb-actions class="operation-navigation">
+          <app-history-button title="Split Invoice History" [entityTypes]="['account_move_split', 'account_move']" [recordId]="invoiceId()" />
+        </div>
+      </app-breadcrumb>
+    } @else if (effectiveBrowserId()) {
+      <app-breadcrumb [showHistory]="false"
+        [label]="origin?.label || 'Browser'"
+        [middle]="effectiveBrowserLabel()"
+        [detail]="move()?.name || (invoiceId() ? 'Move #' + invoiceId() : '')"
+        [iconSrc]="origin?.iconSrc || 'assets/browsers/Browsers.png'"
+        [iconAlt]="origin?.label || 'Browser'"
+        [backAriaLabel]="'Back to ' + (origin?.label || 'Browser')"
+        (navigate)="backToBrowserList()"
+        (middleNavigate)="backToBrowserTrip()"
+      >
+        <div breadcrumb-actions class="operation-navigation">
+          <app-history-button title="Split Invoice History" [entityTypes]="['account_move_split', 'account_move']" [recordId]="invoiceId()" />
+        </div>
+      </app-breadcrumb>
+    } @else {
+      <app-breadcrumb [showHistory]="false"
+        [label]="'Invoices'"
+        [middle]="null"
+        [detail]="move()?.name || (invoiceId() ? 'Move #' + invoiceId() : '')"
+        [iconSrc]="'assets/customer_invoice.png'"
+        [iconAlt]="'Invoices'"
+        [backAriaLabel]="'Back to invoices'"
+        (navigate)="goBack()"
+      >
+        <div breadcrumb-actions class="operation-navigation">
+          <app-history-button title="Split Invoice History" [entityTypes]="['account_move_split', 'account_move']" [recordId]="invoiceId()" />
+        </div>
+      </app-breadcrumb>
+    }
+  </header>
+
+  @if (isLoading()) {
+    <div class="split-loader-wrap">
+      <app-loader [centered]="true"></app-loader>
+    </div>
+  } @else {
+    <main class="split-page-main">
+      <!-- KPI Summary Cards -->
+      <div class="split-kpi-grid" role="region" aria-label="Split KPI Summary">
+        <!-- Split amount (Highlighted Green) -->
+        <div class="kpi-card highlight-card">
+          <div class="kpi-icon-box highlight-icon">
+            <i class="fa-solid fa-receipt"></i>
+          </div>
+          <div class="kpi-content">
+            <span class="kpi-label">Split amount</span>
+            <div class="kpi-value highlight-value">
+              ₹{{ (split()?.split_amount ?? 0) | number:'1.2-2' }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Split total amount -->
+        <div class="kpi-card">
+          <div class="kpi-icon-box">
+            <i class="fa-solid fa-calculator"></i>
+          </div>
+          <div class="kpi-content">
+            <span class="kpi-label">Split total amount</span>
+            <div class="kpi-value">
+              ₹{{ (split()?.total_amount ?? 0) | number:'1.2-2' }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split Invoices Table Section (without view icon, customer and status removed) -->
+      <section class="split-table-card" aria-label="Split Invoices List">
+        <div class="split-table-header">
+          <div class="header-title-box">
+            <h2 class="table-title">Split Invoices</h2>
+            <span class="table-count-badge">{{ invoices().length }}</span>
+          </div>
+          @if (canShowSplitButton()) {
+          <button
+            type="button"
+            class="btn-split-by-amount"
+            (click)="openSplitByAmountModal()"
+            [disabled]="isLoading()"
+          >
+            <i class="fa-solid fa-code-fork"></i>
+            <span>Split By Amount</span>
+          </button>
+          }
+        </div>
+
+        <div class="table-wrap">
+          <table class="w-100" aria-label="Split invoices list">
+            <thead>
+              <tr>
+                <th scope="col" style="width: 80px;">#</th>
+                <th scope="col">Invoice Name</th>
+                <th scope="col" class="text-end" style="width: 240px;">Amount Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (invoices().length === 0) {
+                <tr>
+                  <td colspan="3" class="empty-text">No split invoices found</td>
+                </tr>
+              } @else {
+                @for (subInv of invoices(); track subInv.id || $index; let rowIndex = $index) {
+                  <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+                    <td class="list-number-cell">
+                      {{ subInv.split_sequence ?? (rowIndex + 1) }}
+                    </td>
+                    <td class="list-primary-cell">
+                      <button
+                        type="button"
+                        class="invoice-link-btn"
+                        (click)="openClientInvoice(subInv)"
+                        [attr.aria-label]="'View invoice ' + (subInv.name || ('INV #' + subInv.id))"
+                      >
+                        <i class="fa-solid fa-file-lines me-2" aria-hidden="true"></i>
+                        <span>{{ subInv.name || ('INV #' + subInv.id) }}</span>
+                      </button>
+                    </td>
+                    <td class="text-end fw-semibold">
+                      ₹{{ (subInv.amount_total ?? 0) | number:'1.2-2' }}
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  }
+</section>

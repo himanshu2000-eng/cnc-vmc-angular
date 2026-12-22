@@ -1,0 +1,154 @@
+<section class="user-detail-page">
+  @if (isLoading() && !user()) {
+  <div class="details-loader"><app-loader></app-loader></div>
+  } @else if (user(); as item) {
+  <header class="header-breadcrumb">
+    <app-breadcrumb [showHistory]="false" [label]="origin?.label || 'Users'" [middle]="origin?.recordLabel"
+      [detail]="item.name || ('User #' + item.id)" [iconSrc]="origin?.iconSrc || 'assets/users/users.png'"
+      iconAlt="" backAriaLabel="Go to users list" (navigate)="backToUsers()" (middleNavigate)="backToOriginRecord()">
+      <div breadcrumb-actions class="operation-navigation" aria-label="User navigation">
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigatePrevious()"
+          (click)="onPreviousUser()" aria-label="Open previous user" title="Previous user">
+          <app-icon name="chevron-left" [size]="16"></app-icon>
+        </button>
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigateNext()"
+          (click)="onNextUser()" aria-label="Open next user" title="Next user">
+          <app-icon name="chevron-right" [size]="16"></app-icon>
+        </button>
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+  </header>
+
+  <div class="status-actions" aria-label="User actions">
+    <button type="button" class="status-action" (click)="openEditUser()" [disabled]="isLoading() || !user()"
+      aria-label="Edit user">
+      <app-icon name="pencil" [size]="15"></app-icon>
+      <span>Edit</span>
+    </button>
+  </div>
+
+  <main class="record-content">
+    <section class="user-hero">
+      @if (item.image_url) {
+      <img class="user-avatar list-company-image" [src]="item.image_url" [alt]="item.name || 'User'" />
+      } @else {
+      <img class="user-avatar list-company-image" src="assets/users/user-dummy.png" [alt]="item.name || 'User'" />
+      }
+      <div>
+        <h1 class="font-display">{{ item.name || 'User' }}</h1>
+      </div>
+      <div class="status-control">
+        <span class="status-control__label">Is Active</span>
+        <button type="button" class="status-control__switch" [class.status-control__switch--on]="item.is_active"
+          [disabled]="isStatusUpdating()" role="switch" [attr.aria-checked]="item.is_active"
+          [attr.aria-label]="'Status for ' + (item.name || 'user')"
+          [attr.title]="item.is_active ? 'Active — click to deactivate' : 'Inactive — click to activate'"
+          [attr.aria-busy]="isStatusUpdating()" (click)="toggleUserStatus()">
+          <span class="status-control__knob"></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="details-grid" aria-label="User details">
+      <article class="details-card">
+        <h2>Contact Information</h2>
+        <dl>
+          <div>
+            <dt>Email</dt>
+            <dd>{{ item.email || '-' }}</dd>
+          </div>
+          <div>
+            <dt>Mobile</dt>
+            <dd>{{ item.mobile_number || '-' }}</dd>
+          </div>
+          <div>
+            <dt>Role</dt>
+            <dd>{{ item.user_role_name || '-' }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="details-card">
+        <h2>Address</h2>
+        <dl>
+          <div>
+            <dt>Street</dt>
+            <dd>{{ item.street || '-' }}</dd>
+          </div>
+          <div>
+            <dt>State</dt>
+            <dd>{{ item.state_name || '-' }}</dd>
+          </div>
+          <div>
+            <dt>City</dt>
+            <dd>{{ item.city_name || '-' }}</dd>
+          </div>
+          <div>
+            <dt>Country</dt>
+            <dd>{{ item.country_name || '-' }}</dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+
+    <section class="industries-section" aria-labelledby="industries-heading">
+      <div class="industries-section__header">
+        <h2 class="industries-section__tab" id="industries-heading">
+          <app-icon name="factory" [size]="17"></app-icon>
+          <span>Industries</span>
+          <span class="industries-section__count">{{ relations().length }}</span>
+        </h2>
+        <button type="button" class="industries-section__add" (click)="openAddIndustryModal()">
+          <app-icon name="plus" [size]="16"></app-icon>Add Industry</button>
+      </div>
+
+      <div class="industries-section__body">
+        @if (isRelationsLoading()) {
+        <div class="industry-state"><app-loader></app-loader></div>
+        } @else if (relations().length > 0) {
+        <div class="industries-table-wrap">
+          <table class="industries-table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col" class="industries-table__action-heading">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (relation of relations(); track relation.id) {
+              <tr>
+                <td>
+                  <app-entity-link entity="industry" [id]="relation.industry_id"
+                    [label]="relation.industry_name" [origin]="linkOrigin()" />
+                </td>
+                <td class="industries-table__action-cell">
+                  <button type="button" class="industries-table__delete" [disabled]="isDeletingRelation(relation.id)"
+                    [attr.aria-label]="'Remove ' + (relation.industry_name || 'industry')"
+                    (click)="deleteIndustryRelation(relation)">
+                    <app-icon name="trash-2" [size]="16"></app-icon>
+                  </button>
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        } @else {
+        <div class="industry-state industry-state--empty">
+          <app-icon name="factory" [size]="22"></app-icon>
+          <p>No industries are assigned to this user.</p>
+        </div>
+        }
+      </div>
+    </section>
+  </main>
+  } @else {
+  <app-breadcrumb label="Users" [iconSrc]="'assets/users/users.png'" iconAlt="" backAriaLabel="Go to users list"
+    (navigate)="backToUsers()" />
+  <div class="unavailable-card">
+    <h2 class="font-display">User Details Unavailable</h2>
+    <p>Return to the users list and select a user to view their details.</p>
+  </div>
+  }
+</section>

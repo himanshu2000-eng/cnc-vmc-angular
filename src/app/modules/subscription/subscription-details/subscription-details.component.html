@@ -1,0 +1,326 @@
+<section class="subscription-details-page">
+  @if (isLoading() && !subscription()) {
+  <div class="details-loader"><app-loader [centered]="true"></app-loader></div>
+  } @else if (subscription(); as item) {
+  <header class="header-breadcrumb">
+    <app-breadcrumb [showHistory]="false" class="subscription-breadcrumb" [label]="origin?.label || 'Subscriptions'" [middle]="origin?.recordLabel"
+      [detail]="item.name" [iconSrc]="origin?.iconSrc || 'assets/subscription/subscription.png'" backAriaLabel="Go To Subscriptions List"
+      (navigate)="backToSubscriptions()" (middleNavigate)="backToOriginRecord()">
+      <button type="button" breadcrumb-actions class="invoice-count-button" (click)="openInvoices(item)"
+        [disabled]="isLoading()" aria-label="View Invoices For This Subscription">
+        <span class="subscription-invoice-count-icon" aria-hidden="true"><app-icon name="indian-rupee"
+            [size]="18"></app-icon></span>
+        <strong class="subscription-invoice-count">{{ getInvoiceCount(item.invoice_count) }}</strong>
+        <span class="subscription-invoice-label">Invoices</span>
+      </button>
+      <div breadcrumb-actions class="operation-navigation" aria-label="Subscription navigation">
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigatePrevious()"
+          (click)="onPreviousRecord()" aria-label="Open previous subscription" title="Previous subscription">
+          <app-icon name="chevron-left" [size]="16"></app-icon>
+        </button>
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigateNext()"
+          (click)="onNextRecord()" aria-label="Open next subscription" title="Next subscription">
+          <app-icon name="chevron-right" [size]="16"></app-icon>
+        </button>
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+  </header>
+
+  <div class="subscription-details-content" [class.subscription-details-content--dropdown-open]="isItemDropdownOpen()">
+    <div class="status-actions" aria-label="Change Subscription Status">
+      @if (isEditing()) {
+      <button type="button" class="status-action" (click)="saveInlineEdit()"
+        [disabled]="isSaving() || editForm.invalid">
+        <app-icon name="save" [size]="15"></app-icon>
+        <span>{{ isSaving() ? 'Saving...' : 'Save' }}</span>
+      </button>
+      <button type="button" class="status-action status-action--cancel" (click)="cancelEditing()"
+        [disabled]="isSaving()">
+        <app-icon name="x" [size]="15"></app-icon>
+        <span>Cancel</span>
+      </button>
+      } @else {
+      <button type="button" class="status-action" (click)="startEditing()" [disabled]="isLoading()"
+        aria-label="Edit Subscription">
+        <app-icon name="pencil" [size]="15"></app-icon>
+        <span>Edit</span>
+      </button>
+      @if (isCurrentStatus(item.status_name, 'Live')) {
+      <button type="button" class="status-action" (click)="createInvoice(item)" [disabled]="isCreatingInvoice()"
+        aria-label="Create Invoice">
+        <app-icon name="receipt" [size]="15"></app-icon>
+        <span>{{ isCreatingInvoice() ? 'Creating...' : 'Create Invoice' }}</span>
+      </button>
+      }
+      @if (!isCurrentStatus(item.status_name, 'Draft')) {
+      <button type="button" class="status-action" [disabled]="isStatusUpdating()"
+        (click)="setSubscriptionStatus('draft')">
+        Draft
+      </button>
+      }
+      @if (!isCurrentStatus(item.status_name, 'Cancelled')) {
+      <button type="button" class="status-action" [disabled]="isStatusUpdating()"
+        (click)="setSubscriptionStatus('cancelled')">
+        Cancel
+      </button>
+      }
+      @if (shouldShowLoadChartOfAccounts(item.status_name)) {
+      <button type="button" class="status-action" (click)="openLoadChartOfAccountsModal(item)"
+        [disabled]="isLoading() || isStatusUpdating()" aria-label="Load Charts of Accounts">
+        <span>Load Charts of Accounts</span>
+      </button>
+      }
+      }
+    </div>
+
+    @if (shouldShowStatusRibbon(item.status_name)) {
+    <div class="subscription-status-ribbon-wrapper">
+      <div
+        [class]="'subscription-status-ribbon subscription-status-ribbon--' + getStatusRibbonTone(item.status_name)"
+        role="status" [attr.aria-label]="'Subscription Status: ' + getStatusRibbonLabel(item.status_name)">
+        {{ getStatusRibbonLabel(item.status_name) }}
+      </div>
+    </div>
+    }
+
+    <main class="record-content">
+      <section class="record-header">
+        <h1 class="font-display">{{ item.name || 'Subscription' }}</h1>
+        @if (!isEditing()) {
+        <span class="status-toggle">
+          <button type="button" class="table-switch" [class.on]="isSubscriptionActive(item.status_name)"
+            [disabled]="isStatusUpdating()" [attr.aria-pressed]="isSubscriptionActive(item.status_name)"
+            [attr.aria-label]="isSubscriptionActive(item.status_name) ? 'Set subscription expired' : 'Set subscription live'"
+            (click)="onSubscriptionToggle()">
+            <span class="table-knob"></span>
+          </button>
+        </span>
+        }
+      </section>
+
+      <div class="record-information" [formGroup]="editForm" aria-label="Subscription Information">
+        <div class="information-column">
+          <div class="information-item">
+            <div class="information-label">Customer</div>
+            <div class="information-value">
+              @if (isEditing()) {
+              <app-common-dropdown id="subscription-details-mobile-user" placeholder="Select Customer"
+                [searchable]="true" emptyMessage="No Customers Available" [options]="mobileUsers()"
+                [selectedLabel]="selectedMobileUserLabel()" [loading]="isMobileUsersLoading()"
+                formControlName="mobile_user_id" />
+              } @else {
+              <app-entity-link entity="customer" [id]="item.mobile_user_id"
+                [label]="item.mobile_user_name || item.mobile_user_id" [origin]="customerLinkOrigin()" />
+              }
+            </div>
+          </div>
+          <div class="information-item">
+            <div class="information-label">Industry</div>
+            <div class="information-value">
+              @if (isEditing()) {
+              <app-common-dropdown id="subscription-details-industry" placeholder="Select Industry"
+                emptyMessage="No Industries Available" [options]="industries()"
+                [selectedLabel]="selectedIndustryLabel()" [loading]="isIndustriesLoading()"
+                [disabled]="!selectedMobileUserId()" formControlName="industry_id" />
+              } @else {
+              <app-entity-link entity="industry" [id]="item.industry_id"
+                [label]="item.industry_name || item.industry_id" [origin]="industryLinkOrigin()" />
+              }
+            </div>
+          </div>
+          <div class="information-item">
+            <div class="information-label">Date</div>
+            <div class="information-value">
+              {{ (item.create_date | localDateTime:'d MMM, yyyy') || '-' }}
+            </div>
+          </div>
+        </div>
+        <div class="information-column">
+          <div class="information-item">
+            <div class="information-label">Start date</div>
+            <div class="information-value">
+              @if (isEditing()) {
+              <input class="inline-edit-control" type="date" formControlName="start_date" aria-label="Start date" />
+              } @else {
+              {{ (item.start_date | localDateTime:'d MMM, yyyy') || '-' }}
+              }
+            </div>
+          </div>
+          <div class="information-item">
+            <div class="information-label">End date</div>
+            <div class="information-value">
+              @if (isEditing()) {
+              <input class="inline-edit-control" type="date" formControlName="end_date" aria-label="End date" />
+              } @else {
+              {{ (item.end_date | localDateTime:'d MMM, yyyy') || '-' }}
+              }
+            </div>
+          </div>
+          <div class="information-item">
+            <div class="information-label">Enable chat</div>
+            <div class="information-value">
+              <span class="chat-toggle">
+                <button type="button" class="table-switch" [class.on]="!!item.enable_chat"
+                  [disabled]="isChatUpdating() || isEditing()" [attr.aria-pressed]="!!item.enable_chat"
+                  [attr.aria-label]="item.enable_chat ? 'Disable chat' : 'Enable chat'"
+                  (click)="onEnableChatToggle()">
+                  <span class="table-knob"></span>
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section [formGroup]="editForm" aria-labelledby="subscription-items-title">
+        <div class="items-header">
+          <div class="tab-label" id="subscription-items-title">Items</div>
+          <div class="items-header-actions">
+            @if (isEditing()) {
+            <div class="tax-included-tabs" role="tablist" aria-label="Tax Mode">
+              <button type="button" class="tax-included-tab" role="tab"
+                [class.is-active]="!taxIncluded()" [attr.aria-selected]="!taxIncluded()"
+                (click)="setTaxIncluded(false)" [disabled]="isSaving()">
+                Tax Excluded
+              </button>
+              <button type="button" class="tax-included-tab" role="tab"
+                [class.is-active]="taxIncluded()" [attr.aria-selected]="taxIncluded()"
+                (click)="setTaxIncluded(true)" [disabled]="isSaving()">
+                Tax Included
+              </button>
+            </div>
+            <button type="button" class="add-line-btn" (click)="addEditLine()" [disabled]="isSaving()">
+              <app-icon name="plus" [size]="16"></app-icon>
+              Add Product
+            </button>
+            } @else {
+            <div class="tax-included-tabs" aria-label="Tax Mode">
+              <span class="tax-included-tab is-active is-readonly">
+                {{ taxIncluded() ? 'Tax Included' : 'Tax Excluded' }}
+              </span>
+            </div>
+            }
+          </div>
+        </div>
+        <div class="items-section">
+          @if (isEditing() || item.lines?.length) {
+          <div class="lines-table-wrap">
+            <table class="lines-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Products</th>
+                  <th>Quantity</th>
+                  <th>Unit Price</th>
+                  <th>Taxes</th>
+                  <th>Untaxed Amount</th>
+                  <th>Taxes Amount</th>
+                  <th>Total Amount</th>
+                  @if (isEditing()) { <th>Action</th> }
+                </tr>
+              </thead>
+              @if (isEditing()) {
+              <tbody formArrayName="lines">
+                @for (line of editLines.controls; track $index; let index = $index) {
+                <tr [formGroupName]="index" class="editable-line-row">
+                  <td>{{ index + 1 }}</td>
+                  <td>
+                    <app-common-dropdown [id]="'subscription-details-product-' + index" icon="package"
+                      placeholder="Select Product" emptyMessage="No Products Available"
+                      [options]="productDropdownOptions()" [loading]="isServiceProductsLoading()"
+                      [selectedLabel]="$any(line.get('product_name')?.value)"
+                      [invalid]="!!(line.get('product_id')?.touched && line.get('product_id')?.invalid)"
+                      [errorMessage]="line.get('product_id')?.touched && line.get('product_id')?.invalid ? 'Product Is Required' : ''"
+                      formControlName="product_id" (valueChange)="onLineProductSelected(index, $event)"
+                      (openStateChange)="onProductDropdownOpenStateChange($event)" />
+                  </td>
+                  <td>
+                    <input class="line-edit-input" type="number" min="0.0001" step="any" formControlName="quantity"
+                      aria-label="Quantity" />
+                  </td>
+                  <td>
+                    <input class="line-edit-input" type="number" min="0" step="0.01" formControlName="price"
+                      aria-label="Unit Price"
+                      (input)="onLineNumberChanged(index, 'price', $any($event.target).value)" />
+                  </td>
+                  <td>
+                    <app-common-multi-dropdown [id]="'subscription-details-taxes-' + index" icon="percent"
+                      placeholder="Select Taxes" emptyMessage="No Taxes Available" [options]="taxDropdownOptions()"
+                      [loading]="isTaxesLoading()" [showSelectedAsTags]="true" formControlName="tax_ids"
+                      (valueChange)="onLineTaxesSelected(index, $event)"
+                      (openStateChange)="onTaxDropdownOpenStateChange($event)" />
+                  </td>
+                  <td>{{ formatAmount($any(line.get('untaxed_amount')?.value)) }}</td>
+                  <td>{{ formatAmount($any(line.get('tax_amount')?.value)) }}</td>
+                  <td>{{ formatAmount($any(line.get('subtotal')?.value)) }}</td>
+                  <td>
+                    <button type="button" class="remove-line-btn" (click)="removeEditLine(index)"
+                      [disabled]="isSaving()" [attr.aria-label]="'Remove Subscription Line ' + (index + 1)">
+                      <app-icon name="trash-2" [size]="16"></app-icon>
+                    </button>
+                  </td>
+                </tr>
+                }
+              </tbody>
+              } @else {
+              <tbody>
+                @for (line of item.lines; track line.id; let index = $index) {
+                <tr>
+                  <td>{{ index + 1 }}</td>
+                  <td>{{ line.product_name }}</td>
+                  <td>{{ formatQuantity(line.quantity) }}</td>
+                  <td>{{ formatAmount(line.price) }}</td>
+                  <td>
+                    @if (line.taxes?.length) {
+                    <div class="tax-tags">
+                      @for (tax of line.taxes ?? []; track tax.id) {
+                      <span class="tax-tag">{{ tax.name }}
+@if (tax.is_vat === true) { <span class="text-muted fw-light ms-1">(VAT)</span> } ({{ tax.percentage }}%)</span>
+                      }
+                    </div>
+                    } @else {
+                    <span class="no-tax">-</span>
+                    }
+                  </td>
+                  <td>{{ formatAmount(line.untaxed_amount) }}</td>
+                  <td>{{ formatAmount(line.tax_amount) }}</td>
+                  <td>{{ formatAmount(line.subtotal) }}</td>
+                </tr>
+                }
+              </tbody>
+              }
+            </table>
+          </div>
+          } @else {
+          <p class="empty-lines">No Subscription Lines Available.</p>
+          }
+        </div>
+
+        <dl class="amount-summary">
+          <div>
+            <dt>Untaxed Amount</dt>
+            <dd>{{formatAmount(isEditing() ? getEditLinesTotal('untaxed_amount') : item.amount_untaxed)}}</dd>
+          </div>
+          <div>
+            <dt>Taxes</dt>
+            <dd>{{formatAmount(isEditing() ? getEditLinesTotal('tax_amount') : item.amount_tax)}}</dd>
+          </div>
+          <div class="total-row">
+            <dt>Total</dt>
+            <dd>{{formatAmount(isEditing() ? getEditLinesTotal('subtotal') : item.amount_total)}}
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+  </div>
+  } @else {
+  <app-breadcrumb class="subscription-breadcrumb subscription-breadcrumb--standalone" label="Subscriptions"
+    backAriaLabel="Go To Subscriptions List" (navigate)="backToSubscriptions()" />
+  <div class="unavailable-card">
+    <h2 class="font-display">Subscription Details Unavailable</h2>
+    <p>Return To The Subscription List And Select A Record To View Its Details.</p>
+  </div>
+  }
+</section>

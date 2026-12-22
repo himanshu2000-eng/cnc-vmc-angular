@@ -1,0 +1,348 @@
+<section class="journal-entry-detail-page">
+  @if (isLoading() && !journalEntry()) {
+  <div class="details-loader"><app-loader [centered]="true"></app-loader></div>
+  } @else if (journalEntry(); as entry) {
+  <header class="header-breadcrumb">
+    @if (statementId) {
+    <app-breadcrumb [showHistory]="false" [label]="reportType === 'gst' ? 'GST Reporting' : 'VAT Reporting'" middle="Statements"
+      [after]="statementName || ('Statement #' + statementId)"
+      [subAfter]="isRefund ? 'Refunds' : (paymentName || (paymentId ? ('Payment #' + paymentId) : null))"
+      [itemAfter]="isRefund ? (paymentName || (paymentId ? ('Payment #' + paymentId) : null)) : null"
+      detail="Journal Items" [iconAlt]="reportType === 'gst' ? 'GST' : 'VAT'"
+      [backAriaLabel]="'Back to ' + (reportType === 'gst' ? 'GST Reporting' : 'VAT Reporting')"
+      [iconSrc]="reportType === 'gst' ? 'assets/configuration/client-gst.png' : 'assets/configuration/client-vat.png'"
+      (navigate)="backToReport()" (middleNavigate)="backToStatementsList()" (afterNavigate)="backToStatement()"
+      (subAfterNavigate)="isRefund ? backToRefunds() : backToPayment()"
+      (itemAfterNavigate)="backToPayment()">
+      <div breadcrumb-actions class="smart-buttons-group">
+        @if (!entry.linked_payments?.length && paymentId) {
+        <button type="button" class="journal-entry-button" (click)="backToPayment()"
+          [disabled]="isLoading() || isActionLoading()" aria-label="View Payment">
+          <span class="journal-entry-icon" aria-hidden="true"><app-icon name="credit-card" [size]="18"></app-icon></span>
+          <span class="journal-entry-label">{{ paymentName || 'Payment' }}</span>
+        </button>
+        }
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+    } @else {
+    <app-breadcrumb [showHistory]="false"
+      class="journal-entry-breadcrumb"
+      [label]="breadcrumbLabel"
+      [middle]="origin?.recordLabel"
+      [detail]="origin?.recordLabel && origin?.recordLabel === entry.journal_entry_name
+        ? 'Journal Entry' : (entry.journal_entry_name || ('Journal Entry #' + (entry.journal_entry_id || moveId)))"
+      [iconSrc]="breadcrumbIcon"
+      [backAriaLabel]="'Back to ' + breadcrumbLabel"
+      (navigate)="goBack()"
+      (middleNavigate)="backToOriginRecord()">
+      <div breadcrumb-actions class="operation-navigation mw-100 flex-wrap justify-content-end">
+        @if (canShowReconciledItems(entry)) {
+        <div class="journal-entry-smart-buttons d-inline-flex flex-wrap justify-content-end gap-2">
+          <button type="button" class="status-action journal-entry-smart-button"
+            (click)="toggleReconciledItems()" [attr.aria-expanded]="showReconciledItems()"
+            aria-haspopup="dialog">
+            <span class="journal-entry-icon" aria-hidden="true">
+              <app-icon name="file-text" [size]="18" />
+            </span>
+            <span class="journal-entry-label">Reconciled Items</span>
+          </button>
+        </div>
+        }
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+    }
+  </header>
+
+  <div class="payment-details-content">
+    <div class="status-actions" aria-label="Journal entry actions">
+      @if (canShowJournalActions()) {
+      @if (isDraft(entry.journal_entry_status)) {
+      <button type="button" class="status-action" (click)="openEditModal()"
+        [disabled]="isLoading() || isActionLoading()" aria-label="Edit journal entry">
+        <app-icon name="pencil" [size]="15"></app-icon>
+        <span>Edit</span>
+      </button>
+      <button type="button" class="status-action" (click)="confirmJournalEntry()"
+        [disabled]="isLoading() || isActionLoading()" aria-label="Confirm journal entry">
+        <app-icon name="check" [size]="15"></app-icon>
+        <span>{{ isConfirming() ? 'Confirming...' : 'Confirm' }}</span>
+      </button>
+      } @else if (isConfirmed(entry.journal_entry_status)) {
+      <button type="button" class="status-action" (click)="resetToDraft()"
+        [disabled]="isLoading() || isActionLoading()" aria-label="Reset to draft">
+        <app-icon name="refresh-cw" [size]="15"></app-icon>
+        <span>{{ isResettingToDraft() ? 'Resetting...' : 'Reset to Draft' }}</span>
+      </button>
+      }
+      }
+    </div>
+
+    @if (entry.journal_entry_status) {
+    <div class="bill-status-ribbon-wrapper">
+      <div class="invoice-status-ribbon"
+        [class]="'invoice-status-ribbon invoice-status-ribbon--' + getStatusTone(entry.journal_entry_status)"
+        role="status" [attr.aria-label]="'Status: ' + getStateLabel(entry.journal_entry_status)">
+        {{ getStateLabel(entry.journal_entry_status) }}
+      </div>
+    </div>
+    }
+
+    <main class="record-content">
+      <section class="record-header">
+        <h1 class="font-display">
+          {{ entry.journal_entry_name || ('Journal Entry #' + entry.journal_entry_id) }}
+        </h1>
+      </section>
+
+      <div class="record-information" aria-label="Journal entry information">
+        <div class="information-column">
+          <div class="information-item">
+            <div class="information-label">Date</div>
+            <div class="information-value">
+              {{ (entry.journal_entry_date | localDateTime:'d MMM, yyyy') || '-' }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section aria-labelledby="journal-items-tab">
+        <div class="items-header">
+          <div class="detail-tabs" role="tablist" aria-label="Journal entry details">
+            <button type="button" class="tab-label is-active tab-label--active" id="journal-items-tab" role="tab"
+              aria-selected="true">
+              Journal Items
+            </button>
+          </div>
+        </div>
+
+        <div class="items-section">
+          @if (entry.journal_items && entry.journal_items.length) {
+          <div class="lines-table-wrap">
+            <table class="lines-table lines-table--journal" aria-label="Journal items">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th class="text-start">Account</th>
+                  <th class="text-start">Partner</th>
+                  <th class="text-start">Description</th>
+                  <th class="text-end">Debit</th>
+                  <th class="text-end">Credit</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of entry.journal_items; track item.id ?? $index; let index = $index) {
+                <tr>
+                  <td>{{ index + 1 }}</td>
+                  <td class="text-start">
+                    <span class="journal-account-name">
+                      {{ item.account_code ? (item.account_code + ' - ' + (item.account_name || '')) : (item.account_name || '-') }}
+                    </span>
+                  </td>
+                  <td class="text-start">{{ item.mobile_user_name || item.partner_name || '-' }}</td>
+                  <td class="text-start">{{ item.description || item.name || '-' }}</td>
+                  <td class="text-end journal-amount-debit">{{ formatAmount(item.debit) }}</td>
+                  <td class="text-end journal-amount-credit">{{ formatAmount(item.credit) }}</td>
+                </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr class="journal-total-row">
+                  <td colspan="4" class="text-end fw-bold">Total:</td>
+                  <td class="text-end fw-bold">{{ formatAmount(getJournalTotalDebit()) }}</td>
+                  <td class="text-end fw-bold">{{ formatAmount(getJournalTotalCredit()) }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          } @else {
+          <p class="text-muted text-center py-4">No journal items found.</p>
+          }
+        </div>
+      </section>
+
+      @if (entry.is_manual_direct_entry === true && entry.linked_payments?.length) {
+      <div class="payment-details" aria-label="Payment details">
+        @for (payment of entry.linked_payments; track payment.id) {
+        <div class="payment-pill-item" (click)="openPaymentDetails(payment)" title="View payment allocation">
+          @if (payment.name) {
+          <span class="payment-pill-name">{{ payment.name }}</span>
+          <span class="payment-pill-sep">-</span>
+          }
+          <span class="payment-pill-date">
+            <i class="fa-regular fa-calendar"></i>
+            <span>{{ (payment.payment_date | localDateTime:'d MMM, yyyy') || '-' }}</span>
+          </span>
+          <span class="payment-pill-amount">{{ formatAmount(payment.amount_allocated) }}</span>
+          <button type="button" class="payment-pill-open-btn"
+            (click)="$event.stopPropagation(); openPaymentDetails(payment)"
+            [disabled]="isLoading() || isActionLoading()" aria-label="Open payment details"
+            title="Open payment details">
+            <app-icon name="info" [size]="13"></app-icon>
+          </button>
+        </div>
+        }
+      </div>
+      }
+
+      @if (showReconciliationSection()) {
+      <section class="available-credits-section" aria-labelledby="client-reconciliation-title">
+        <div class="credits-header credits-header--reconciliation">
+          <span class="credits-icon" aria-hidden="true"><app-icon name="handshake" [size]="20"></app-icon></span>
+          <div>
+            <h2 id="client-reconciliation-title">Reconciliation</h2>
+            <p>Reconcile this journal entry with available payments and matching journal entries.</p>
+          </div>
+        </div>
+
+        <div class="credit-summary credit-summary--three" aria-label="Reconciliation summary">
+          <div>
+            <span>Total Amount</span>
+            <strong>{{ formatAmount(reconciliationTotalAmount()) }}</strong>
+          </div>
+          <div>
+            <span>Reconciled Amount</span>
+            <strong>{{ formatAmount(reconciliationReconciledAmount()) }}</strong>
+          </div>
+          <div class="amount-remaining">
+            <span>Remaining Amount</span>
+            <strong>{{ formatAmount(reconciliationRemainingAmount()) }}</strong>
+          </div>
+        </div>
+
+      @let paymentList = availablePayments();
+      @if (paymentList.loading) {
+      <div class="reconciled-items-state" role="status" aria-label="Loading available payments">
+        <app-loader [centered]="true" />
+      </div>
+      } @else if (paymentList.error; as error) {
+      <p class="credits-message credits-message--error" role="alert">{{ error }}</p>
+      } @else if (paymentList.payments?.length) {
+      <section aria-labelledby="available-payments-title">
+        <div class="available-credits-heading">
+          <h3 id="available-payments-title">Available Payments</h3>
+        </div>
+        <div class="available-credits-table-wrap">
+          <table class="available-credits-table" aria-labelledby="available-payments-title">
+            <thead>
+              <tr>
+                <th scope="col">Payment Reference</th>
+                <th scope="col" class="text-start">Payment Date</th>
+                <th scope="col" class="text-start">Payment Type</th>
+                <th scope="col">Payment Amount</th>
+                <th scope="col">Available Amount</th>
+                @if (canReconcileJournalEntries()) {
+                <th scope="col">Action</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (payment of paymentList.payments; track payment.payment_id) {
+              <tr>
+                <td>{{ payment.payment_name || '-' }}</td>
+                <td class="text-start">{{ (payment.payment_date | localDateTime:'d MMM, yyyy') || '-' }}</td>
+                <td class="text-start">{{ payment.payment_type }}</td>
+                <td>{{ formatAmount(payment.payment_amount) }}</td>
+                <td class="available-amount">{{ formatAmount(payment.amount_residual) }}</td>
+                @if (canReconcileJournalEntries()) {
+                <td class="credit-action-cell">
+                  <button type="button" class="apply-credit-btn" (click)="reconcilePayment(payment.payment_id)"
+                    [disabled]="isLoading() || isActionLoading() || reconcilingCandidateMoveId() !== null"
+                    [attr.aria-label]="'Reconcile ' + (payment.payment_name || 'Payment #' + payment.payment_id)">
+                    {{ reconcilingPaymentId() === payment.payment_id ? 'Reconciling...' : 'Apply' }}
+                  </button>
+                </td>
+                }
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+      }
+
+      @if (showReconciliationCandidates() &&
+        (isLoadingReconciliationCandidates() || reconciliationCandidatesError() || reconciliationCandidates().length)) {
+      <section class="matching-journal-entries" aria-labelledby="reconciliation-candidates-title">
+        <div class="available-credits-heading">
+          <h3 id="reconciliation-candidates-title">Matching Journal Entries ({{ reconciliationCandidates().length }})</h3>
+        </div>
+
+        @if (isLoadingReconciliationCandidates()) {
+        <div class="reconciled-items-state" role="status">
+          <app-loader [centered]="true"></app-loader>
+        </div>
+        } @else if (reconciliationCandidatesError(); as error) {
+        <div class="reconciled-items-state reconciled-items-state--error" role="alert">
+          <span>{{ error }}</span>
+          <button type="button" class="status-action" (click)="retryReconciliationCandidates()">
+            <app-icon name="refresh-cw" [size]="15" />
+            <span>Retry</span>
+          </button>
+        </div>
+        } @else {
+        <div class="available-credits-table-wrap reconciliation-candidates-table-wrap">
+          <table class="available-credits-table reconciliation-candidates-table"
+            aria-label="Matching Journal Entries">
+            <thead>
+              <tr>
+                <th scope="col">Journal Entry</th>
+                <th scope="col">Date</th>
+                <th scope="col">Account</th>
+                <th scope="col">Partner</th>
+                <th scope="col">Debit</th>
+                <th scope="col">Credit</th>
+                <th scope="col">Outstanding</th>
+                @if (canReconcileJournalEntries()) {
+                <th scope="col">Action</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (candidate of reconciliationCandidates(); track candidate.move_line_id + ':' + candidate.selected_move_line_id) {
+              <tr>
+                <td>
+                  <app-entity-link entity="client-journal-entry" [id]="candidate.move_id"
+                    [label]="candidate.move_name || ('JE #' + candidate.move_id)"
+                    [origin]="matchingJournalEntryOrigin()" />
+                </td>
+                <td>{{ (candidate.move_date | localDateTime:'d MMM, yyyy') || '-' }}</td>
+                <td>
+                  <span class="journal-account-name">
+                    {{ candidate.account_name || ('Account #' + candidate.account_id) }}
+                  </span>
+                </td>
+                <td>{{ candidate.partner_name || candidate.partner_id || '-' }}</td>
+                <td>{{ formatAmount(candidate.debit) }}</td>
+                <td>{{ formatAmount(candidate.credit) }}</td>
+                <td class="available-amount">{{ formatAmount(candidate.residual_amount) }}</td>
+                @if (canReconcileJournalEntries()) {
+                <td class="credit-action-cell">
+                  <button type="button" class="apply-credit-btn reconcile-journal-entry-btn"
+                    (click)="reconcileJournalEntries(candidate)"
+                    [disabled]="reconcilingCandidateMoveId() !== null || reconcilingPaymentId() !== null"
+                    [attr.aria-label]="'Reconcile ' + (candidate.move_name || ('Journal Entry #' + candidate.move_id))">
+                    @if (reconcilingCandidateMoveId() === candidate.move_id) {
+                    Reconciling...
+                    } @else {
+                    Apply
+                    }
+                  </button>
+                </td>
+                }
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        }
+      </section>
+      }
+      </section>
+      }
+    </main>
+  </div>
+
+  }
+</section>

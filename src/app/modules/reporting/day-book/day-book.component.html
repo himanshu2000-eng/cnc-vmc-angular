@@ -45,7 +45,7 @@
 
   <ng-container *ngIf="report as r">
     <div class="report-meta">
-      <span><strong>{{ r.report_metadata.company_name }}</strong> — {{ r.report_metadata.fuel_station_name }}</span>
+      <span><strong>{{ r.report_metadata.company_name }}</strong> — {{ r.report_metadata.industry_name }}</span>
       <span>Period: {{ formatDate(r.report_metadata.reporting_period.date_from) }} – {{ formatDate(r.report_metadata.reporting_period.date_to) }}</span>
       <span>Currency: {{ r.currency.code }} ({{ r.currency.symbol }})</span>
       <span>Generated: {{ r.report_metadata.generated_at }}</span>

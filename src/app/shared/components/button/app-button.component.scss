@@ -1,0 +1,114 @@
+@use 'sass:color';
+@use '../../../../styles/variables' as *;
+
+:host {
+  display: inline-block;
+
+  &[fullWidth],
+  &.btn-full {
+    display: block;
+    width: 100%;
+  }
+}
+
+:host-context(.modal-footer) {
+  display: block;
+  width: 100%;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: calc($radius - 2px);
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 1px hsl(var(--ring));
+  }
+
+  &:disabled {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  &-sm {
+    height: 2rem;
+    padding: 0 0.75rem;
+    font-size: 0.75rem;
+    border-radius: calc($radius - 2px);
+  }
+
+  &-md {
+    height: 2.25rem;
+    padding: 0.5rem 1rem;
+  }
+
+  &-lg {
+    height: 2.5rem;
+    padding: 0 2rem;
+    border-radius: calc($radius - 2px);
+  }
+
+  &-full {
+    width: 100%;
+  }
+
+  &-primary {
+    background: $primary;
+    color: $primary-foreground;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+
+    &:hover:not(:disabled) {
+      background: color.adjust($primary, $lightness: 8%);
+    }
+  }
+
+  &-secondary {
+    background: $secondary;
+    color: $secondary-foreground;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+
+    &:hover:not(:disabled) {
+      background: color.adjust($secondary, $lightness: -6%);
+    }
+  }
+
+  &-outline {
+    background: $background;
+    border-color: $border;
+    color: $foreground;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+
+    &:hover:not(:disabled) {
+      background: hsl(var(--accent));
+      color: hsl(var(--accent-foreground));
+    }
+  }
+
+  &-ghost {
+    background: transparent;
+    color: $foreground;
+
+    &:hover:not(:disabled) {
+      background: hsl(var(--accent));
+      color: hsl(var(--accent-foreground));
+    }
+  }
+
+  &-destructive {
+    background: $destructive;
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+
+    &:hover:not(:disabled) {
+      background: color.adjust($destructive, $lightness: -6%);
+    }
+  }
+}

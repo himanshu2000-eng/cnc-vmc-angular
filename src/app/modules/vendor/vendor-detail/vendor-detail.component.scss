@@ -20,7 +20,7 @@
   grid-template-rows: 1fr 1fr;
   align-items: center;
   padding: 5px 10px;
-  border: 1px solid rgba(9, 78, 144, 0.45);
+  border: 1px solid rgba(6, 59, 234, 0.45);
   border-radius: 6px;
   background: $card;
   color: $primary;
@@ -62,7 +62,7 @@
   flex-wrap: wrap;
   gap: 0.55rem;
   padding: 0.7rem 1rem;
-  border-bottom: 1px solid rgba(9, 78, 144, 0.14);
+  border-bottom: 1px solid rgba(6, 59, 234, 0.14);
   background: $card;
 }
 
@@ -95,7 +95,7 @@
   align-items: center;
   gap: 0.9rem;
   padding: 1rem;
-  border: 1px solid rgba(9, 78, 144, 0.16);
+  border: 1px solid rgba(6, 59, 234, 0.16);
   border-radius: 12px;
   background: $card;
 
@@ -126,14 +126,14 @@
 
 .details-card {
   padding: 1rem;
-  border: 1px solid rgba(9, 78, 144, 0.16);
+  border: 1px solid rgba(6, 59, 234, 0.16);
   border-radius: 12px;
   background: $card;
 
   h2 {
     margin: 0 0 0.75rem;
     padding-bottom: 0.6rem;
-    border-bottom: 1px solid rgba(9, 78, 144, 0.14);
+    border-bottom: 1px solid rgba(6, 59, 234, 0.14);
     color: $primary;
     font-size: 0.95rem;
     font-weight: 700;
@@ -177,7 +177,7 @@
 .unavailable-card {
   margin: 1rem;
   padding: 1.5rem;
-  border: 1px solid rgba(9, 78, 144, 0.15);
+  border: 1px solid rgba(6, 59, 234, 0.15);
   border-radius: 8px;
   background: $card;
 

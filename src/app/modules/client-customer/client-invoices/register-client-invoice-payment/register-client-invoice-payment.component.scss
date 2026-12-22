@@ -1,0 +1,251 @@
+@use '../../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.modal-sheet {
+  display: flex;
+  width: min(460px, calc(100vw - 2rem));
+  max-height: min(920px, 92vh);
+  flex-direction: column;
+  border-radius: 16px;
+  background: $card;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(15, 42, 74, 0.18);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 24px;
+  background: $card;
+  border-bottom: 1px solid $border;
+
+  h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: $primary;
+  }
+}
+
+.close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(9, 78, 144, 0.08);
+  color: $primary;
+  cursor: pointer;
+  line-height: 0;
+
+  &:hover:not(:disabled) {
+    background: rgba(9, 78, 144, 0.14);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-form-scroll {
+  padding: 1.25rem 1.5rem;
+}
+
+.invoice-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0 0 1.15rem;
+}
+
+.invoice-details__row {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.7fr) minmax(0, 1.3fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.invoice-details__label {
+  color: $muted-foreground;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.invoice-details__value {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: $primary;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+app-common-dropdown {
+  display: block;
+  margin-bottom: 1.15rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $foreground;
+  }
+}
+
+.req {
+  color: $destructive;
+}
+
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 1px solid $border;
+  border-radius: 12px;
+  background: $card;
+  box-sizing: border-box;
+
+  .field-icon {
+    display: inline-flex;
+    color: $primary;
+    flex-shrink: 0;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.9rem;
+    color: $foreground;
+    padding: 0;
+    box-shadow: none;
+
+    &::placeholder {
+      color: $muted-foreground;
+    }
+  }
+
+  &:focus-within {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+  }
+
+  &.is-invalid {
+    border-color: $destructive;
+  }
+}
+
+.field-error {
+  font-size: 0.75rem;
+  color: $destructive;
+  font-weight: 500;
+}
+
+.field-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: $muted-foreground;
+  line-height: 1.35;
+}
+
+.register-payment-footer {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  justify-content: stretch;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid $border;
+  background: $card;
+}
+
+@media (max-width: 576px) {
+  .modal-sheet {
+    width: calc(100vw - 1.25rem);
+    max-height: 94vh;
+  }
+
+  .modal-header,
+  .modal-form-scroll,
+  .register-payment-footer {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+
+  .invoice-details__row {
+    grid-template-columns: minmax(88px, 0.8fr) minmax(0, 1.2fr);
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .invoice-details__row {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .register-payment-footer {
+    gap: 0.5rem;
+  }
+}
+
+.cancel-btn,
+.register-payment-submit {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0;
+  min-height: 42px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+.cancel-btn {
+  border: 1px solid $border;
+  background: $card;
+  color: $foreground;
+}
+
+.register-payment-submit {
+  border: 1px solid transparent;
+  background: $primary !important;
+  color: $primary-foreground !important;
+  box-shadow: 0 4px 12px rgba(9, 78, 144, 0.25);
+
+  &:disabled {
+    background: #c5ced9 !important;
+    color: #ffffff !important;
+    box-shadow: none;
+    opacity: 1;
+  }
+}

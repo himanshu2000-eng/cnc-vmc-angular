@@ -1,5 +1,4 @@
 export type ReportInfoId =
-  | 'vat'
   | 'gst'
   | 'partner-ledger'
   | 'balance-sheet'
@@ -7,9 +6,7 @@ export type ReportInfoId =
   | 'trial-balance'
   | 'day-book'
   | 'profit-and-loss'
-  | 'cash-flow'
-  | 'dssr'
-  | 'sales-register';
+  | 'cash-flow';
 
 export interface ReportInfoEntry {
   id: ReportInfoId;
@@ -24,25 +21,6 @@ export interface ReportInfoEntry {
 }
 
 export const REPORT_INFO: Record<ReportInfoId, ReportInfoEntry> = {
-  vat: {
-    id: 'vat',
-    title: 'VAT Reporting',
-    purpose:
-      'Monitor and review Value Added Tax liabilities and recoverable VAT arising from business transactions.',
-    whatItShows: [
-      'VAT collected on taxable sales.',
-      'VAT paid on eligible purchases.',
-      'Output VAT and Input VAT.',
-      'Applicable adjustments and the net VAT position.',
-    ],
-    howToInterpret: [
-      'When output VAT exceeds eligible input VAT, the difference generally represents VAT payable.',
-      'Excess eligible input VAT may represent a recoverable or carry-forward balance, subject to applicable tax rules.',
-    ],
-    whenToUse:
-      'During periodic VAT reconciliation, tax return preparation and verification of tax liabilities.',
-    example: 'Review VAT collected on applicable fuel sales and eligible VAT paid on purchases.',
-  },
   gst: {
     id: 'gst',
     title: 'GST Reporting',
@@ -60,7 +38,7 @@ export const REPORT_INFO: Record<ReportInfoId, ReportInfoEntry> = {
     whenToUse:
       'GST reconciliation, return preparation, tax payment planning and compliance verification.',
     example:
-      'Track applicable GST on lubricants, accessories, services and other GST-taxable products separately from fuel products outside GST.',
+      'Track applicable GST on finished goods, raw materials, spare parts and services across your industry branches.',
   },
   'partner-ledger': {
     id: 'partner-ledger',
@@ -81,13 +59,13 @@ export const REPORT_INFO: Record<ReportInfoId, ReportInfoEntry> = {
     whenToUse:
       'Outstanding payment verification, customer collection follow-ups, vendor payment planning and partner statement reconciliation.',
     example:
-      'Track pending payments from credit customers, fleet operators and outstanding amounts payable to fuel suppliers.',
+      'Track pending payments from wholesale/retail customers and outstanding amounts payable to material or product suppliers.',
   },
   'balance-sheet': {
     id: 'balance-sheet',
     title: 'Balance Sheet',
     purpose:
-      'Present the financial position of the fuel station as of a specific accounting date.',
+      'Present the financial position of the industry as of a specific accounting date.',
     whatItShows: [
       'Current and non-current assets.',
       'Cash and bank balances.',
@@ -104,7 +82,7 @@ export const REPORT_INFO: Record<ReportInfoId, ReportInfoEntry> = {
     whenToUse:
       'Financial position analysis, year-end closing, loan applications, financial audits and business valuation assessments.',
     example:
-      "Review the value of fuel inventory, underground tanks, dispensing machines, bank balances, supplier liabilities and owner's capital.",
+      "Review the value of product inventory, machinery & equipment, bank balances, supplier liabilities and owner's capital.",
   },
   'general-ledger': {
     id: 'general-ledger',
@@ -126,7 +104,7 @@ export const REPORT_INFO: Record<ReportInfoId, ReportInfoEntry> = {
     whenToUse:
       'Account reconciliation, transaction investigation, financial audit and accounting discrepancy identification.',
     example:
-      'Investigate individual transactions affecting fuel sales, inventory, cash, bank, electricity expenses or supplier accounts.',
+      'Investigate individual transactions affecting product sales, inventory valuation, cash, bank, operating expenses or supplier accounts.',
   },
   'trial-balance': {
     id: 'trial-balance',
@@ -171,7 +149,7 @@ export const REPORT_INFO: Record<ReportInfoId, ReportInfoEntry> = {
     id: 'profit-and-loss',
     title: 'Profit & Loss Statement',
     purpose:
-      'Measure the financial performance and profitability of the fuel station over a selected accounting period.',
+      'Measure the financial performance and profitability of the industry over a selected accounting period.',
     whatItShows: [
       'Operating revenue and cost of goods sold as supported by the report.',
       'Gross profit and operating expenses.',
@@ -187,13 +165,13 @@ export const REPORT_INFO: Record<ReportInfoId, ReportInfoEntry> = {
     whenToUse:
       'Profitability analysis, expense monitoring, business performance comparison and financial planning.',
     example:
-      'Evaluate fuel sales margins, lubricant profitability, employee salaries, electricity expenses, maintenance costs and overall net profit.',
+      'Evaluate product sales margins, cost of goods sold, employee salaries, utility expenses, maintenance costs and overall net profit.',
   },
   'cash-flow': {
     id: 'cash-flow',
     title: 'Cash Flow Statement',
     purpose:
-      'Monitor actual cash and cash-equivalent movements and understand the liquidity position of the fuel station.',
+      'Monitor actual cash and cash-equivalent movements and understand the liquidity position of the industry.',
     whatItShows: [
       'Opening cash and cash-equivalent balance.',
       'Cash flows from operating activities, including non-cash and working-capital adjustments under the indirect method.',
@@ -209,51 +187,6 @@ export const REPORT_INFO: Record<ReportInfoId, ReportInfoEntry> = {
     whenToUse:
       'Liquidity monitoring, working capital management, supplier payment planning and cash requirement forecasting.',
     example:
-      'Track customer collections, payments to fuel suppliers, operating expenses, equipment purchases and loan-related cash movements.',
-  },
-  dssr: {
-    id: 'dssr',
-    title: 'Daily Sales and Stock Register (DSSR)',
-    purpose:
-      'Monitor daily fuel station sales and stock-related operational performance.',
-    whatItShows: [
-      'Daily fuel sales, including gross dispensed, testing and net sales.',
-      'Period variation: the sum of daily net sales minus tank outflow.',
-      'Fuel quantity movements, tank outflow and sales-versus-stock reconciliation.',
-      'Day-open and closing stock with dip and density readings.',
-      'Fuel receipts (truck) recorded during the period.',
-      'Nozzle-wise opening and closing readings, dispensed quantity, testing and net sales.',
-      'Operational drilldowns for tank dips, tank density, nozzle testing and nozzle sales supported by the report.',
-    ],
-    howToInterpret: [
-      'Compare recorded fuel sales with tank movements to review period variation and reconcile expected stock with actual stock.',
-      'Review nozzle readings, testing, dip and density readings to identify differences between expected and actual operational quantities.',
-    ],
-    whenToUse:
-      'Daily station closing, fuel stock reconciliation, operational monitoring and sales verification.',
-    example:
-      'Review petrol and diesel sales quantities, truck receipts, nozzle readings and remaining stock to verify daily station operations.',
-  },
-  'sales-register': {
-    id: 'sales-register',
-    title: 'Sales Register',
-    purpose:
-      'Provide a consolidated record of sales transactions generated during a selected period.',
-    whatItShows: [
-      'Sales invoice date and number.',
-      'Customer details.',
-      'Products sold, along with quantities and values.',
-      'Channel totals for regular sales, debit sales and browser sales.',
-      'Daily or monthly product sales totals for fuel and normal products.',
-      'Invoice totals and a payment summary showing collection, received and due amounts.',
-    ],
-    howToInterpret: [
-      'Review individual sales transactions and aggregate sales values.',
-      'Invoice totals represent billed sales and do not necessarily represent collected payments. Use the payment summary to distinguish collected amounts from amounts still due.',
-    ],
-    whenToUse:
-      'Sales reconciliation, revenue monitoring, invoice verification and product sales analysis.',
-    example:
-      'Review petrol, diesel, lubricant and other product sales during a selected day, month or accounting period.',
+      'Track customer collections, payments to product suppliers, operating expenses, machinery purchases and loan-related cash movements.',
   },
 };

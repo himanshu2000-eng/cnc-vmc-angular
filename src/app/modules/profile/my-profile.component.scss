@@ -1,0 +1,460 @@
+@use '../../../styles/variables' as *;
+@use '../../shared/styles/record-details' as *;
+
+:host {
+  display: block;
+}
+
+.profile-header {
+  margin-bottom: 1.25rem;
+}
+
+.profile-header-actions {
+  gap: 0.75rem;
+
+  .create-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.profile-cancel-btn {
+  border-color: $border;
+  background: $background;
+  color: $foreground;
+
+  &:hover:not(:disabled) {
+    border-color: rgba(6, 59, 234, 0.2);
+    background: rgba(6, 59, 234, 0.05);
+  }
+}
+
+.profile-loading,
+.reporting-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.profile-account,
+.profile-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid rgba($border, 0.5);
+  border-radius: 16px;
+  background: $card;
+}
+
+.profile-account {
+  background: linear-gradient(180deg, rgba($primary, 0.08) 0%, $card 120px);
+}
+
+.profile-person {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.profile-photo {
+  position: relative;
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+}
+
+.profile-photo-camera {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #0f2731;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.profile-photo-input {
+  display: none;
+}
+
+.profile-photo-frame {
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border: 1px solid rgba($border, 0.7);
+  border-radius: 16px;
+  background: #eef2f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-photo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-photo-placeholder {
+  color: #94a3b8;
+  display: inline-flex;
+}
+
+.profile-person-name {
+  margin: 0;
+  color: $foreground;
+  font-family: $font-display;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.profile-person-role {
+  display: inline-flex;
+  margin-top: 4px;
+  color: $secondary;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.profile-details-title {
+  margin: 0;
+  color: $foreground;
+  font-family: $font-display;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.profile-details .input-with-icon:has(input:disabled) {
+  background: $card;
+  cursor: default;
+
+  input {
+    cursor: default;
+    font-weight: 600;
+  }
+}
+
+/* ==================== REPORTING SECTION ==================== */
+
+.reporting-section-divider {
+  margin: 2.25rem 0 1.75rem;
+  border-top: 1px solid rgba($border, 0.6);
+}
+
+.reporting-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.reporting-section-subtitle {
+  color: $muted-foreground;
+  font-size: 0.84rem;
+}
+
+.reporting-override-card {
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(6, 59, 234, 0.18);
+  border-radius: 14px;
+  background: #f8fafc;
+  transition: all 0.2s ease-in-out;
+
+  &.is-override-active {
+    border-color: rgba(6, 59, 234, 0.35);
+    background: linear-gradient(135deg, rgba(6, 59, 234, 0.05) 0%, rgba(255, 128, 0, 0.05) 100%);
+  }
+}
+
+.override-toggle-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  .form-check-input {
+    width: 2.75rem;
+    height: 1.45rem;
+    cursor: pointer;
+
+    &:checked {
+      background-color: $primary;
+      border-color: $primary;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+}
+
+.override-toggle-label {
+  margin-bottom: 0;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: $foreground;
+}
+
+.override-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
+
+  &.active {
+    background: rgba(255, 128, 0, 0.12);
+    color: #0f763e;
+    border: 1px solid rgba(255, 128, 0, 0.25);
+  }
+
+  &.default {
+    background: rgba(6, 59, 234, 0.08);
+    color: $primary;
+    border: 1px solid rgba(6, 59, 234, 0.2);
+  }
+}
+
+.override-description {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+
+  &.active {
+    color: #0f763e;
+  }
+
+  &.default {
+    color: $muted-foreground;
+  }
+}
+
+.reporting-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.reporting-card {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid rgba(6, 59, 234, 0.12);
+  border-radius: 14px;
+  background: $card;
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid rgba(6, 59, 234, 0.08);
+    color: $primary;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+}
+
+.color-input-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.color-picker-input {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border: 1px solid $border;
+  border-radius: 8px;
+  cursor: pointer;
+  background: transparent;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  &::-webkit-color-swatch-wrapper {
+    padding: 2px;
+  }
+
+  &::-webkit-color-swatch {
+    border-radius: 6px;
+    border: none;
+  }
+}
+
+.branding-logos-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba($border, 0.55);
+  border-radius: 14px;
+  background: $slate-50;
+
+  &--single {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+    align-items: stretch;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+}
+
+.branding-logo-divider {
+  width: 1px;
+  align-self: stretch;
+  background: rgba($border, 0.7);
+}
+
+.branding-logo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+:host ::ng-deep .branding-logos-panel {
+  .logo-section {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .logo-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $foreground;
+  }
+
+  .logo-preview {
+    background: $card;
+  }
+
+  .logo-preview-image {
+    object-fit: contain;
+    padding: 4px;
+  }
+
+  &.branding-logos-panel--single {
+    .branding-logo-item,
+    .logo-section,
+    .logo-field {
+      height: 100%;
+    }
+
+    .logo-field {
+      align-items: flex-start;
+    }
+
+    .logo-upload-box {
+      width: 196px;
+      height: 196px;
+    }
+
+    .logo-preview {
+      width: 100%;
+      height: 100%;
+      background: #eef2f6;
+    }
+
+    .logo-camera-btn {
+      right: -6px;
+      bottom: -6px;
+    }
+  }
+}
+
+.reporting-form .input-with-icon.color-input-group {
+  padding-left: 0.45rem;
+  gap: 0.65rem;
+
+  .color-picker-input {
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border: 1px solid $border !important;
+    border-radius: 8px;
+    cursor: pointer;
+    background: transparent !important;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    &::-webkit-color-swatch-wrapper {
+      padding: 2px;
+    }
+
+    &::-webkit-color-swatch {
+      border-radius: 6px;
+      border: none;
+    }
+  }
+}
+
+.reporting-hint {
+  display: block;
+  color: $muted-foreground;
+  font-size: 0.78rem;
+  margin-top: 0.35rem;
+}
+
+.reporting-form {
+  .input-with-icon.is-readonly {
+    background: #f8fafc;
+    border-color: rgba($border, 0.6);
+
+    input {
+      color: $foreground;
+      font-weight: 500;
+      cursor: default;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .branding-logos-panel {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .branding-logo-divider {
+    width: 100%;
+    height: 1px;
+  }
+}

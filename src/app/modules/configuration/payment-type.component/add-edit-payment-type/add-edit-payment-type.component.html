@@ -1,0 +1,165 @@
+<div
+  class="modal-sheet"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="isEditMode ? 'update-payment-type-title' : 'create-payment-type-title'"
+>
+  <div class="modal-header">
+    <h3 [id]="isEditMode ? 'update-payment-type-title' : 'create-payment-type-title'">
+      {{ isEditMode ? 'Update Payment Method' : 'Create Payment Method' }}
+    </h3>
+    <button
+      type="button"
+      class="close-btn"
+      (click)="close()"
+      aria-label="Close"
+      [disabled]="isSubmitting()"
+    >
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <div class="modal-form-scroll">
+      <div class="modal-form-fields">
+        <div class="payment-type-fields">
+          <div class="field">
+            <label for="payment-type-name">Name <span class="req">*</span></label>
+            <div class="input-with-icon" [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid">
+              <span class="field-icon"><app-icon name="credit-card" [size]="18"></app-icon></span>
+              <input
+                id="payment-type-name"
+                type="text"
+                formControlName="name"
+                placeholder="Enter name"
+                autocomplete="off"
+              />
+            </div>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <span class="field-error">Name is required</span>
+            }
+          </div>
+
+          <div class="field">
+            <app-common-dropdown
+              id="payment-type-account"
+              label="Account"
+              placeholder="Select account"
+              [options]="accountOptions()"
+              [selectedLabel]="accountLabel()"
+              [loading]="isAccountsLoading()"
+              [loadFailed]="accountsLoadFailed()"
+              formControlName="account_id"
+              (retry)="loadAccounts()"
+            />
+          </div>
+
+          <div class="field">
+            <app-common-dropdown
+              id="payment-type-master"
+              label="Type"
+              placeholder="Select type"
+              [required]="true"
+              [options]="typeOptions()"
+              [selectedLabel]="typeLabel()"
+              [loading]="isTypesLoading()"
+              [loadFailed]="typesLoadFailed()"
+              formControlName="type_id"
+              (retry)="loadTypes()"
+            />
+            @if (form.controls.type_id.touched && form.controls.type_id.invalid) {
+              <span class="field-error">Type is required</span>
+            }
+          </div>
+
+          <label class="checkbox-item" for="payment-type-use-daily">
+            <span>Use for daily transactions and product sales</span>
+            <input
+              id="payment-type-use-daily"
+              type="checkbox"
+              formControlName="use_for_daily_transaction_and_product_sale"
+            />
+          </label>
+
+          <label class="checkbox-item" for="payment-type-auto-transfer">
+            <span>Automated scheduled transfer to bank</span>
+            <input
+              id="payment-type-auto-transfer"
+              type="checkbox"
+              formControlName="is_auto_transfer"
+            />
+          </label>
+
+          @if (form.controls.is_auto_transfer.value) {
+            <div class="field">
+              <app-common-dropdown
+                id="payment-type-auto-target"
+                label="Transfer To (Payment Method)"
+                placeholder="Select destination payment method"
+                [required]="true"
+                [options]="targetPaymentTypeOptions()"
+                [selectedLabel]="targetPaymentTypeLabel()"
+                [loading]="isTargetPaymentTypesLoading()"
+                [loadFailed]="targetPaymentTypesLoadFailed()"
+                formControlName="auto_transfer_to_payment_type_id"
+                (retry)="loadTargetPaymentTypes()"
+              />
+              @if (form.controls.auto_transfer_to_payment_type_id.touched && form.controls.auto_transfer_to_payment_type_id.invalid) {
+                <span class="field-error">Destination payment method is required</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="payment-type-auto-interval">Repeat Every (Hours) <span class="req">*</span></label>
+              <div class="input-with-icon" [class.is-invalid]="form.controls.auto_transfer_interval_hours.touched && form.controls.auto_transfer_interval_hours.invalid">
+                <span class="field-icon"><app-icon name="clock" [size]="18"></app-icon></span>
+                <input
+                  id="payment-type-auto-interval"
+                  type="number"
+                  min="1"
+                  step="1"
+                  formControlName="auto_transfer_interval_hours"
+                  placeholder="e.g. 1"
+                />
+              </div>
+              @if (form.controls.auto_transfer_interval_hours.touched && form.controls.auto_transfer_interval_hours.invalid) {
+                <span class="field-error">Interval must be at least 1 hour</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="payment-type-auto-start">Start Date & Time (Optional)</label>
+              <div class="input-with-icon">
+                <span class="field-icon"><app-icon name="calendar" [size]="18"></app-icon></span>
+                <input
+                  id="payment-type-auto-start"
+                  type="datetime-local"
+                  formControlName="auto_transfer_start_datetime"
+                />
+              </div>
+              <span class="field-help text-muted small mt-1">If omitted, scheduled run starts after the interval from now.</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="submit"
+        class="submit-btn"
+        [disabled]="isSubmitting() || form.invalid || (isEditMode && !isUpdateDirty())"
+      >
+        {{
+          isSubmitting()
+            ? isEditMode
+              ? 'Updating...'
+              : 'Creating...'
+            : isEditMode
+              ? 'Update Payment Method'
+              : 'Create Payment Method'
+        }}
+      </button>
+    </div>
+  </form>
+</div>

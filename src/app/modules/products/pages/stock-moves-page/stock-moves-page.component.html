@@ -1,0 +1,145 @@
+<div class="stock-moves-page">
+  <header class="stock-moves-header">
+    <div class="page-header-left">
+      <button type="button" class="back-btn" (click)="closeStockMoves()" aria-label="Back to products">
+        <app-icon name="arrow-left" [size]="20"></app-icon>
+      </button>
+      <h2 class="font-display">Stock Moves</h2>
+    </div>
+    <div class="page-header-right">
+      <div class="stock-filters" role="tablist" aria-label="Stock move filters">
+        <button type="button" class="stock-filter" [class.is-active]="stockMoveFilter() ==='all'"
+          (click)="setStockMoveFilter('all')">
+          <app-icon name="list" [size]="16"></app-icon>
+          <span>All</span>
+        </button>
+        <button type="button" class="stock-filter" [class.is-active]="stockMoveFilter() ==='in'"
+          (click)="setStockMoveFilter('in')">
+          <span class="filter-in"><app-icon name="arrow-down" [size]="16"></app-icon></span>
+          <span>In</span>
+        </button>
+        <button type="button" class="stock-filter" [class.is-active]="stockMoveFilter() ==='out'"
+          (click)="setStockMoveFilter('out')">
+          <span class="filter-out"><app-icon name="arrow-up" [size]="16"></app-icon></span>
+          <span>Out</span>
+        </button>
+        <button type="button" class="stock-filter stock-filter--icon"
+          [class.is-active]="!!stockMoveDateFilter() || isStockDatePickerOpen()" (click)="toggleStockDatePicker()"
+          aria-label="Filter by date" [attr.aria-expanded]="isStockDatePickerOpen()">
+          <app-icon name="calendar" [size]="16"></app-icon>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  @if (isStockDatePickerOpen() || stockMoveDateFilter()) {
+  <div class="stock-date-bar">
+    @if (isStockDatePickerOpen()) {
+    <input type="date" class="stock-date-input" [value]="stockMoveDateFilter()" (change)="onStockDateChange($event)"
+      aria-label="Select stock move date" />
+    } @else {
+    <span class="stock-date-chip">{{ stockMoveDateFilter() | localDateTime:'dd-MM-yyyy' }}</span>
+    }
+    @if (stockMoveDateFilter()) {
+    <button type="button" class="stock-date-clear" (click)="clearStockDateFilter()">Clear</button>
+    }
+  </div>
+  }
+
+  <div class="product-stock-list" [class.product-stock-list--loading]="
+    isProductStockListLoading() && productStockList().length === 0">
+    @if (isProductStockListLoading() && productStockList().length === 0) {
+
+    <app-loader [centered]="true"></app-loader>
+
+    } @else {
+
+    <div class="fuel-station-products-stock-list-table-wrap">
+      <div class="products-stock-list-table-scroll-wrap">
+
+        <table class="products-stock-list-table" role="table" aria-label="fuel station products stock list table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date & time</th>
+              <th>Type</th>
+              <th>Name</th>
+              <th>Quantity</th>
+              <th>Reference</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @if (visibleProductStockList().length === 0) {
+
+            <tr>
+              <td colspan="6" class="empty-text">
+                {{
+                stockMoveDateFilter()
+                ?'No stock moves for selected date.'
+                : stockMoveFilter() !=='all'
+                ?'No stock moves for selected filter.'
+                :'No product stock moves recorded yet.'
+                }}
+              </td>
+            </tr>
+
+            } @else {
+
+            @for (item of visibleProductStockList();track item.id || rowIndex;let rowIndex = $index) {
+
+            <tr class="list-fade" [style.animation-delay.ms]="rowIndex * 40">
+              <td class="stock-number-cell">
+                <span>{{
+                  (currentPage() - 1) * (pageSize() === -1 ? 0 : pageSize()) + rowIndex + 1
+                  }}</span>
+              </td>
+
+              <td class="stock-date-cell">
+                <span>{{ item.date | localDateTime:'dd-MM-yyyy hh:mm a' }}</span>
+              </td>
+
+              <td class="stock-type-cell">
+                <span class="stock-type-badge" [class.stock-type-badge--in]="
+                        isStockIn(item.transaction_type)" [class.stock-type-badge--out]="
+                        !isStockIn(item.transaction_type)">
+                  <app-icon [name]="
+                          isStockIn(item.transaction_type)
+                            ?'arrow-down'
+                            :'arrow-up'" [size]="14"></app-icon>
+
+                  <span>{{ item.transaction_type }}</span>
+                </span>
+              </td>
+
+              <td class="products-stock-name-cell">
+                <span>{{ item.product_name }}</span>
+              </td>
+
+              <td class="stock-qty-cell">
+                <span class="stock-qty" [class.stock-qty--in]="
+                        isStockIn(item.transaction_type)" [class.stock-qty--out]="
+                        !isStockIn(item.transaction_type)">
+                  {{ isStockIn(item.transaction_type) ?'+' :'-' }}{{
+                  item.quantity
+                  }}
+                </span>
+              </td>
+
+              <td class="stock-ref-cell">
+                <span>{{ item.reference }}</span>
+              </td>
+            </tr>
+            }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    }
+  </div>
+  <app-pagination [totalRecords]="totalRecords()" [pageSize]="pageSize()" [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)" />
+</div>

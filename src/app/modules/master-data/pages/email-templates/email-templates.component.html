@@ -1,0 +1,595 @@
+<div class="email-templates-page" (click)="closeDropdown()">
+  @if (mode === 'admin') {
+  <!-- Clean Top Banner with White Heading & Admin/Client Scope Tabs -->
+  <header class="page-top-banner">
+    <div class="banner-title-wrap">
+      <span class="banner-icon-badge" aria-hidden="true">
+        <app-icon name="mail" [size]="20"></app-icon>
+      </span>
+      <h1 class="banner-heading">Email Templates</h1>
+    </div>
+
+    <div class="scope-tabs" role="tablist" aria-label="Template scope">
+      <button
+        type="button"
+        role="tab"
+        id="scope-tab-admin"
+        class="scope-tab-btn"
+        [class.scope-tab-btn--active]="activeScope() === 'admin'"
+        [attr.aria-selected]="activeScope() === 'admin'"
+        (click)="setScope('admin')"
+      >
+        <app-icon name="shield" [size]="15"></app-icon>
+        <span>Admin Templates</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="scope-tab-client"
+        class="scope-tab-btn"
+        [class.scope-tab-btn--active]="activeScope() === 'client'"
+        [attr.aria-selected]="activeScope() === 'client'"
+        (click)="setScope('client')"
+      >
+        <app-icon name="store" [size]="15"></app-icon>
+        <span>Client Templates</span>
+      </button>
+    </div>
+    <app-history-button />
+  </header>
+  }
+
+  <!-- Two-Column Workspace Layout (Sidebar Navigation + Editor Card) -->
+  <div class="templates-workspace-layout">
+    <!-- Vertical Sidebar Navigation -->
+    <aside class="templates-sidebar" aria-label="Email Templates List">
+      <div class="sidebar-header">
+        <span class="sidebar-heading">
+          {{ mode === 'client' || activeScope() === 'client' ? 'Client Templates' : 'Admin Templates' }}
+        </span>
+      </div>
+
+      <nav class="sidebar-nav-list" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          class="sidebar-nav-item"
+          [class.sidebar-nav-item--active]="activeTab() === 'invoice'"
+          (click)="setTab('invoice')"
+          id="tab-invoice"
+          [attr.aria-selected]="activeTab() === 'invoice'"
+        >
+          <app-icon name="file-text" [size]="17"></app-icon>
+          <span class="nav-item-title">Invoice</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          class="sidebar-nav-item"
+          [class.sidebar-nav-item--active]="activeTab() === 'bill'"
+          (click)="setTab('bill')"
+          id="tab-bill"
+          [attr.aria-selected]="activeTab() === 'bill'"
+        >
+          <app-icon name="receipt" [size]="17"></app-icon>
+          <span class="nav-item-title">Bill</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          class="sidebar-nav-item"
+          [class.sidebar-nav-item--active]="activeTab() === 'payment'"
+          (click)="setTab('payment')"
+          id="tab-payment"
+          [attr.aria-selected]="activeTab() === 'payment'"
+        >
+          <app-icon name="credit-card" [size]="17"></app-icon>
+          <span class="nav-item-title">Payment</span>
+        </button>
+
+        @if (mode === 'client' || activeScope() === 'client') {
+          <button
+            type="button"
+            role="tab"
+            class="sidebar-nav-item"
+            [class.sidebar-nav-item--active]="activeTab() === 'overdue'"
+            (click)="setTab('overdue')"
+            id="tab-overdue"
+            [attr.aria-selected]="activeTab() === 'overdue'"
+          >
+            <app-icon name="file-text" [size]="17"></app-icon>
+            <span class="nav-item-title">Overdue Statement</span>
+          </button>
+        }
+
+        <button
+          type="button"
+          role="tab"
+          class="sidebar-nav-item"
+          [class.sidebar-nav-item--active]="activeTab() === 'reminders'"
+          (click)="setTab('reminders')"
+          id="tab-reminders"
+          [attr.aria-selected]="activeTab() === 'reminders'"
+        >
+          <app-icon name="clock" [size]="17"></app-icon>
+          <span class="nav-item-title">Invoice Reminders</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Template Card -->
+    <main class="editor-main-card">
+    @if (isReminderList()) {
+      <!-- Invoice Reminders list view (multiple templates per scope) -->
+      <div class="reminder-list-view">
+        <div class="reminder-list-toolbar">
+          <button type="button" class="create-btn" (click)="openReminderForm()">
+            <app-icon name="plus" [size]="18"></app-icon>
+            <span>Create Reminder</span>
+          </button>
+        </div>
+
+        @if (reminderListLoading()) {
+          <div class="reminder-loading-state">
+            <app-loader [centered]="true"></app-loader>
+          </div>
+        } @else if (reminderTemplates().length === 0) {
+          <div class="reminder-empty-state">
+            <span class="reminder-empty-icon">
+              <app-icon name="clock" [size]="26"></app-icon>
+            </span>
+            <h3>No invoice reminders yet</h3>
+            <p>Create your first reminder, for example "3 days after due date".</p>
+            <button type="button" class="create-btn" (click)="openReminderForm()">
+              <app-icon name="plus" [size]="18"></app-icon>
+              <span>Create Reminder</span>
+            </button>
+          </div>
+        } @else {
+          <div class="table-wrap reminder-table-wrap">
+            <table class="w-100" aria-label="Invoice reminder templates">
+              <thead>
+                <tr>
+                  <th scope="col">Days</th>
+                  <th scope="col">Subject</th>
+                  <th scope="col">Attach PDF</th>
+                  <th scope="col" class="list-actions-head">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (template of reminderTemplates(); track template.id; let rowIndex = $index) {
+                  <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+                    <td>
+                      <span class="reminder-schedule-badge">{{ reminderScheduleLabel(template) }}</span>
+                    </td>
+                    <td class="reminder-subject-cell">{{ template.subject }}</td>
+                    <td>{{ template.attach_pdf ? 'Yes' : 'No' }}</td>
+                    <td class="list-actions-cell">
+                      <div class="list-actions-wrapper">
+                        <button type="button" class="list-edit-btn" (click)="openReminderForm(template)" aria-label="Edit reminder">
+                          <app-icon name="pencil" [size]="15"></app-icon>
+                        </button>
+                        <button type="button" class="list-delete-btn" (click)="openDeleteReminderConfirm(template)" aria-label="Delete reminder">
+                          <app-icon name="trash-2" [size]="15"></app-icon>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    } @else {
+    <!-- Card Top Bar with Title, Single Unified Insert Variable Button & Mode Switcher -->
+    <div class="card-top-bar">
+      <div class="template-heading">
+        <h2 class="template-title">
+          @if (activeTab() === 'reminders') {
+            {{ mode === 'client' || activeScope() === 'client' ? 'Client' : 'Admin' }} —
+            {{ reminderId() ? 'Edit Invoice Reminder' : 'New Invoice Reminder' }}
+          } @else {
+            {{ mode === 'client' || activeScope() === 'client' ? 'Client' : 'Admin' }} —
+            @if (activeTab() === 'invoice') {
+              Customer Invoice Default Template
+            } @else if (activeTab() === 'bill') {
+              Vendor Bill Default Template
+            } @else if (activeTab() === 'payment') {
+              Payment Default Template
+            } @else {
+              Overdue Statement Default Template
+            }
+          }
+        </h2>
+        <p class="template-subtitle">
+          @if (activeTab() === 'reminders') {
+            Choose when the reminder fires, then write the subject and body. Create several for different tones or languages.
+          } @else if (activeTab() === 'invoice') {
+            Baseline template automatically loaded when emailing sales invoices to customers.
+          } @else if (activeTab() === 'bill') {
+            Baseline template automatically loaded when referencing vendor purchase bills.
+          } @else if (activeTab() === 'payment') {
+            Baseline template automatically loaded when emailing payment receipts and confirmations.
+          } @else {
+            Baseline template automatically loaded when emailing overdue statements to partners.
+          }
+        </p>
+      </div>
+
+      <div class="top-controls-group">
+        <!-- SINGLE UNIFIED INSERT VARIABLE DROPDOWN BUTTON (Handles Subject & Body) -->
+        <div class="dropdown-wrapper">
+          <button
+            type="button"
+            class="btn-unified-insert-var"
+            (mousedown)="$event.preventDefault()"
+            (click)="toggleVarDropdown($event)"
+            title="Inserts variable into active focus (Subject or Email Body)"
+          >
+            <app-icon name="plus" [size]="15"></app-icon>
+            <span>Insert Variable</span>
+            <app-icon name="chevron-down" [size]="13"></app-icon>
+          </button>
+
+          @if (isVarDropdownOpen()) {
+            <div class="var-menu-dropdown" (mousedown)="$event.preventDefault()">
+              <div class="menu-target-badge">
+                Target: {{ lastFocusedTarget() === 'subject' ? 'Subject Line' : 'Email Body' }}
+              </div>
+              @for (group of groupedVariables(); track group.groupName) {
+                <div class="menu-group-header">{{ group.groupName }}</div>
+                @for (item of group.items; track item.key) {
+                  <button
+                    type="button"
+                    class="menu-item-row"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="insertVariable(item)"
+                  >
+                    <span class="item-name">{{ item.label }}</span>
+                    <span class="item-sample">{{ item.sample || item.key }}</span>
+                  </button>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Mode Switcher (Editor vs Sample Preview) -->
+        <div class="mode-toggle-group" role="group" aria-label="Editor View Mode">
+          <button
+            type="button"
+            class="mode-toggle-btn"
+            [class.mode-toggle-btn--active]="viewMode() === 'edit'"
+            (click)="setViewMode('edit')"
+          >
+            <app-icon name="pencil" [size]="14"></app-icon>
+            <span>Editor</span>
+          </button>
+          <button
+            type="button"
+            class="mode-toggle-btn"
+            [class.mode-toggle-btn--active]="viewMode() === 'preview'"
+            (click)="setViewMode('preview')"
+          >
+            <app-icon name="eye" [size]="14"></app-icon>
+            <span>Sample Preview</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="editor-loading-state">
+        <app-loader [centered]="true"></app-loader>
+      </div>
+    }
+
+    <div [hidden]="isLoading()" class="editor-content-container">
+      @if (activeTab() === 'reminders') {
+        <section class="reminder-schedule-row" aria-label="Reminder schedule">
+          <div class="reminder-schedule-field">
+            <label class="reminder-schedule-label" for="reminderDirection">Send this reminder</label>
+            <select
+              id="reminderDirection"
+              class="reminder-direction-select"
+              [value]="reminderDirection()"
+              (change)="onReminderDirectionChange($event)"
+            >
+              <option value="before">Before due date</option>
+              <option value="after">After due date</option>
+            </select>
+          </div>
+          <div class="reminder-schedule-field">
+            <label class="reminder-schedule-label" for="reminderDays">Days</label>
+            <input
+              id="reminderDays"
+              type="number"
+              min="0"
+              max="365"
+              class="reminder-days-input"
+              [value]="reminderDays()"
+              (input)="onReminderDaysInput($event)"
+            />
+          </div>
+          <p class="reminder-schedule-hint">
+            {{ reminderScheduleText() }} · 0 = on the due date · the same day can repeat with a different tone or language.
+          </p>
+        </section>
+      }
+
+      <!-- Subject Line Row (Now with visual pills inside single-line editable) -->
+      <section class="subject-row">
+        <div class="field-title">
+          <span>Subject Line</span>
+          <span class="field-hint">Dynamic variables render as visual pills</span>
+        </div>
+        <div class="subject-input-wrap">
+          <div
+            #subjectInput
+            id="subjectInput"
+            class="subject-editable"
+            contenteditable="true"
+            spellcheck="false"
+            (focus)="onSubjectFocus()"
+            (click)="onContainerClick($event, 'subject')"
+            (mouseup)="recordSubjectCursor()"
+            (keyup)="recordSubjectCursor()"
+            (blur)="recordSubjectCursor()"
+            (keydown)="onSubjectKeyDown($event)"
+          ></div>
+        </div>
+      </section>
+
+      <!-- Editor Area -->
+      <div class="editor-wrapper-section" [hidden]="viewMode() !== 'edit'">
+        <!-- Text Formatting Toolbar -->
+        <div class="wysiwyg-toolbar" role="toolbar" aria-label="Text Formatting">
+          <!-- Font Size Selector (Huge, Large, Normal, Small) -->
+          <div class="tool-select-wrap">
+            <select
+              class="font-size-select"
+              [value]="fontSize()"
+              (change)="onFontSizeChange($event)"
+              title="Font Size"
+              aria-label="Font Size"
+            >
+              <option value="2">Small</option>
+              <option value="3">Normal</option>
+              <option value="5">Large</option>
+              <option value="7">Huge</option>
+            </select>
+          </div>
+
+          <div class="toolbar-separator"></div>
+
+          <!-- Typographic styling buttons -->
+          <div class="btn-group-tools">
+            <button
+              type="button"
+              class="tool-btn typo-btn typo-bold"
+              [class.tool-btn--active]="isBold()"
+              (mousedown)="$event.preventDefault()"
+              (click)="execCommand('bold')"
+              title="Bold (Ctrl+B)"
+              aria-label="Bold"
+            >
+              B
+            </button>
+            <button
+              type="button"
+              class="tool-btn typo-btn typo-italic"
+              [class.tool-btn--active]="isItalic()"
+              (mousedown)="$event.preventDefault()"
+              (click)="execCommand('italic')"
+              title="Italic (Ctrl+I)"
+              aria-label="Italic"
+            >
+              I
+            </button>
+            <button
+              type="button"
+              class="tool-btn typo-btn typo-underline"
+              [class.tool-btn--active]="isUnderline()"
+              (mousedown)="$event.preventDefault()"
+              (click)="execCommand('underline')"
+              title="Underline (Ctrl+U)"
+              aria-label="Underline"
+            >
+              U
+            </button>
+          </div>
+
+          <div class="toolbar-separator"></div>
+
+          <!-- Bullet List & Alignment -->
+          <div class="btn-group-tools">
+            <button
+              type="button"
+              class="tool-btn"
+              [class.tool-btn--active]="isList()"
+              (mousedown)="$event.preventDefault()"
+              (click)="execCommand('insertUnorderedList')"
+              title="Bullet List"
+              aria-label="Bullet List"
+            >
+              <app-icon name="list" [size]="16"></app-icon>
+            </button>
+            <button
+              type="button"
+              class="tool-btn typo-btn"
+              [class.tool-btn--active]="isAlignLeft()"
+              (mousedown)="$event.preventDefault()"
+              (click)="execCommand('justifyLeft')"
+              title="Align Left"
+              aria-label="Align Left"
+            >
+              ⇤
+            </button>
+            <button
+              type="button"
+              class="tool-btn typo-btn"
+              [class.tool-btn--active]="isAlignCenter()"
+              (mousedown)="$event.preventDefault()"
+              (click)="execCommand('justifyCenter')"
+              title="Align Center"
+              aria-label="Align Center"
+            >
+              ⇥⇤
+            </button>
+          </div>
+
+          <div class="toolbar-separator"></div>
+
+          <!-- Simple professional checkbox for Attach PDF -->
+          <label class="toolbar-checkbox-label" title="Automatically attach document PDF when sending this email">
+            <input
+              type="checkbox"
+              class="toolbar-checkbox-input"
+              [checked]="attachPdf()"
+              (change)="toggleAttachPdf()"
+            />
+            <span class="toolbar-checkbox-text">Attach PDF</span>
+          </label>
+
+          <!-- Clear formatting button -->
+          <div class="btn-group-tools tool-group-right">
+            <button
+              type="button"
+              class="tool-btn"
+              (click)="execCommand('removeFormat')"
+              title="Clear Formatting"
+              aria-label="Clear Formatting"
+            >
+              <app-icon name="x" [size]="15"></app-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Content Editable Body -->
+        <div class="editor-content-viewport">
+          <div
+            #editorContent
+            class="editable-body"
+            contenteditable="true"
+            spellcheck="false"
+            (focus)="onEditorFocus()"
+            (click)="onContainerClick($event, 'editor')"
+            (mouseup)="recordEditorCursor()"
+            (keyup)="recordEditorCursor()"
+            (blur)="recordEditorCursor()"
+            (keydown)="onEditorKeyDown($event)"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Sample Live Preview Area -->
+      <div class="preview-viewport" [hidden]="viewMode() !== 'preview'">
+        <div class="preview-envelope-card">
+          <div class="preview-header-meta">
+            <div class="meta-row">
+              <span class="meta-label">To:</span>
+              <span class="meta-data">{{ getRecipientSample() }}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Subject:</span>
+              <span class="meta-data font-bold">{{ renderPreviewSubject() }}</span>
+            </div>
+            @if (attachPdf()) {
+              <div class="meta-row">
+                <span class="meta-label">Attach:</span>
+                <span class="meta-data font-bold">
+                  @if (activeTab() === 'invoice' || activeTab() === 'reminders') {
+                    INV-2026-0001.pdf
+                  } @else if (activeTab() === 'bill') {
+                    BILL-2026-0001.pdf
+                  } @else if (activeTab() === 'payment') {
+                    PMT-2026-0001.pdf
+                  } @else {
+                    OVD-2026-0001.pdf
+                  }
+                </span>
+              </div>
+            }
+          </div>
+          <div class="preview-body-rendered" [innerHTML]="renderPreviewBody()"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Actions Footer -->
+      <footer class="editor-action-footer">
+        @if (activeTab() === 'reminders') {
+          <div class="editor-footer-help">
+            <app-icon name="info" [size]="16"></app-icon>
+            <span>{{ reminderScheduleText() }} · variables render as live chips.</span>
+          </div>
+
+          <div class="footer-btn-actions">
+            <button
+              type="button"
+              class="btn-footer-reset"
+              (click)="closeReminderForm()"
+              [disabled]="reminderSaving()"
+            >
+              <app-icon name="arrow-left" [size]="15"></app-icon>
+              <span>Cancel</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn-footer-save"
+              (click)="saveReminderTemplate()"
+              [disabled]="reminderSaving()"
+            >
+              <app-icon name="save" [size]="15"></app-icon>
+              <span>{{ reminderSaving() ? 'Saving...' : 'Save Reminder' }}</span>
+            </button>
+          </div>
+        } @else {
+          <div class="editor-footer-help">
+            <app-icon name="info" [size]="16"></app-icon>
+            <span>Variables render as live chips. Press Backspace to remove; click or arrow around them freely.</span>
+          </div>
+
+          <div class="footer-btn-actions">
+            @if (mode === 'client') {
+            <button
+              type="button"
+              class="btn-footer-reset"
+              (click)="loadEmailTemplate(templateTab(), 'client', true)"
+              [disabled]="isLoading() || isSaving()"
+            >
+              <app-icon name="rotate-ccw" [size]="15"></app-icon>
+              <span>Load Global Default</span>
+            </button>
+            }
+
+            <button
+              type="button"
+              class="btn-footer-reset"
+              (click)="reloadTemplate()"
+              [disabled]="isLoading() || isSaving()"
+            >
+              <app-icon name="refresh-cw" [size]="15"></app-icon>
+              <span>Reload Template</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn-footer-save"
+              (click)="saveTemplate()"
+              [disabled]="isLoading() || isSaving()"
+            >
+              <app-icon name="save" [size]="15"></app-icon>
+              <span>{{ isSaving() ? 'Saving...' : 'Save Template' }}</span>
+            </button>
+          </div>
+        }
+      </footer>
+    </div>
+    }
+  </main>
+  </div>
+</div>

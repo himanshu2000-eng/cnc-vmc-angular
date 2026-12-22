@@ -1,0 +1,36 @@
+@use '../../../../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.modal-sheet {
+  width: min(520px, calc(100vw - 2rem));
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 0.9rem;
+  border: 1px solid $border;
+  border-radius: 12px;
+  background: $card;
+  cursor: pointer;
+
+  span {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: $foreground;
+  }
+
+  input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    accent-color: $primary;
+    cursor: pointer;
+  }
+}

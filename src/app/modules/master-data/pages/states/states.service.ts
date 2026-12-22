@@ -21,28 +21,28 @@ export class StateService {
   getStateList(data: GetStateListPayload): Observable<GetStateListResponse> {
     const sanitizedPayload = withPairedSearchFilter(data, 'column', 'search_word');
     return this.http.post<GetStateListResponse>(
-      `${environment.endpointUrl}get-industry-state-master-list`,
+      `${environment.endpointUrl}get-state-master-list`,
       sanitizedPayload,
     );
   }
 
   createState(data: CreateStatePayload): Observable<CreateStateResponse> {
     return this.http.post<CreateStateResponse>(
-      `${environment.endpointUrl}create-industry-state-master`,
+      `${environment.endpointUrl}create-state-master`,
       data,
     );
   }
 
   updateState(data: UpdateStatePayload): Observable<UpdateStateResponse> {
     return this.http.post<UpdateStateResponse>(
-      `${environment.endpointUrl}update-industry-state-master`,
+      `${environment.endpointUrl}update-state-master`,
       data,
     );
   }
 
   deleteState(stateId: number): Observable<DeleteStateResponse> {
     return this.http.get<DeleteStateResponse>(
-      `${environment.endpointUrl}delete-industry-state-master/${stateId}`,
+      `${environment.endpointUrl}delete-state-master/${stateId}`,
     );
   }
 

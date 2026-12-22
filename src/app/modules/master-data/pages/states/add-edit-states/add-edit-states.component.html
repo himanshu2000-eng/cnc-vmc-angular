@@ -1,0 +1,39 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="state-modal-title">
+  <div class="modal-header">
+    <h3 id="state-modal-title">{{ isUpdateMode ? 'Update State' : 'Create State' }}</h3>
+    <button type="button" class="close-btn" (click)="close()" [disabled]="isSubmitting()" aria-label="Close">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <div class="modal-form-scroll">
+      <div class="form-grid">
+        <app-common-dropdown id="state-country" label="Country" icon="globe" placeholder="Select country"
+          emptyMessage="No countries available" retryLabel="Failed to load countries - retry" [required]="true"
+          [options]="countryOptions()" [selectedLabel]="selectedCountryLabel()" [loading]="isCountriesLoading()"
+          [loadFailed]="countriesLoadFailed()"
+          [invalid]="form.controls.country_id.touched && form.controls.country_id.invalid"
+          [errorMessage]="countriesLoadFailed() ? 'Failed to load countries' : (form.controls.country_id.touched && form.controls.country_id.invalid ? 'Country is required' : '')"
+          formControlName="country_id" (retry)="retryLoadCountries()" />
+
+        <div class="field">
+          <label for="state-name">State name <span class="req">*</span></label>
+          <div class="input-with-icon">
+            <span class="field-icon"><app-icon name="map-pin" [size]="18"></app-icon></span>
+            <input id="state-name" type="text" formControlName="name" placeholder="Enter state name" />
+          </div>
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+          <span class="field-error">State name is required</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting() ? (isUpdateMode ? 'Updating...' : 'Creating...') : (isUpdateMode ? 'Update State' : 'Create State') }}
+      </button>
+    </div>
+  </form>
+</div>

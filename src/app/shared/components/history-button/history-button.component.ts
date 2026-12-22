@@ -26,7 +26,7 @@ export class HistoryButtonComponent {
   @Input() title?: string;
   @Input() label = 'History';
   @Input() compact = false;
-  @Input() fuelStationId?: number | null;
+  @Input() industryId?: number | null;
 
   openHistory(event?: Event): void {
     event?.stopPropagation();
@@ -53,6 +53,6 @@ export class HistoryButtonComponent {
     ref.componentInstance.subtype =
       this.subtype !== undefined ? this.subtype : resolved.subtype ?? null;
     ref.componentInstance.initialPanelType = resolved.panelHint;
-    ref.componentInstance.fuelStationId = this.fuelStationId ?? null;
+    ref.componentInstance.industryId = this.industryId ?? null;
   }
 }

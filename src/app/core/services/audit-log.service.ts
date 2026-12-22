@@ -24,7 +24,7 @@ export interface AuditLogEntry {
   action: 'CREATE' | 'UPDATE' | 'DELETE' | string;
   panel_type: 'admin' | 'client' | string;
   industry_id?: number | null;
-  fuel_station_name?: string | null;
+  industry_name?: string | null;
   actor_user_id?: number | null;
   actor_name: string;
   actor_display?: string;
@@ -83,7 +83,7 @@ export interface AuditLogQueryParams {
   action?: string;
   panelType?: 'admin' | 'client' | 'all';
   viewerPanel?: 'admin' | 'client';
-  fuelStationId?: number | null;
+  industryId?: number | null;
   search?: string;
   startDate?: string;
   endDate?: string;
@@ -156,14 +156,14 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     pattern: /^\/industries\/details\/(\d+)/,
     panelHint: 'admin',
     title: 'Industry History',
-    entityTypes: ['fuel_station'],
+    entityTypes: ['industry'],
     recordGroupIndex: 1,
   },
   {
     pattern: /^\/industries/,
     panelHint: 'admin',
     title: 'Industries History',
-    entityTypes: ['fuel_station'],
+    entityTypes: ['industry'],
   },
   // Admin Customers / Invoices / Payments
   {
@@ -326,19 +326,19 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     pattern: /^\/master-data\/country/,
     panelHint: 'admin',
     title: 'Countries History',
-    entityTypes: ['fuelstation_country_master'],
+    entityTypes: ['country_master'],
   },
   {
     pattern: /^\/master-data\/states/,
     panelHint: 'admin',
     title: 'States History',
-    entityTypes: ['fuelstation_state_master'],
+    entityTypes: ['state_master'],
   },
   {
     pattern: /^\/master-data\/cities/,
     panelHint: 'admin',
     title: 'Cities History',
-    entityTypes: ['fuelstation_city_master'],
+    entityTypes: ['city_master'],
   },
   {
     pattern: /^\/master-data\/products/,
@@ -439,7 +439,7 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     pattern: /^\/operation\/(\d+)\/shifts\/(\d+)\/testfuel/,
     panelHint: 'client',
     title: 'Test Fuel History',
-    entityTypes: ['fuelstation_nonrevenue'],
+    entityTypes: ['industry_nonrevenue'],
     parentEntityType: 'fuel_shift',
     parentRecordGroupIndex: 2,
     subtype: 'test_fuel',
@@ -448,7 +448,7 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     pattern: /^\/operation\/(\d+)\/shifts\/(\d+)\/selfuse/,
     panelHint: 'client',
     title: 'Self Use History',
-    entityTypes: ['fuelstation_nonrevenue'],
+    entityTypes: ['industry_nonrevenue'],
     parentEntityType: 'fuel_shift',
     parentRecordGroupIndex: 2,
     subtype: 'self_use',
@@ -502,7 +502,7 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     pattern: /^\/operation\/(\d+)\/prices/,
     panelHint: 'client',
     title: 'Daily Fuel Prices History',
-    entityTypes: ['fuelstation_daily_price'],
+    entityTypes: ['industry_daily_price'],
     parentEntityType: 'daily_operation',
     parentRecordGroupIndex: 1,
   },
@@ -510,7 +510,7 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     pattern: /^\/operation\/(\d+)\/nozzles/,
     panelHint: 'client',
     title: 'Nozzle Readings History',
-    entityTypes: ['fuelstation_nozzle_reading'],
+    entityTypes: ['industry_nozzle_reading'],
     parentEntityType: 'daily_operation',
     parentRecordGroupIndex: 1,
   },
@@ -518,7 +518,7 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     pattern: /^\/operation\/(\d+)\/dips/,
     panelHint: 'client',
     title: 'Tank Dip Readings History',
-    entityTypes: ['fuelstation_dip_measurement'],
+    entityTypes: ['industry_dip_measurement'],
     parentEntityType: 'daily_operation',
     parentRecordGroupIndex: 1,
   },
@@ -526,7 +526,7 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     pattern: /^\/operation\/(\d+)\/density/,
     panelHint: 'client',
     title: 'Density Readings History',
-    entityTypes: ['fuel_station_tank_density'],
+    entityTypes: ['industry_tank_density'],
     parentEntityType: 'daily_operation',
     parentRecordGroupIndex: 1,
   },
@@ -542,7 +542,7 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     pattern: /^\/operation\/(\d+)\/tank-operations/,
     panelHint: 'client',
     title: 'Tank Operations History',
-    entityTypes: ['fuelstation_dip_measurement', 'fuel_station_tank_density', 'incoming_truck'],
+    entityTypes: ['industry_dip_measurement', 'industry_tank_density', 'incoming_truck'],
     parentEntityType: 'daily_operation',
     parentRecordGroupIndex: 1,
   },
@@ -574,10 +574,10 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     panelHint: 'client',
     title: 'Station Layout History',
     entityTypes: [
-      'fuelstation_layout',
-      'fuelstation_layout_boxes',
-      'fuel_station_tank',
-      'fuel_station_machine_point',
+      'industry_layout',
+      'industry_layout_boxes',
+      'industry_tank',
+      'industry_machine_point',
       'machine_nozzle',
     ],
   },
@@ -592,14 +592,14 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     pattern: /^\/products/,
     panelHint: 'client',
     title: 'Products History',
-    entityTypes: ['product_product', 'fuelstation_product'],
+    entityTypes: ['product_product', 'industry_product'],
   },
   // Client Panel: Configuration
   {
     pattern: /^\/configuration\/shift-type/,
     panelHint: 'client',
     title: 'Shift Types History',
-    entityTypes: ['fuel_shift_type', 'fuel_station_shift_type'],
+    entityTypes: ['fuel_shift_type', 'industry_shift_type'],
   },
   {
     pattern: /^\/configuration\/payment-methods\/details\/(\d+)/,
@@ -802,7 +802,7 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     pattern: /^\/reporting\/dssr/,
     panelHint: 'client',
     title: 'DSSR History',
-    entityTypes: ['daily_operation', 'fuel_shift', 'fuel_shift_nozzle_reading', 'fuelstation_dip_measurement'],
+    entityTypes: ['daily_operation', 'fuel_shift', 'fuel_shift_nozzle_reading', 'industry_dip_measurement'],
   },
   {
     pattern: /^\/reporting\/sales/,
@@ -861,14 +861,14 @@ const AUDIT_ROUTE_RULES: RouteMappingRule[] = [
     pattern: /^\/client-users\/details\/(\d+)/,
     panelHint: 'client',
     title: 'User History',
-    entityTypes: ['mobile_users', 'mobile_users_fuel_station_rel'],
+    entityTypes: ['mobile_users', 'mobile_users_industry_rel'],
     recordGroupIndex: 1,
   },
   {
     pattern: /^\/client-users/,
     panelHint: 'client',
     title: 'Users History',
-    entityTypes: ['mobile_users', 'mobile_users_fuel_station_rel'],
+    entityTypes: ['mobile_users', 'mobile_users_industry_rel'],
   },
   // Client Panel: Vendors & Bills
   {
@@ -1002,8 +1002,8 @@ export class AuditLogService {
     if (params.viewerPanel) {
       httpParams = httpParams.set('viewer_panel', params.viewerPanel);
     }
-    if (params.fuelStationId !== null && params.fuelStationId !== undefined && params.fuelStationId > 0) {
-      httpParams = httpParams.set('industry_id', String(params.fuelStationId));
+    if (params.industryId !== null && params.industryId !== undefined && params.industryId > 0) {
+      httpParams = httpParams.set('industry_id', String(params.industryId));
     }
     if (params.search?.trim()) {
       httpParams = httpParams.set('search', params.search.trim());
@@ -1115,8 +1115,8 @@ export class AuditLogService {
     if (entity === 'subscriptions') {
       return { url: targetId > 0 ? `/subscriptions/details/${targetId}` : '/subscriptions' };
     }
-    if (entity === 'fuel_station') {
-      if (rawEntity === 'fuel_station_shift_type' && isClient) {
+    if (entity === 'industry') {
+      if (rawEntity === 'industry_shift_type' && isClient) {
         return { url: '/configuration/shift-type' };
       }
       if (isClient) return { url: '/operation' };
@@ -1128,7 +1128,7 @@ export class AuditLogService {
       }
       return { url: '/roles' };
     }
-    if (entity === 'mobile_users' || entity === 'mobile_users_fuel_station_rel' || entity === 'customer_vehicle') {
+    if (entity === 'mobile_users' || entity === 'mobile_users_industry_rel' || entity === 'customer_vehicle') {
       const resolvedUserId = Number(
         (hasValidParent && parentEntity === 'mobile_users' ? entry.parent_record_id : undefined) ??
           meta.customer_id ??
@@ -1205,7 +1205,7 @@ export class AuditLogService {
       }
       return { url: targetId > 0 ? `/customers/payments/details/${targetId}` : '/customers/payments' };
     }
-    if (rawEntity === 'fuel_shift' || entity === 'fuel_shift' || rawEntity === 'fuelstation_nonrevenue') {
+    if (rawEntity === 'fuel_shift' || entity === 'fuel_shift' || rawEntity === 'industry_nonrevenue') {
       const shiftId = Number(
         (rawEntity === 'fuel_shift' ? entry.record_id : undefined) ??
           (hasValidParent && parentEntity === 'fuel_shift' ? entry.parent_record_id : undefined) ??
@@ -1225,7 +1225,7 @@ export class AuditLogService {
         fuel_shift_product_sale: 'products',
         fuel_shift_product_sale_payment_history: 'products',
         fuel_shift_handover: 'cashhandover',
-        fuelstation_nonrevenue: 'testfuel',
+        industry_nonrevenue: 'testfuel',
       };
       const shiftTab = shiftTabByEntity[rawEntity];
       if (opId > 0 && shiftId > 0) {
@@ -1238,10 +1238,10 @@ export class AuditLogService {
     }
     if (
       entity === 'daily_operation' ||
-      rawEntity === 'fuelstation_daily_price' ||
-      rawEntity === 'fuelstation_dip_measurement' ||
-      rawEntity === 'fuel_station_tank_density' ||
-      rawEntity === 'fuelstation_nozzle_reading' ||
+      rawEntity === 'industry_daily_price' ||
+      rawEntity === 'industry_dip_measurement' ||
+      rawEntity === 'industry_tank_density' ||
+      rawEntity === 'industry_nozzle_reading' ||
       rawEntity === 'incoming_truck'
     ) {
       const opId = Number(
@@ -1250,10 +1250,10 @@ export class AuditLogService {
           (rawEntity === 'daily_operation' ? targetId : 0),
       );
       const opTabByEntity: Record<string, string> = {
-        fuelstation_daily_price: 'prices',
-        fuelstation_nozzle_reading: 'nozzles',
-        fuelstation_dip_measurement: 'dips',
-        fuel_station_tank_density: 'density',
+        industry_daily_price: 'prices',
+        industry_nozzle_reading: 'nozzles',
+        industry_dip_measurement: 'dips',
+        industry_tank_density: 'density',
         incoming_truck: 'trucks',
       };
       const opTab = opTabByEntity[rawEntity];
@@ -1290,18 +1290,18 @@ export class AuditLogService {
     if (entity === 'tax_statement') {
       return { url: targetId > 0 ? `/reporting/gst-statement/${targetId}` : '/reporting/gst-statements' };
     }
-    if (entity === 'fuel_station_product_stock') {
+    if (entity === 'industry_product_stock') {
       const prodId = Number(meta.product_id || 0);
       return { url: prodId > 0 ? `/products/stock-moves/${prodId}` : '/products/list' };
     }
-    if (entity === 'product_product' || entity === 'fuelstation_product') {
+    if (entity === 'product_product' || entity === 'industry_product') {
       return { url: isClient ? '/products/list' : '/master-data/products' };
     }
     if (
-      entity === 'fuelstation_layout' ||
-      entity === 'fuelstation_layout_boxes' ||
-      entity === 'fuel_station_tank' ||
-      entity === 'fuel_station_machine_point' ||
+      entity === 'industry_layout' ||
+      entity === 'industry_layout_boxes' ||
+      entity === 'industry_tank' ||
+      entity === 'industry_machine_point' ||
       entity === 'machine_nozzle'
     ) {
       return { url: '/station-layout' };

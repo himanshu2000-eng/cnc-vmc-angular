@@ -1,0 +1,62 @@
+<div class="data-template-wrapper">
+  <div class="top-template-banner">
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  @if (templateStore.isLoading()) {
+  <div class="template-loader">
+    <app-loader [centered]="true"></app-loader>
+  </div>
+  } @else {
+  <div class="workspace-split-container">
+    <div class="vertical-tabs-sidebar">
+      @for (sideTab of sideTabs; track sideTab.id) {
+      <button type="button" class="vtab-btn" [class.active]="activeTab() === sideTab.id" (click)="setTab(sideTab.id)">
+        <div class="vtab-left">
+          <img [src]="sideTab.icon" alt="" class="vtab-icon" />
+          <span>{{ sideTab.label }}</span>
+        </div>
+      </button>
+      }
+    </div>
+
+    <div class="horizontal-data-pane">
+      @switch (activeTab()) {
+      @case ('tax') {
+      <app-initial-tax-tab />
+      }
+      @case ('fuel') {
+      <app-initial-fuel-tab />
+      }
+      @case ('products') {
+      <app-initial-products-tab />
+      }
+      @case ('shift-types') {
+      <app-initial-shift-types-tab />
+      }
+      @case ('roles') {
+      <app-initial-roles-tab />
+      }
+      @case ('payment-types') {
+      <app-initial-payment-types-tab />
+      }
+      @case ('chart-of-accounts') {
+      <app-initial-chart-of-accounts-tab />
+      }
+      @case ('payment-terms') {
+      <app-initial-payment-terms-tab />
+      }
+      }
+    </div>
+  </div>
+  }
+
+  <div class="template-actions d-flex justify-content-end">
+    <button type="button" class="create-btn" (click)="saveTemplate()"
+      [disabled]="templateStore.isLoading() || isSaving()">
+      {{ isSaving() ? 'Loading...' : 'Load Data' }}
+    </button>
+  </div>
+</div>

@@ -1,0 +1,111 @@
+<div
+  class="confirm-dialog overdue-adjustment-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="overdue-adjustment-title"
+>
+  <div class="overdue-adjustment-dialog__header">
+    <h3 id="overdue-adjustment-title">Overdue Statement</h3>
+    <button type="button" class="close-btn" (click)="onClose()" aria-label="Close">
+      <app-icon name="x" [size]="20" />
+    </button>
+  </div>
+
+  @if (partnerName) {
+    <div class="overdue-partner-badge">
+      <span class="overdue-partner-badge__icon" aria-hidden="true">
+        <app-icon name="id-card" [size]="14"></app-icon>
+      </span>
+      <span class="overdue-partner-badge__label">Partner:</span>
+      <span class="overdue-partner-badge__name">{{ partnerName }}</span>
+    </div>
+  }
+
+  <div class="overdue-summary">
+    <span class="overdue-summary__label">
+      Total Overdue Amount
+      <span class="overdue-summary__count">{{ overdueTransactionLabel }}</span>
+    </span>
+    <span class="overdue-summary__amount">{{ formatAmount(overdueAmount) }}</span>
+  </div>
+
+  <h4 class="overdue-adjustment-heading">Available Adjustments</h4>
+
+  <div class="overdue-adjustment-groups">
+    @if (advancePayments.length > 0) {
+      <section class="overdue-adjustment-section">
+        <div class="overdue-adjustment-section__header">
+          <span class="overdue-adjustment-section__title">
+            <span class="overdue-adjustment-section__icon" aria-hidden="true">
+              <app-icon name="credit-card" [size]="14"></app-icon>
+            </span>
+            Advance Payments ({{ advancePayments.length }})
+          </span>
+          <span class="overdue-adjustment-section__total">{{ advancePaymentsTotal }}</span>
+        </div>
+        @for (item of advancePayments; track item.id) {
+          <div class="overdue-adjustment-row">
+            <span class="overdue-adjustment-row__name">
+              <app-entity-link
+                entity="client-payment"
+                [id]="item.id"
+                [label]="item.name"
+                [origin]="origin"
+                (linkOpened)="onReferenceOpen()"
+              />
+            </span>
+            <span class="overdue-adjustment-row__amount">
+              {{ formatAmount(item.available_amount) }}
+            </span>
+          </div>
+        }
+      </section>
+    }
+
+    @if (outstandingBills.length > 0) {
+      <section class="overdue-adjustment-section">
+        <div class="overdue-adjustment-section__header">
+          <span class="overdue-adjustment-section__title">
+            <span class="overdue-adjustment-section__icon" aria-hidden="true">
+              <app-icon name="file-text" [size]="14"></app-icon>
+            </span>
+            Outstanding Bills ({{ outstandingBills.length }})
+          </span>
+          <span class="overdue-adjustment-section__total">{{ outstandingBillsTotal }}</span>
+        </div>
+        @for (item of outstandingBills; track item.id) {
+          <div class="overdue-adjustment-row">
+            <span class="overdue-adjustment-row__name">
+              <app-entity-link
+                entity="client-bill"
+                [id]="item.id"
+                [label]="item.name"
+                [origin]="origin"
+                (linkOpened)="onReferenceOpen()"
+              />
+            </span>
+            <span class="overdue-adjustment-row__amount">
+              {{ formatAmount(item.outstanding_amount) }}
+            </span>
+          </div>
+        }
+      </section>
+    }
+  </div>
+
+  <div class="overdue-adjustment-warning">
+    <span class="overdue-adjustment-warning__icon" aria-hidden="true">
+      <app-icon name="alert-triangle" [size]="16"></app-icon>
+    </span>
+    <p class="overdue-adjustment-warning__message">
+      This partner has <strong>{{ totalAvailableAdjustment }}</strong> available for adjustment.
+      Settling these entries before {{ warningAction }} may reduce the overdue amount.
+    </p>
+  </div>
+
+  <div class="confirm-actions">
+    <button type="button" class="btn-confirm btn-confirm--primary" (click)="onConfirm()">
+      {{ confirmLabel }}
+    </button>
+  </div>
+</div>

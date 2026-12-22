@@ -146,7 +146,7 @@
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(9, 78, 144, 0.2);
+  box-shadow: 0 1px 3px rgba(6, 59, 234, 0.2);
   transition: all 0.15s ease;
 
   &:hover {
@@ -184,7 +184,7 @@
   border-radius: 4px;
   background: v.$brand-background;
   color: v.$primary;
-  border: 1px solid rgba(9, 78, 144, 0.15);
+  border: 1px solid rgba(6, 59, 234, 0.15);
 }
 
 .menu-group-header {
@@ -330,7 +330,7 @@
 
   &:focus {
     border-color: v.$primary;
-    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.1);
+    box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.1);
   }
 
   .erp-variable {
@@ -457,7 +457,7 @@
 
   &:focus {
     border-color: v.$primary;
-    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.1);
+    box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.1);
   }
 
   &:disabled {
@@ -526,7 +526,7 @@
 
   &:focus {
     border-color: v.$primary;
-    box-shadow: 0 0 0 2px rgba(9, 78, 144, 0.15);
+    box-shadow: 0 0 0 2px rgba(6, 59, 234, 0.15);
   }
 }
 
@@ -553,7 +553,7 @@
     background: v.$primary !important;
     border-color: v.$primary !important;
     color: #ffffff !important;
-    box-shadow: 0 1px 3px rgba(9, 78, 144, 0.3);
+    box-shadow: 0 1px 3px rgba(6, 59, 234, 0.3);
 
     app-icon {
       color: #ffffff !important;
@@ -1128,7 +1128,7 @@
 
   &:focus {
     border-color: v.$primary;
-    box-shadow: 0 0 0 2px rgba(9, 78, 144, 0.12);
+    box-shadow: 0 0 0 2px rgba(6, 59, 234, 0.12);
   }
 }
 
@@ -1245,7 +1245,7 @@
   color: #ffffff;
   gap: 1rem;
   flex-wrap: wrap;
-  box-shadow: 0 2px 8px rgba(9, 78, 144, 0.25);
+  box-shadow: 0 2px 8px rgba(6, 59, 234, 0.25);
 }
 
 .lightbox-header-main {
@@ -1640,12 +1640,12 @@
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(9, 78, 144, 0.2);
+  box-shadow: 0 2px 4px rgba(6, 59, 234, 0.2);
   transition: all 0.15s ease;
 
   &:hover:not(:disabled) {
     background: v.$primary-dark;
-    box-shadow: 0 4px 8px rgba(9, 78, 144, 0.28);
+    box-shadow: 0 4px 8px rgba(6, 59, 234, 0.28);
   }
 
   &:disabled {

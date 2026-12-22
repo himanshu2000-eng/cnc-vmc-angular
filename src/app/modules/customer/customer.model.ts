@@ -17,10 +17,10 @@ export interface CustomerListResponse {
   total_records?: number;
   total_pages?: number;
   page_size?: number;
-  data?: FuelstationCustomerList[];
+  data?: IndustryCustomerList[];
 }
 
-export class FuelstationCustomerList {
+export class IndustryCustomerList {
   id: number;
   name: string;
   email: string;
@@ -28,7 +28,7 @@ export class FuelstationCustomerList {
   type_id: number;
   type_name: string;
   industry_id: number;
-  fuel_station_name: string;
+  industry_name: string;
   user_role_id: number;
   user_role_name: string;
   street: string;
@@ -92,7 +92,7 @@ export interface InvoiceListItem {
   subscription_id: number | null;
   subscription_name: string | null;
   industry_id?: number | null;
-  fuel_station_name?: string | null;
+  industry_name?: string | null;
   mobile_user_id?: number | null;
   mobile_user_name?: string | null;
   payment_term_id?: number | null;
@@ -148,7 +148,7 @@ export interface AccountMoveFormData {
   subscription_id: number | null;
   subscription_name?: string | null;
   industry_id?: number | null;
-  fuel_station_name?: string | null;
+  industry_name?: string | null;
   mobile_user_id?: number | null;
   mobile_user_name?: string | null;
   move_date?: string | null;

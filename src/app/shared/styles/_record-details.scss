@@ -13,7 +13,7 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.7rem 1rem;
-  border-bottom: 1px solid rgba(9, 78, 144, 0.14);
+  border-bottom: 1px solid rgba(6, 59, 234, 0.14);
   background: $card;
   overflow-x: auto;
   scrollbar-width: none;
@@ -196,7 +196,7 @@
   width: 100%;
   min-height: 48px;
   padding: 0.3rem 0.55rem;
-  border: 1px solid rgba(9, 78, 144, 0.25);
+  border: 1px solid rgba(6, 59, 234, 0.25);
   border-radius: 9px;
   outline: none;
   background: $card;
@@ -224,9 +224,9 @@
   align-items: stretch;
   gap: 0;
   padding: 2px;
-  border: 1px solid rgba(9, 78, 144, 0.18);
+  border: 1px solid rgba(6, 59, 234, 0.18);
   border-radius: 8px;
-  background: rgba(9, 78, 144, 0.05);
+  background: rgba(6, 59, 234, 0.05);
 }
 
 .tax-included-tab {
@@ -285,7 +285,7 @@
 
   &.is-active,
   &.tab-label--active {
-    border-color: rgba(9, 78, 144, 0.15);
+    border-color: rgba(6, 59, 234, 0.15);
     background: #ffffff;
     color: $foreground;
     font-weight: 600;
@@ -299,7 +299,7 @@
   min-width: 1.25rem;
   padding: 0.1rem 0.45rem;
   border-radius: 999px;
-  background: rgba(9, 78, 144, 0.1);
+  background: rgba(6, 59, 234, 0.1);
   color: $primary;
   font-size: 0.6875rem;
   font-weight: 700;
@@ -312,7 +312,7 @@
 
 .items-section {
   overflow: hidden;
-  border: 1px solid rgba(9, 78, 144, 0.15);
+  border: 1px solid rgba(6, 59, 234, 0.15);
   border-radius: 6px;
   background: $card;
   border-top-left-radius: 0;
@@ -343,8 +343,8 @@
   }
 
   .journal-total-row {
-    background: rgba(9, 78, 144, 0.04);
-    border-top: 2px solid rgba(9, 78, 144, 0.15);
+    background: rgba(6, 59, 234, 0.04);
+    border-top: 2px solid rgba(6, 59, 234, 0.15);
 
     td {
       font-weight: 700;
@@ -361,9 +361,9 @@
   gap: 0.35rem;
   margin-bottom: 0.35rem;
   padding: 0 0.7rem;
-  border: 1px solid rgba(9, 78, 144, 0.25);
+  border: 1px solid rgba(6, 59, 234, 0.25);
   border-radius: 8px;
-  background: rgba(9, 78, 144, 0.08);
+  background: rgba(6, 59, 234, 0.08);
   color: $primary;
   cursor: pointer;
   font-size: 0.82rem;
@@ -431,7 +431,7 @@
 
   &:focus {
     border-color: $primary;
-    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+    box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.12);
   }
 }
 
@@ -489,7 +489,7 @@
   padding: 5px 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(9, 78, 144, 0.1);
+  background: rgba(6, 59, 234, 0.1);
   color: $primary;
   font-size: 0.76rem;
   font-weight: 700;
@@ -513,7 +513,7 @@
 .available-credits-section {
   margin-top: 1.5rem;
   padding: 1.1rem;
-  border: 1px solid rgba(9, 78, 144, 0.18);
+  border: 1px solid rgba(6, 59, 234, 0.18);
   border-radius: 14px;
   background: linear-gradient(135deg, rgba(248, 251, 255, 0.96), $card 60%);
 }
@@ -622,7 +622,7 @@
     gap: 0.25rem;
     padding: 0.75rem;
     border-radius: 9px;
-    background: rgba(9, 78, 144, 0.07);
+    background: rgba(6, 59, 234, 0.07);
   }
 
   > div:has(.tax-breakdown-info:hover),
@@ -693,7 +693,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(9, 78, 144, 0.35);
+    outline: 2px solid rgba(6, 59, 234, 0.35);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -761,7 +761,7 @@
 .available-credits-table-wrap {
   overflow-x: auto;
   margin-top: 0.6rem;
-  border: 1px solid rgba(9, 78, 144, 0.14);
+  border: 1px solid rgba(6, 59, 234, 0.14);
   border-radius: 9px;
 }
 
@@ -773,7 +773,7 @@
   th,
   td {
     padding: 0.7rem 0.8rem;
-    border-bottom: 1px solid rgba(9, 78, 144, 0.1);
+    border-bottom: 1px solid rgba(6, 59, 234, 0.1);
     color: $foreground;
     font-size: 0.82rem;
     text-align: left;
@@ -781,7 +781,7 @@
   }
 
   th {
-    background: rgba(9, 78, 144, 0.07);
+    background: rgba(6, 59, 234, 0.07);
     color: $primary;
     font-weight: 700;
   }
@@ -828,7 +828,7 @@
 
 .retry-credits-btn {
   padding: 0 0.65rem;
-  border: 1px solid rgba(9, 78, 144, 0.25);
+  border: 1px solid rgba(6, 59, 234, 0.25);
   background: $card;
   color: $primary;
 }
@@ -858,8 +858,8 @@
 
 .payment-pill-item {
   --payment-ink: #{$secondary};
-  --payment-ink-soft: rgba(18, 148, 71, 0.14);
-  --payment-edge: rgba(18, 148, 71, 0.28);
+  --payment-ink-soft: rgba(255, 128, 0, 0.14);
+  --payment-edge: rgba(255, 128, 0, 0.28);
 
   position: relative;
   display: inline-flex;
@@ -876,7 +876,7 @@
     linear-gradient(165deg, #f4fbf8 0%, #ffffff 55%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 1px 2px rgba(18, 148, 71, 0.07);
+    0 1px 2px rgba(255, 128, 0, 0.07);
   color: #334155;
   cursor: pointer;
   white-space: nowrap;
@@ -892,7 +892,7 @@
     height: 1px;
     background: repeating-linear-gradient(
       90deg,
-      rgba(18, 148, 71, 0.2) 0 4px,
+      rgba(255, 128, 0, 0.2) 0 4px,
       transparent 4px 8px
     );
     opacity: 0.55;
@@ -900,9 +900,9 @@
   }
 
   &:hover {
-    border-color: rgba(18, 148, 71, 0.45);
+    border-color: rgba(255, 128, 0, 0.45);
     background:
-      linear-gradient(90deg, rgba(18, 148, 71, 0.22) 0 3px, transparent 3px),
+      linear-gradient(90deg, rgba(255, 128, 0, 0.22) 0 3px, transparent 3px),
       linear-gradient(165deg, #eefbf3 0%, #ffffff 60%);
   }
 
@@ -979,9 +979,9 @@
     justify-content: center;
     margin-left: 0.1rem;
     padding: 0;
-    border: 1px solid rgba(9, 78, 144, 0.28);
+    border: 1px solid rgba(6, 59, 234, 0.28);
     border-radius: 7px;
-    background: rgba(9, 78, 144, 0.08);
+    background: rgba(6, 59, 234, 0.08);
     color: $primary;
     cursor: pointer;
     transition:
@@ -1005,7 +1005,7 @@
 .unavailable-card {
   margin: 1rem;
   padding: 1.5rem;
-  border: 1px solid rgba(9, 78, 144, 0.15);
+  border: 1px solid rgba(6, 59, 234, 0.15);
   border-radius: 8px;
   background: $card;
 

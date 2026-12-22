@@ -1,0 +1,144 @@
+<div class="main-section">
+  <header class="header mail-server-settings-header">
+    <div class="d-flex">
+      <span class="page-header-icon" aria-hidden="true">
+        <img src="assets/settings/Mail Server Settings.png" alt="" class="breadcrumb-icon" />
+      </span>
+      <h2 class="font-display ms-2">Outgoing Mail Server</h2>
+    </div>
+    <div class="d-flex justify-content-end header-actions">
+      @if (!isEditing()) {
+      <button type="button" class="create-btn" (click)="toggleEdit()" [disabled]="isLoading()">
+        <app-icon name="pencil" [size]="18"></app-icon>
+        <span>Edit</span>
+      </button>
+      } @else {
+      <button type="button" class="create-btn mail-server-settings-cancel-btn" (click)="cancelEdit()"
+        [disabled]="isSaving()">
+        <app-icon name="x" [size]="18"></app-icon>
+        <span>Cancel</span>
+      </button>
+      <button type="button" class="create-btn" (click)="saveSettings()"
+        [disabled]="isSaving() || mailServerForm.invalid">
+        @if (isSaving()) {
+        <app-icon name="refresh-cw" [size]="18"></app-icon>
+        <span>Saving...</span>
+        } @else {
+        <app-icon name="save" [size]="18"></app-icon>
+        <span>Save Changes</span>
+        }
+      </button>
+      }
+      <app-history-button />
+    </div>
+  </header>
+
+  @if (isLoading()) {
+  <div class="loading-container">
+    <app-loader [centered]="true"></app-loader>
+  </div>
+  } @else {
+  <form [formGroup]="mailServerForm" class="settings-form">
+    <div class="settings-grid">
+      <!-- Server configuration Card -->
+      <div class="settings-card server-config-card">
+        <div class="card-icon">
+          <app-icon name="globe" [size]="24"></app-icon>
+        </div>
+        <div class="card-content">
+          <h3 class="card-title">Server Configuration</h3>
+          <div class="card-fields">
+            <div class="field field-checkbox-group">
+              <label class="field-label">Connection encryption :</label>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="use_tls" formControlName="use_tls" />
+                <label for="use_tls">TLS</label>
+              </label>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="use_ssl" formControlName="use_ssl" />
+                <label for="use_ssl">SSL</label>
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="server">Server <span class="required">*</span></label>
+              <div class="input-wrap">
+                <input id="server" type="text" placeholder="e.g., smtp.example.com" formControlName="server" />
+              </div>
+              @if (mailServerForm.controls.server.invalid && (mailServerForm.controls.server.touched || isEditing())) {
+              <span class="field-error">Server is required</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="port">Port <span class="required">*</span></label>
+              <div class="input-wrap">
+                <input id="port" type="number" placeholder="e.g., 587" formControlName="port" />
+              </div>
+              @if (mailServerForm.controls.port.invalid && (mailServerForm.controls.port.touched || isEditing())) {
+              <span class="field-error">Valid port is required (1-65535)</span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Authentication Card -->
+      <div class="settings-card auth-card">
+        <div class="card-icon">
+          <app-icon name="shield" [size]="24"></app-icon>
+        </div>
+        <div class="card-content">
+          <h3 class="card-title">Authentication</h3>
+          <div class="card-fields">
+            <div class="field">
+              <label for="username">Username <span class="required">*</span></label>
+              <div class="input-wrap">
+                <input id="username" type="text" placeholder="Enter username" formControlName="username" />
+              </div>
+              @if (mailServerForm.controls.username.invalid && (mailServerForm.controls.username.touched ||
+              isEditing())) {
+              <span class="field-error">Username is required</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="password">Password @if (!hasPassword()) { <span class="required">*</span> }</label>
+              <div class="input-wrap">
+                <input id="password" type="password" [placeholder]="hasPassword() ? 'Leave blank to keep saved password' : 'Enter password'" autocomplete="new-password" formControlName="password" />
+              </div>
+              @if (mailServerForm.controls.password.invalid && (mailServerForm.controls.password.touched ||
+              isEditing())) {
+              <span class="field-error">Password is required</span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sender settings Card -->
+      <div class="settings-card sender-card">
+        <div class="card-icon">
+          <app-icon name="mail" [size]="24"></app-icon>
+        </div>
+        <div class="card-content">
+          <h3 class="card-title">Sender Settings</h3>
+          <div class="card-fields">
+            <div class="field">
+              <label for="default_sender">Default sender <span class="required">*</span></label>
+              <div class="input-wrap">
+                <input id="default_sender" type="email" placeholder="e.g., noreply@example.com"
+                  formControlName="default_sender" />
+              </div>
+              @if (mailServerForm.controls.default_sender.invalid && (mailServerForm.controls.default_sender.touched ||
+              isEditing())) {
+              <span class="field-error">Valid email is required</span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  }
+</div>

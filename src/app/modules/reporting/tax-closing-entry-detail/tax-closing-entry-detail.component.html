@@ -1,0 +1,151 @@
+<section class="journal-entry-detail-page">
+  @if (isLoading() && !entry()) {
+  <div class="details-loader"><app-loader [centered]="true"></app-loader></div>
+  } @else if (entry(); as item) {
+  <header class="header-breadcrumb">
+    <app-breadcrumb [showHistory]="false"
+      [label]="breadcrumbLabel"
+      middle="Statements"
+      [after]="item.tax_statement_name || statementName || ('Statement #' + (statementId || ''))"
+      [subAfter]="isRefund ? 'Refunds' : null"
+      [detail]="getDetailTitle()"
+      [iconAlt]="isGst ? 'GST Report' : 'VAT Report'"
+      [backAriaLabel]="'Back to ' + breadcrumbLabel"
+      [iconSrc]="isGst ? 'assets/configuration/client-gst.png' : 'assets/configuration/client-vat.png'"
+      (navigate)="backToReport()"
+      (middleNavigate)="backToStatementsList()"
+      (afterNavigate)="backToStatement()"
+      (subAfterNavigate)="backToRefundsList()">
+      <div breadcrumb-actions class="operation-navigation">
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+  </header>
+
+  <div class="payment-details-content">
+    <div class="status-actions" aria-label="Closing entry actions">
+      @if (canManage()) {
+      @if (isDraft(item.state)) {
+      <button type="button" class="status-action" (click)="confirmClosingEntry()"
+        [disabled]="isLoading() || isActionLoading()" aria-label="Confirm closing entry">
+        <app-icon name="check" [size]="15"></app-icon>
+        <span>{{ isConfirming() ? 'Confirming...' : 'Confirm' }}</span>
+      </button>
+      } @else if (isConfirmed(item.state)) {
+      <button type="button" class="status-action" (click)="resetToDraft()"
+        [disabled]="isLoading() || isActionLoading()" aria-label="Reset to draft">
+        <app-icon name="refresh-cw" [size]="15"></app-icon>
+        <span>{{ isResettingToDraft() ? 'Resetting...' : 'Reset to Draft' }}</span>
+      </button>
+      }
+      }
+    </div>
+
+    <div class="bill-status-ribbon-wrapper">
+      <div class="invoice-status-ribbon"
+        [class]="'invoice-status-ribbon invoice-status-ribbon--' + getStatusTone(item.state)"
+        role="status" [attr.aria-label]="'Status: ' + getStateLabel(item.state)">
+        {{ getStateLabel(item.state) }}
+      </div>
+    </div>
+
+    <main class="record-content">
+      <section class="record-header">
+        <h1 class="font-display">{{ item.name || (isRefund ? 'Tax Refund Move' : 'Tax Closing Entry') }}</h1>
+      </section>
+
+      <div class="record-information" aria-label="Closing entry information">
+        <div class="information-column">
+          <div class="information-item">
+            <div class="information-label">Date</div>
+            <div class="information-value">
+              {{ (item.move_date | localDateTime:'d MMM, yyyy') || '-' }}
+            </div>
+          </div>
+          <div class="information-item">
+            <div class="information-label">Tax Statement</div>
+            <div class="information-value">
+              {{ item.tax_statement_name || statementName || '-' }}
+            </div>
+          </div>
+          <div class="information-item">
+            <div class="information-label">Reference</div>
+            <div class="information-value">
+              {{ item.ref || '-' }}
+            </div>
+          </div>
+        </div>
+
+        <div class="information-column">
+          <div class="information-item">
+            <div class="information-label">Station</div>
+            <div class="information-value">
+              {{ item.industry_name || '-' }}
+            </div>
+          </div>
+          <div class="information-item">
+            <div class="information-label">Partner</div>
+            <div class="information-value">
+              {{ item.partner_name || item.mobile_user_name || '-' }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section aria-labelledby="journal-items-tab">
+        <div class="items-header">
+          <div class="detail-tabs" role="tablist" aria-label="Journal entry details">
+            <button type="button" class="tab-label is-active tab-label--active" id="journal-items-tab" role="tab"
+              aria-selected="true">
+              Journal Items
+            </button>
+          </div>
+        </div>
+
+        <div class="items-section">
+          @if (item.journal_items?.length) {
+          <div class="lines-table-wrap">
+            <table class="lines-table lines-table--journal" aria-label="Journal items">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th class="text-start">Account</th>
+                  <th class="text-start">Description</th>
+                  <th class="text-end">Debit</th>
+                  <th class="text-end">Credit</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (jItem of item.journal_items; track jItem.id ?? $index; let index = $index) {
+                <tr>
+                  <td>{{ index + 1 }}</td>
+                  <td class="text-start">
+                    <span class="journal-account-name">
+                      {{ jItem.account_code ? (jItem.account_code + ' - ' + (jItem.account_name || '')) :
+                      (jItem.account_name || '-') }}
+                    </span>
+                  </td>
+                  <td class="text-start">{{ jItem.name || jItem.label || '-' }}</td>
+                  <td class="text-end journal-amount-debit">{{ formatAmount(jItem.debit) }}</td>
+                  <td class="text-end journal-amount-credit">{{ formatAmount(jItem.credit) }}</td>
+                </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr class="journal-total-row">
+                  <td colspan="3" class="text-end fw-bold">Total:</td>
+                  <td class="text-end fw-bold">{{ formatAmount(getJournalTotalDebit()) }}</td>
+                  <td class="text-end fw-bold">{{ formatAmount(getJournalTotalCredit()) }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          } @else {
+          <p class="empty-lines-text">No journal items recorded for this entry.</p>
+          }
+        </div>
+      </section>
+    </main>
+  </div>
+  }
+</section>

@@ -1,0 +1,61 @@
+<header class="site-header" [class.site-header-open]="isMenuOpen()">
+  <div class="site-header-inner">
+    <div class="site-header-left">
+      <a class="site-header-brand" href="/" (click)="onLogoClick($event)">
+        <img class="site-header-logo" src="assets/brand/nexora.png" alt="Nexora ERP" />
+      </a>
+
+      <nav class="site-header-nav" aria-label="Primary">
+        @for (navLink of navLinks; track navLink.href) {
+          <a class="site-header-link" [href]="navLink.href" (click)="onNavClick($event, navLink.href)">
+            {{ navLink.label }}
+          </a>
+        }
+      </nav>
+    </div>
+
+    <div class="site-header-actions">
+      <app-button variant="ghost" (clicked)="goLogin()">Login</app-button>
+      <app-button variant="secondary" (clicked)="goLogin()">
+        Get Demo
+        <app-icon name="arrow-right" [size]="16"></app-icon>
+      </app-button>
+    </div>
+
+    <button
+      type="button"
+      class="site-header-toggle"
+      [attr.aria-expanded]="isMenuOpen()"
+      aria-controls="site-header-menu"
+      [attr.aria-label]="isMenuOpen() ? 'Close navigation menu' : 'Open navigation menu'"
+      (click)="toggleMenu()"
+    >
+      <span class="site-header-toggle-bar" aria-hidden="true"></span>
+      <span class="site-header-toggle-bar" aria-hidden="true"></span>
+      <span class="site-header-toggle-bar" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div
+    id="site-header-menu"
+    class="site-header-menu"
+    [class.site-header-menu-open]="isMenuOpen()"
+    [attr.aria-hidden]="!isMenuOpen()"
+  >
+    <nav class="site-header-menu-nav" aria-label="Mobile">
+      @for (navLink of navLinks; track navLink.href) {
+        <a class="site-header-menu-link" [href]="navLink.href" (click)="onNavClick($event, navLink.href)">
+          {{ navLink.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="site-header-menu-actions">
+      <app-button variant="ghost" (clicked)="goLogin()">Login</app-button>
+      <app-button variant="secondary" (clicked)="goLogin()">
+        Get Demo
+        <app-icon name="arrow-right" [size]="16"></app-icon>
+      </app-button>
+    </div>
+  </div>
+</header>

@@ -55,7 +55,7 @@ export interface DayBookMetadata {
   title: string;
   subtitle: string;
   company_name: string;
-  fuel_station_name: string;
+  industry_name: string;
   scope: string;
   currency: DayBookCurrency;
   reporting_period: { date_from: string; date_to: string };

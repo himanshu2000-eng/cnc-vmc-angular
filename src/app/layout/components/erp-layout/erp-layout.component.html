@@ -1,0 +1,25 @@
+<div class="erp-shell" [class.shell-sidebar-open]="isSidebarOpen()">
+  <app-sidebar (sidebarStateChange)="onSidebarStateChange($event)"></app-sidebar>
+  <div class="erp-main" [class.main-sidebar-open]="isSidebarOpen()">
+    <app-topbar (sidebarToggle)="onSidebarToggle()"></app-topbar>
+    <div class="erp-bg-decorations" aria-hidden="true">
+      @for (icon of bgDecorIcons; track $index) {
+        <div class="erp-bg-icon-item"
+          [style.top]="icon.top"
+          [style.left]="icon.left"
+          [style.width.px]="icon.size"
+          [style.height.px]="icon.size"
+          [style.transform]="'rotate(' + icon.rotation + 'deg)'"
+          [style.opacity]="icon.opacity">
+          <img [src]="icon.src" alt="" />
+        </div>
+      }
+    </div>
+    <main class="erp-content">
+      <div class="erp-content-inner">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+  <app-global-cloakroom-overlay></app-global-cloakroom-overlay>
+</div>

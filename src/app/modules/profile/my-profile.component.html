@@ -1,0 +1,728 @@
+<div class="main-section">
+  <!-- Profile Header -->
+  <header class="header profile-header">
+    <div class="d-flex">
+      <span class="page-header-icon" aria-hidden="true">
+        <app-icon name="user" [size]="22"></app-icon>
+      </span>
+      <h2 class="font-display ms-2">Profile</h2>
+    </div>
+    <div class="d-flex justify-content-end profile-header-actions">
+      @if (!isEditing()) {
+      <button type="button" class="create-btn" (click)="startEdit()" [disabled]="isLoading()">
+        <app-icon name="pencil" [size]="18"></app-icon>
+        <span>Edit</span>
+      </button>
+      } @else {
+      <button type="button" class="create-btn profile-cancel-btn" (click)="cancelEdit()" [disabled]="isSaving()">
+        <app-icon name="x" [size]="18"></app-icon>
+        <span>Cancel</span>
+      </button>
+      <button type="button" class="create-btn" (click)="saveProfile()" [disabled]="isSaving()">
+        @if (isSaving()) {
+        <app-icon name="refresh-cw" [size]="18"></app-icon>
+        <span>Saving...</span>
+        } @else {
+        <app-icon name="save" [size]="18"></app-icon>
+        <span>Save Changes</span>
+        }
+      </button>
+      }
+      <app-history-button />
+    </div>
+  </header>
+
+  @if (isLoading()) {
+  <div class="profile-loading">
+    <app-loader [centered]="true"></app-loader>
+  </div>
+  } @else {
+  <form class="profile-layout" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+    <section class="profile-account">
+      <div class="profile-person">
+        <div class="profile-photo">
+          <div class="profile-photo-frame">
+            @if (profileImageUrl(); as imageUrl) {
+            <img class="profile-photo-image" [src]="imageUrl" alt="" />
+            } @else {
+            <span class="profile-photo-placeholder" aria-hidden="true">
+              <app-icon name="image" [size]="36"></app-icon>
+            </span>
+            }
+          </div>
+          @if (isEditing()) {
+          <button type="button" class="profile-photo-camera" (click)="profilePhotoInput.click()"
+            aria-label="Upload photo">
+            <app-icon name="camera" [size]="14"></app-icon>
+          </button>
+          }
+          <input #profilePhotoInput type="file" class="profile-photo-input"
+            accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" (change)="onProfilePhotoSelected($event)" />
+        </div>
+        <div>
+          <h3 class="profile-person-name">{{ profileName() }}</h3>
+          <span class="profile-person-role">{{ profileRole() }}</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="profile-email-input">Email</label>
+        <div class="input-with-icon">
+          <span class="field-icon"><app-icon name="mail" [size]="18"></app-icon></span>
+          <input id="profile-email-input" type="email" formControlName="email" readonly />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="profile-role-input">Role</label>
+        <div class="input-with-icon">
+          <span class="field-icon"><app-icon name="shield" [size]="18"></app-icon></span>
+          <input id="profile-role-input" type="text" formControlName="user_role_name" readonly />
+        </div>
+      </div>
+    </section>
+
+    <section class="profile-details">
+      <h3 class="profile-details-title">Details</h3>
+
+      <div class="field">
+        <label for="profile-name-input">Name <span class="required">*</span></label>
+        <div class="input-with-icon">
+          <span class="field-icon"><app-icon name="user" [size]="18"></app-icon></span>
+          <input id="profile-name-input" type="text" formControlName="name" placeholder="Enter name" />
+        </div>
+        @if (showNameError()) {
+        <span class="field-error">Name is required</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="profile-mobile-input">Mobile number</label>
+        <div class="input-with-icon">
+          <span class="field-icon"><app-icon name="phone" [size]="18"></app-icon></span>
+          <input id="profile-mobile-input" type="tel" inputmode="numeric" maxlength="10" formControlName="mobile_number"
+            (input)="onMobileInput($event)" placeholder="Enter mobile number" />
+        </div>
+        @if (showMobileError()) {
+        <span class="field-error">Enter a valid 10 digit mobile number</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="profile-street-input">Street</label>
+        <div class="input-with-icon">
+          <span class="field-icon"><app-icon name="map-pin" [size]="18"></app-icon></span>
+          <input id="profile-street-input" type="text" formControlName="street" placeholder="Enter street" />
+        </div>
+      </div>
+
+      <app-common-dropdown id="profile-state-input" label="State" icon="map" placeholder="Select state"
+        emptyMessage="No states available" retryLabel="Failed to load states - retry" [options]="states()"
+        [selectedLabel]="selectedStateLabel()" [loading]="isStatesLoading()" [loadFailed]="statesLoadFailed()"
+        formControlName="state_id" (opened)="onStateOpened()" (retry)="retryLoadStates()" />
+
+      <app-common-dropdown id="profile-city-input" label="City" icon="map-pin" placeholder="Select city"
+        emptyMessage="No cities available" retryLabel="Failed to load cities - retry" [options]="cities()"
+        [selectedLabel]="selectedCityLabel()" [loading]="isCitiesLoading()" [loadFailed]="citiesLoadFailed()"
+        formControlName="city_id" (opened)="onCityOpened()" (retry)="retryLoadCities()" />
+    </section>
+  </form>
+  }
+
+  <!-- Profile Tabs Section (Station / Reporting / Email Templates are hidden for Admin role) -->
+  @if (showProfileTabs()) {
+  <section class="mt-4">
+    <div class="detail-tabs" role="tablist">
+      <button
+        type="button"
+        class="tab-label"
+        role="tab"
+        id="tab-station"
+        [class.is-active]="activeTab() === 'station'"
+        [attr.aria-selected]="activeTab() === 'station'"
+        (click)="setActiveTab('station')"
+      >
+        <app-icon name="gas-pump" [size]="16"></app-icon>
+        <span>Station</span>
+      </button>
+
+      <button
+        type="button"
+        class="tab-label"
+        role="tab"
+        id="tab-reporting"
+        [class.is-active]="activeTab() === 'reporting'"
+        [attr.aria-selected]="activeTab() === 'reporting'"
+        (click)="setActiveTab('reporting')"
+      >
+        <app-icon name="file-text" [size]="16"></app-icon>
+        <span>Reporting</span>
+      </button>
+
+      <button
+        type="button"
+        class="tab-label"
+        role="tab"
+        id="tab-email-templates"
+        [class.is-active]="activeTab() === 'email-templates'"
+        [attr.aria-selected]="activeTab() === 'email-templates'"
+        (click)="setActiveTab('email-templates')"
+      >
+        <app-icon name="mail" [size]="16"></app-icon>
+        <span>Email Templates</span>
+      </button>
+    </div>
+
+    <div class="items-section p-3 p-md-4">
+      @if (activeTab() === 'station') {
+      <!-- Industry Details Section -->
+      <section class="reporting-section">
+        <header class="header profile-header">
+          <div class="d-flex flex-column">
+            <div class="d-flex align-items-center">
+              <span class="page-header-icon" aria-hidden="true">
+                <app-icon name="gas-pump" [size]="22"></app-icon>
+              </span>
+              <h2 class="font-display ms-2 mb-0">Station Details</h2>
+            </div>
+            <p class="reporting-section-subtitle mb-0 mt-1">Manage active fuel station name, invoice sequence codes, day start time, address, and photo</p>
+          </div>
+          <div class="d-flex justify-content-end profile-header-actions">
+            @if (!isEditingStation()) {
+            <button type="button" class="create-btn" (click)="startEditingStation()" [disabled]="isLoading() || isLoadingStation()">
+              <app-icon name="pencil" [size]="18"></app-icon>
+              <span>Edit</span>
+            </button>
+            } @else {
+            <button type="button" class="create-btn profile-cancel-btn" (click)="cancelEditingStation()" [disabled]="isSavingStation()">
+              <app-icon name="x" [size]="18"></app-icon>
+              <span>Cancel</span>
+            </button>
+            <button type="button" class="create-btn" (click)="saveStationChanges()" [disabled]="isSavingStation() || !hasStationChanges()">
+              @if (isSavingStation()) {
+              <app-icon name="refresh-cw" [size]="18"></app-icon>
+              <span>Saving...</span>
+              } @else {
+              <app-icon name="save" [size]="18"></app-icon>
+              <span>Save Changes</span>
+              }
+            </button>
+            }
+          </div>
+        </header>
+
+        @if (isLoadingStation()) {
+        <div class="reporting-loading">
+          <app-loader [centered]="true"></app-loader>
+        </div>
+        } @else {
+        <form class="reporting-form" [formGroup]="stationForm" novalidate>
+          <div class="reporting-sections">
+            <!-- General Station Info -->
+            <div class="reporting-card">
+              <h4 class="reporting-card__title">
+                <app-icon name="gas-pump" [size]="16"></app-icon>
+                <span>Station Information</span>
+              </h4>
+              <div class="row g-3 align-items-stretch">
+                <div class="col-12 col-lg-auto d-flex">
+                  <div class="branding-logos-panel branding-logos-panel--single">
+                    <div class="branding-logo-item">
+                      <app-logo-upload
+                        id="station-logo-upload"
+                        label="Station Photo / Logo"
+                        hint="PNG, JPG up to 5MB"
+                        [previewUrl]="stationImageUrl()"
+                        [disabled]="!isEditingStation()"
+                        formControlName="document"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg">
+                  <div class="d-flex flex-column gap-3">
+                    <div class="field">
+                      <label for="station_name">Station Name <span class="required-star">*</span></label>
+                      <div class="input-with-icon" [class.is-readonly]="!isEditingStation()">
+                        <span class="field-icon"><app-icon name="building-2" [size]="17"></app-icon></span>
+                        <input
+                          id="station_name"
+                          type="text"
+                          formControlName="name"
+                          placeholder="Enter station name"
+                        />
+                      </div>
+                      @if (stationForm.controls.name.touched && stationForm.controls.name.invalid) {
+                      <span class="error-text">Station name is required</span>
+                      }
+                    </div>
+
+                    <div class="field">
+                      <label for="station_fuel_company">Fuel Company</label>
+                      <div class="input-with-icon is-readonly">
+                        <span class="field-icon"><app-icon name="shield" [size]="17"></app-icon></span>
+                        <input
+                          id="station_fuel_company"
+                          type="text"
+                          formControlName="fuel_company_name"
+                          placeholder="-"
+                          readonly
+                        />
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label for="station_day_start_time">Day Start Time</label>
+                      <div class="input-with-icon" [class.is-readonly]="!isEditingStation()">
+                        <span class="field-icon"><app-icon name="clock" [size]="17"></app-icon></span>
+                        <input
+                          id="station_day_start_time"
+                          type="time"
+                          formControlName="day_start_time"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Invoice Sequence Codes -->
+            <div class="reporting-card">
+              <h4 class="reporting-card__title">
+                <app-icon name="hash" [size]="16"></app-icon>
+                <span>Invoice Sequence Codes</span>
+              </h4>
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <div class="field">
+                    <label for="station_debit_invoice_code">Debit Invoice Code</label>
+                    <div class="input-with-icon" [class.is-readonly]="!isEditingStation()">
+                      <span class="field-icon"><app-icon name="file-text" [size]="17"></app-icon></span>
+                      <input
+                        id="station_debit_invoice_code"
+                        type="text"
+                        formControlName="debit_invoice_code"
+                        placeholder="Enter debit invoice code"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <div class="field">
+                    <label for="station_daily_invoice_code">Daily Invoice Code</label>
+                    <div class="input-with-icon" [class.is-readonly]="!isEditingStation()">
+                      <span class="field-icon"><app-icon name="file-text" [size]="17"></app-icon></span>
+                      <input
+                        id="station_daily_invoice_code"
+                        type="text"
+                        formControlName="daily_invoice_code"
+                        placeholder="Enter daily invoice code"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <div class="field">
+                    <label for="station_browser_debit_invoice_code">Browser Debit Invoice Code</label>
+                    <div class="input-with-icon" [class.is-readonly]="!isEditingStation()">
+                      <span class="field-icon"><app-icon name="file-text" [size]="17"></app-icon></span>
+                      <input
+                        id="station_browser_debit_invoice_code"
+                        type="text"
+                        formControlName="browser_debit_invoice_code"
+                        placeholder="Enter browser debit invoice code"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <div class="field">
+                    <label for="station_browser_public_sales_invoice_code">Browser Public Sales Invoice Code</label>
+                    <div class="input-with-icon" [class.is-readonly]="!isEditingStation()">
+                      <span class="field-icon"><app-icon name="file-text" [size]="17"></app-icon></span>
+                      <input
+                        id="station_browser_public_sales_invoice_code"
+                        type="text"
+                        formControlName="browser_public_sales_invoice_code"
+                        placeholder="Enter browser public sales invoice code"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Station Address -->
+            <div class="reporting-card">
+              <h4 class="reporting-card__title">
+                <app-icon name="map-pin" [size]="16"></app-icon>
+                <span>Station Address</span>
+              </h4>
+              <div class="row g-3">
+                <div class="col-12">
+                  <div class="field">
+                    <label for="station_street">Street</label>
+                    <div class="input-with-icon" [class.is-readonly]="!isEditingStation()">
+                      <span class="field-icon"><app-icon name="map-pin" [size]="17"></app-icon></span>
+                      <input
+                        id="station_street"
+                        type="text"
+                        formControlName="street"
+                        placeholder="Enter street address"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <app-common-dropdown
+                    id="station-state-input"
+                    label="State"
+                    icon="map"
+                    placeholder="Select state"
+                    emptyMessage="No states available"
+                    retryLabel="Failed to load states - retry"
+                    [options]="stationStates()"
+                    [selectedLabel]="stationStateLabel()"
+                    [loading]="isStationStatesLoading()"
+                    [loadFailed]="false"
+                    formControlName="state_id"
+                    (opened)="onStationStateOpened()"
+                    (retry)="onStationStateOpened()"
+                  />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <app-common-dropdown
+                    id="station-city-input"
+                    label="City"
+                    icon="map-pin"
+                    placeholder="Select city"
+                    emptyMessage="No cities available"
+                    retryLabel="Failed to load cities - retry"
+                    [options]="stationCities()"
+                    [selectedLabel]="stationCityLabel()"
+                    [loading]="isStationCitiesLoading()"
+                    [loadFailed]="false"
+                    formControlName="city_id"
+                    (opened)="onStationCityOpened()"
+                    (retry)="onStationCityOpened()"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+        }
+      </section>
+      } @else if (activeTab() === 'reporting') {
+      <!-- Document & Reporting Section -->
+      <section class="reporting-section">
+    <header class="header profile-header">
+      <div class="d-flex flex-column">
+        <div class="d-flex align-items-center">
+          <span class="page-header-icon" aria-hidden="true">
+            <app-icon name="file-text" [size]="22"></app-icon>
+          </span>
+          <h2 class="font-display ms-2 mb-0">Document & Reporting</h2>
+        </div>
+        <p class="reporting-section-subtitle mb-0 mt-1">Configure company details, logo, theme color, and tax
+          identifiers for invoices, bills, and PDFs</p>
+      </div>
+      <div class="d-flex justify-content-end profile-header-actions">
+        @if (!isEditingReporting()) {
+        <button type="button" class="create-btn" (click)="startEditingReporting()"
+          [disabled]="isLoading() || isLoadingReporting()">
+          <app-icon name="pencil" [size]="18"></app-icon>
+          <span>Edit</span>
+        </button>
+        } @else {
+        <button type="button" class="create-btn profile-cancel-btn" (click)="cancelEditingReporting()"
+          [disabled]="isSavingReporting()">
+          <app-icon name="x" [size]="18"></app-icon>
+          <span>Cancel</span>
+        </button>
+        <button type="button" class="create-btn" (click)="saveReportingChanges()"
+          [disabled]="isSavingReporting() || !hasReportingChanges()">
+          @if (isSavingReporting()) {
+          <app-icon name="refresh-cw" [size]="18"></app-icon>
+          <span>Saving...</span>
+          } @else {
+          <app-icon name="save" [size]="18"></app-icon>
+          <span>Save Changes</span>
+          }
+        </button>
+        }
+      </div>
+    </header>
+
+    @if (isLoadingReporting()) {
+    <div class="reporting-loading">
+      <app-loader [centered]="true"></app-loader>
+    </div>
+    } @else {
+    <form class="reporting-form" [formGroup]="reportingForm" novalidate>
+      <!-- Override Toggle Card -->
+      <div class="reporting-override-card" [class.is-override-active]="overrideReporting()">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="form-check form-switch override-toggle-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" id="overrideReportingSwitch"
+                formControlName="override_reporting" (change)="onOverrideToggleChanged($event)"
+                [disabled]="!isEditingReporting()" />
+              <label class="form-check-label override-toggle-label" for="overrideReportingSwitch">
+                Override for this station
+              </label>
+            </div>
+          </div>
+          @if (overrideReporting()) {
+          <div class="override-badge-wrapper">
+            <span class="badge override-badge active">Override Active</span>
+          </div>
+          }
+        </div>
+        @if (overrideReporting()) {
+        <p class="override-description active mb-0 mt-2">
+          <app-icon name="check-circle" [size]="15"></app-icon>
+          <span>
+            Custom branding is <strong>enabled</strong> for <strong>{{ activeStationName() }}</strong>.
+            Invoices, bills, and PDFs generated for this station use these custom identifiers, logo, and address.
+          </span>
+        </p>
+        } @else {
+        <p class="override-description default mb-0 mt-2">
+          <app-icon name="info" [size]="15"></app-icon>
+          <span>
+            Using <strong>Company Default</strong> branding. Any changes saved with override off will update default
+            branding for all stations that don't have custom overrides.
+          </span>
+        </p>
+        }
+      </div>
+
+      <!-- Reporting Cards Grid -->
+      <div class="reporting-sections">
+        <!-- Business & Tax Identifiers -->
+        <div class="reporting-card">
+          <h4 class="reporting-card__title">
+            <app-icon name="file-text" [size]="16"></app-icon>
+            <span>Business & Tax Identifiers</span>
+          </h4>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <div class="field">
+                <label for="reporting_company_name">Company Name</label>
+                <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                  <span class="field-icon"><app-icon name="building-2" [size]="17"></app-icon></span>
+                  <input id="reporting_company_name" type="text" formControlName="reporting_company_name"
+                    placeholder="Enter company name" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="field">
+                <label for="reporting_phone">Reporting Phone</label>
+                <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                  <span class="field-icon"><app-icon name="phone" [size]="17"></app-icon></span>
+                  <input id="reporting_phone" type="text" formControlName="reporting_phone"
+                    placeholder="Enter reporting phone" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="field">
+                <label for="reporting_email">Reporting Email</label>
+                <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                  <span class="field-icon"><app-icon name="mail" [size]="17"></app-icon></span>
+                  <input id="reporting_email" type="email" formControlName="reporting_email"
+                    placeholder="Enter reporting email" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="field">
+                <label for="reporting_cin_number">CIN Number</label>
+                <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                  <span class="field-icon"><app-icon name="hash" [size]="17"></app-icon></span>
+                  <input id="reporting_cin_number" type="text" formControlName="reporting_cin_number"
+                    placeholder="Enter CIN Number" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="field">
+                <label for="reporting_gst_number">GST Number</label>
+                <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                  <span class="field-icon"><app-icon name="receipt" [size]="17"></app-icon></span>
+                  <input id="reporting_gst_number" type="text" formControlName="reporting_gst_number"
+                    placeholder="Enter GST Number" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="field">
+                <label for="reporting_vat_number">VAT Number</label>
+                <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                  <span class="field-icon"><app-icon name="percent" [size]="17"></app-icon></span>
+                  <input id="reporting_vat_number" type="text" formControlName="reporting_vat_number"
+                    placeholder="Enter VAT Number" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Document Branding -->
+        <div class="reporting-card">
+          <h4 class="reporting-card__title">
+            <app-icon name="palette" [size]="16"></app-icon>
+            <span>Document Branding</span>
+          </h4>
+          <div class="row g-3 align-items-start">
+            <div class="col-12">
+              <div class="branding-logos-panel">
+                <div class="branding-logo-item">
+                  <app-logo-upload formControlName="reporting_logo" [existingImageUrl]="reportingLogoUrl()"
+                    label="Document Logo" placeholderImage="assets/users/user-dummy.png"></app-logo-upload>
+                  <small class="reporting-hint mt-0">Displayed in the header of invoices, bills, and PDF prints.</small>
+                </div>
+
+                <div class="branding-logo-divider" aria-hidden="true"></div>
+
+                <div class="branding-logo-item">
+                  <app-logo-upload formControlName="reporting_watermark_logo"
+                    [existingImageUrl]="reportingWatermarkLogoUrl()" label="Document Watermark Logo"></app-logo-upload>
+                  <small class="reporting-hint mt-0">Displayed as a subtle watermark in the background of PDF
+                    pages.</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+              <div class="field">
+                <label for="reporting_theme_color">Document Header Color</label>
+                <div class="input-with-icon color-input-group" [class.is-readonly]="!isEditingReporting()">
+                  <input type="color" class="color-picker-input" [value]="reportingColorValue('reporting_theme_color')"
+                    (input)="onColorPickerChange($event, 'reporting_theme_color')" [disabled]="!isEditingReporting()"
+                    aria-label="Pick document header color" />
+                  <input id="reporting_theme_color" type="text" formControlName="reporting_theme_color"
+                    placeholder="#063bea" maxlength="9" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+              <div class="field">
+                <label for="reporting_label_color">Document Label Color</label>
+                <div class="input-with-icon color-input-group" [class.is-readonly]="!isEditingReporting()">
+                  <input type="color" class="color-picker-input" [value]="reportingColorValue('reporting_label_color')"
+                    (input)="onColorPickerChange($event, 'reporting_label_color')" [disabled]="!isEditingReporting()"
+                    aria-label="Pick document label color" />
+                  <input id="reporting_label_color" type="text" formControlName="reporting_label_color"
+                    placeholder="#0F172A" maxlength="9" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+              <div class="field">
+                <label for="reporting_value_color">Document Value Color</label>
+                <div class="input-with-icon color-input-group" [class.is-readonly]="!isEditingReporting()">
+                  <input type="color" class="color-picker-input" [value]="reportingColorValue('reporting_value_color')"
+                    (input)="onColorPickerChange($event, 'reporting_value_color')" [disabled]="!isEditingReporting()"
+                    aria-label="Pick document value color" />
+                  <input id="reporting_value_color" type="text" formControlName="reporting_value_color"
+                    placeholder="#212529" maxlength="9" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+              <div class="field">
+                <label for="reporting_table_header_color">Document Table Header Font Color</label>
+                <div class="input-with-icon color-input-group" [class.is-readonly]="!isEditingReporting()">
+                  <input type="color" class="color-picker-input"
+                    [value]="reportingColorValue('reporting_table_header_color')"
+                    (input)="onColorPickerChange($event, 'reporting_table_header_color')"
+                    [disabled]="!isEditingReporting()" aria-label="Pick document table header font color" />
+                  <input id="reporting_table_header_color" type="text" formControlName="reporting_table_header_color"
+                    placeholder="#063bea" maxlength="9" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <small class="reporting-hint mt-0">
+                Colors are used for document headers, table headers, labels, values, and accent borders in PDF prints.
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Document & Reporting Address -->
+        <div class="reporting-card">
+          <h4 class="reporting-card__title">
+            <app-icon name="map-pin" [size]="16"></app-icon>
+            <span>Document & Reporting Address</span>
+          </h4>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <div class="field">
+                <label for="reporting_street">Street</label>
+                <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                  <span class="field-icon"><app-icon name="map-pin" [size]="17"></app-icon></span>
+                  <input id="reporting_street" type="text" formControlName="reporting_street"
+                    placeholder="Enter street address" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <app-common-dropdown id="reporting-state-input" label="State" icon="map" placeholder="Select state"
+                emptyMessage="No states available" retryLabel="Failed to load states - retry"
+                [options]="reportingStates()" [selectedLabel]="reportingStateLabel()"
+                [loading]="isReportingStatesLoading()" [loadFailed]="false" formControlName="reporting_state_id"
+                (opened)="onReportingStateOpened()" (retry)="onReportingStateOpened()" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <app-common-dropdown id="reporting-city-input" label="City" icon="map-pin" placeholder="Select city"
+                emptyMessage="No cities available" retryLabel="Failed to load cities - retry"
+                [options]="reportingCities()" [selectedLabel]="reportingCityLabel()"
+                [loading]="isReportingCitiesLoading()" [loadFailed]="false" formControlName="reporting_city_id"
+                (opened)="onReportingCityOpened()" (retry)="onReportingCityOpened()" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="field">
+                <label for="reporting_pincode">Pincode</label>
+                <div class="input-with-icon" [class.is-readonly]="!isEditingReporting()">
+                  <span class="field-icon"><app-icon name="hash" [size]="17"></app-icon></span>
+                  <input id="reporting_pincode" type="text" formControlName="reporting_pincode"
+                    placeholder="Enter pincode" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+    }
+      </section>
+      } @else if (activeTab() === 'email-templates') {
+      <app-email-templates mode="client" />
+      }
+    </div>
+  </section>
+  }
+</div>

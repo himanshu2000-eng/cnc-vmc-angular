@@ -1,0 +1,31 @@
+:host {
+  display: block;
+}
+
+.modal-sheet {
+  width: min(520px, calc(100vw - 1rem));
+}
+
+.shift-type-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.modal-form-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.modal-form-stage__loader {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.7);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

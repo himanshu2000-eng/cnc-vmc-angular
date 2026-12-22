@@ -1,0 +1,178 @@
+@use '../../../../../styles/variables' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.mail-server-settings-header {
+  margin-bottom: 2rem;
+}
+
+.header-actions {
+  gap: 1rem;
+
+  .create-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.mail-server-settings-cancel-btn {
+  border-color: $border;
+  background: $background;
+  color: $foreground;
+
+  &:hover:not(:disabled) {
+    border-color: rgba(6, 59, 234, 0.2);
+    background: rgba(6, 59, 234, 0.05);
+  }
+}
+
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  background: $card;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2rem;
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    min-width: 0;
+    gap: 1.5rem;
+
+    .settings-card {
+      background: $card;
+      border-radius: 16px;
+      padding: 0;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      transition: all 0.3s ease;
+      border: 1px solid rgba($border, 0.5);
+      overflow: hidden;
+
+      &:hover {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+      }
+
+      .card-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, rgba($primary, 0.1) 0%, rgba($primary, 0.05) 100%);
+        color: $primary;
+      }
+
+      &.server-config-card .card-icon {
+        background: linear-gradient(135deg, rgba($primary, 0.15) 0%, rgba($primary, 0.08) 100%);
+      }
+
+      &.auth-card .card-icon {
+        background: linear-gradient(135deg, rgba($secondary, 0.15) 0%, rgba($secondary, 0.08) 100%);
+        color: $secondary;
+      }
+
+      &.sender-card .card-icon {
+        background: linear-gradient(135deg, rgba(251, 146, 60, 0.15) 0%, rgba(251, 146, 60, 0.08) 100%);
+        color: #fb923c;
+      }
+
+      .card-content {
+        padding: 1.5rem;
+
+        .card-title {
+          font-size: 1.25rem;
+          font-weight: 700;
+          color: $foreground;
+          margin: 0 0 1.5rem 0;
+        }
+
+        .card-fields {
+          display: flex;
+          flex-direction: column;
+          gap: 1.25rem;
+
+          .field-checkbox-group {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 1.5rem;
+
+            .field-label {
+              margin-bottom: 0;
+            }
+
+            .checkbox-inline {
+              display: flex;
+              align-items: center;
+              gap: 0.5rem;
+              color: $foreground;
+              cursor: pointer;
+              font-size: 0.875rem;
+              font-weight: 500;
+
+              input[type='checkbox'] {
+                width: 16px;
+                height: 16px;
+                cursor: pointer;
+                accent-color: $primary;
+              }
+
+              input[type='checkbox']:disabled {
+                cursor: not-allowed;
+                opacity: 0.6;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .mail-server-settings-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .header-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+
+    .create-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .settings-form .settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-card {
+    min-width: 0;
+
+    .card-content {
+      padding: 1rem;
+    }
+
+    .field-checkbox-group {
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+    }
+  }
+}

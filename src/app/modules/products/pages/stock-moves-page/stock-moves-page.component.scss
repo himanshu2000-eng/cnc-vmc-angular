@@ -1,0 +1,388 @@
+@use '../../../../../styles/variables' as *;
+
+.stock-moves-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: #ffffff;
+  padding: 16px;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(9, 78, 144, 0.15);
+
+  @media (max-width: 480px) {
+    padding: 12px;
+    border-radius: 12px;
+  }
+}
+
+.stock-moves-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0;
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+}
+.page-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  h2 {
+    margin: 0;
+
+    @media (max-width: 480px) {
+      font-size: 1.25rem;
+    }
+  }
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(9, 78, 144, 0.15);
+  border-radius: 10px;
+  background: rgba(9, 78, 144, 0.05);
+  color: $primary;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease, border-color 0.18s ease;
+
+  &:hover {
+    background: rgba(9, 78, 144, 0.12);
+    border-color: $primary;
+  }
+}
+
+.page-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  @media (max-width: 640px) {
+    width: 100%;
+  }
+}
+
+.stock-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  @media (max-width: 640px) {
+    width: 100%;
+    gap: 0.375rem;
+
+    .stock-filter {
+      flex: 1;
+      justify-content: center;
+      padding: 0 0.5rem;
+      font-size: 0.8125rem;
+      min-width: 0;
+
+      &--icon {
+        flex: 0 0 38px;
+        width: 38px;
+        padding: 0;
+      }
+    }
+  }
+}
+
+.stock-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 38px;
+  padding: 0 0.85rem;
+  border: 1px solid $border;
+  border-radius: 10px;
+  background: #ffffff;
+  color: $foreground;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+
+  &:hover {
+    border-color: $primary;
+    background: rgba(9, 78, 144, 0.04);
+  }
+
+  &.is-active {
+    border-color: $primary;
+    background: rgba(9, 78, 144, 0.1);
+    color: $primary;
+  }
+
+  &--icon {
+    padding: 0;
+    width: 38px;
+    justify-content: center;
+    color: $muted-foreground;
+
+    &.is-active {
+      color: $primary;
+    }
+  }
+}
+
+.filter-in {
+  display: inline-flex;
+  color: #16a34a;
+}
+
+.filter-out {
+  display: inline-flex;
+  color: #dc2626;
+}
+
+.stock-date-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+
+  @media (max-width: 480px) {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    .stock-date-input {
+      max-width: 100%;
+      flex: 1;
+      width: 100%;
+    }
+
+    .stock-date-chip {
+      flex: 1;
+    }
+  }
+}
+
+.stock-date-input {
+  max-width: 200px;
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid $border;
+  border-radius: 10px;
+  background: #ffffff;
+  color: $foreground;
+  font-size: 0.88rem;
+  outline: none;
+
+  &:focus {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.1);
+  }
+}
+
+.stock-date-chip {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.85rem;
+  border-radius: 10px;
+  background: rgba(9, 78, 144, 0.08);
+  color: $primary;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.stock-date-clear {
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 0 0.85rem;
+  border: 1px solid rgba(9, 78, 144, 0.2);
+  border-radius: 10px;
+  background: #ffffff;
+  color: $primary;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(9, 78, 144, 0.06);
+  }
+}
+
+.empty-text {
+  margin: 2rem 0 0;
+  font-size: 0.9rem;
+  text-align: center;
+  color: $muted-foreground;
+}
+
+.stock-number-cell {
+  text-align: center !important;
+  color: $muted-foreground;
+  font-size: 0.88rem;
+  width: 5%;
+}
+
+.stock-type-cell {
+  text-align: center !important;
+}
+
+.stock-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+
+  &--in {
+    background: rgba(34, 197, 94, 0.12);
+    color: #16a34a;
+  }
+
+  &--out {
+    background: rgba(239, 68, 68, 0.12);
+    color: #dc2626;
+  }
+}
+
+.stock-ref-cell {
+  font-weight: 600;
+  color: $foreground;
+}
+
+.stock-date-cell {
+  color: $muted-foreground;
+  font-size: 0.88rem;
+}
+
+.stock-qty-cell {
+  font-weight: 700;
+}
+
+.stock-qty {
+  font-size: 1rem;
+
+  &--in {
+    color: #16a34a;
+  }
+
+  &--out {
+    color: #dc2626;
+  }
+}
+
+.product-stock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: #ffffff;
+  border-radius: 14px;
+
+  &--loading {
+    min-height: 240px;
+    justify-content: center;
+    align-items: center;
+
+    >app-loader.app-loader--centered {
+      flex: 1;
+      width: 100%;
+      min-height: 240px;
+    }
+  }
+}
+
+.products-stock-name-cell {
+  font-weight: 600;
+  color: $foreground;
+}
+
+.fuel-station-products-stock-list-table-wrap {
+  width: 100%;
+  background: rgba(9, 78, 144, 0.05);
+  border: 1px solid rgba(9, 78, 144, 0.15);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.products-stock-list-table-scroll-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.products-stock-list-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+  background: transparent;
+
+  thead th {
+    padding: 1rem 1rem;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    background: $primary;
+    border-bottom: 2px solid rgba(9, 78, 144, 0.2);
+
+    &:first-child {
+      border-top-left-radius: 16px;
+    }
+
+    &:last-child {
+      border-top-right-radius: 16px;
+    }
+  }
+
+  tbody td {
+    padding: 0.95rem 1rem;
+    font-size: 0.96rem;
+    color: $foreground;
+    background: rgba(255, 255, 255, 0.9);
+    border-bottom: 1px solid rgba(9, 78, 144, 0.08);
+    vertical-align: middle;
+    text-align: center !important;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr {
+    position: relative;
+    cursor: default;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+
+    &:hover {
+      background: rgba(9, 78, 144, 0.05);
+      box-shadow: 0 6px 18px rgba(9, 78, 144, 0.12);
+    }
+
+    &:last-child td {
+      border-bottom: none;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .products-stock-list-table {
+    min-width: 640px;
+
+    thead th,
+    tbody td {
+      white-space: nowrap;
+    }
+  }
+}

@@ -1,0 +1,98 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="add-industry-user-title">
+  <div class="modal-header">
+    <h3 id="add-industry-user-title">{{ isUpdateMode ? 'Update User' : 'Add User' }}</h3>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close" [disabled]="isSubmitting()">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <div class="modal-form-scroll">
+      <div class="modal-form-fields">
+        <div class="user-fields">
+          <div class="field">
+            <label for="name">Name <span class="text-danger">*</span></label>
+            <div class="input-with-icon">
+              <span class="field-icon"><app-icon name="user" [size]="18"></app-icon></span>
+              <input id="name" type="text" formControlName="name" placeholder="Enter name" />
+            </div>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field-error">Name is required</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="email">Email @if (!isUpdateMode) { <span class="text-danger">*</span> }</label>
+            <div class="input-with-icon">
+              <span class="field-icon"><app-icon name="mail" [size]="18"></app-icon></span>
+              <input id="email" type="email" formControlName="email" placeholder="Enter email" />
+            </div>
+            @if (!isUpdateMode && form.controls.email.touched && form.controls.email.invalid) {
+            <span class="field-error">
+              {{ form.controls.email.hasError('required') ? 'Email is required' : 'Enter a valid email' }}
+            </span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="mobile">Mobile number</label>
+            <div class="input-with-icon">
+              <span class="field-icon"><app-icon name="phone" [size]="18"></app-icon></span>
+              <input id="mobile" type="tel" inputmode="numeric" maxlength="10" formControlName="mobile_number"
+                (input)="onMobileInput($event)" placeholder="Enter mobile number" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div>
+              <app-common-dropdown id="industry-user-role-input" label="User role" placeholder="Select role"
+                emptyMessage="No roles available" retryLabel="Failed to load roles - retry" [options]="userRoles()"
+                [selectedLabel]="selectedRole()" [loading]="isRolesLoading()" [loadFailed]="rolesLoadFailed()"
+                [required]="true" formControlName="user_role_id" (opened)="loadUserRoles()"
+                (retry)="retryLoadUserRoles()" />
+              @if (form.controls.user_role_id.touched && form.controls.user_role_id.invalid) {
+              <span class="field-error">User role is required</span>
+              }
+            </div>
+
+            <div class="field">
+              <label>Is Active</label>
+              <div class="status-toggle-row">
+                <span class="status-label">{{ isActive() ? 'Active' : 'Inactive' }}</span>
+                <button type="button" class="status-switch" [class.on]="isActive()" (click)="toggleActiveStatus()"
+                  [attr.aria-pressed]="isActive()" aria-label="Toggle user status">
+                  <span class="status-knob"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="street">Street</label>
+            <div class="input-wrap">
+              <input id="street" type="text" formControlName="street" placeholder="Enter street" />
+            </div>
+          </div>
+
+          <app-common-dropdown id="industry-user-state-input" label="State" placeholder="Select state"
+            emptyMessage="No states available" retryLabel="Failed to load states - retry" [options]="states()"
+            [selectedLabel]="selectedStateLabel()" [loading]="isStatesLoading()" [loadFailed]="statesLoadFailed()"
+            formControlName="state_id" (opened)="loadStates()" (retry)="retryLoadStates()" />
+
+          <app-common-dropdown id="industry-user-city-input" label="City" placeholder="Select city"
+            emptyMessage="No cities available" retryLabel="Failed to load cities - retry" [options]="cities()"
+            [selectedLabel]="selectedCityLabel()" [loading]="isCitiesLoading()" [loadFailed]="citiesLoadFailed()"
+            formControlName="city_id" (opened)="loadCitiesForSelectedState()" (retry)="retryLoadCities()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting()
+          ? (isUpdateMode ? 'Updating...' : 'Creating...')
+          : (isUpdateMode ? 'Update User' : 'Create User') }}
+      </button>
+    </div>
+  </form>
+</div>

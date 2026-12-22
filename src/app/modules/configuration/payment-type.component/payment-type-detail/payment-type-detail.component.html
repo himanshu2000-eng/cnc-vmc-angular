@@ -1,0 +1,235 @@
+<div class="payment-type-detail-page">
+  <header class="header-breadcrumb">
+    <app-breadcrumb [showHistory]="false"
+      class="payment-type-breadcrumb"
+      [label]="origin?.label || 'Payment Methods'"
+      [middle]="origin?.recordLabel"
+      [detail]="paymentType()?.name || 'Payment Method'"
+      [iconSrc]="origin?.iconSrc || 'assets/configuration/payment-type (2).png'"
+      iconAlt="Payment method"
+      backAriaLabel="Back to payment methods"
+      (navigate)="goBack()"
+      (middleNavigate)="backToOriginRecord()"
+    >
+      @if (currentBalance() !== null) {
+        <button
+          type="button"
+          breadcrumb-actions
+          class="balance-summary-button"
+          aria-label="Current balance"
+          title="Current balance"
+        >
+          <span class="balance-summary-button__icon" aria-hidden="true">
+            <app-icon name="indian-rupee" [size]="18"></app-icon>
+          </span>
+          <strong class="balance-summary-button__amount">{{ formatAmount(currentBalance()) }}</strong>
+          <span class="balance-summary-button__label">Current Balance</span>
+        </button>
+      }
+
+      <div breadcrumb-actions class="operation-navigation" aria-label="Payment method navigation">
+        <button
+          type="button"
+          class="operation-navigation-btn"
+          [disabled]="!canNavigatePrevious()"
+          (click)="onPreviousPaymentType()"
+          aria-label="Open previous payment method"
+          title="Previous payment method"
+        >
+          <app-icon name="chevron-left" [size]="16"></app-icon>
+        </button>
+        <button
+          type="button"
+          class="operation-navigation-btn"
+          [disabled]="!canNavigateNext()"
+          (click)="onNextPaymentType()"
+          aria-label="Open next payment method"
+          title="Next payment method"
+        >
+          <app-icon name="chevron-right" [size]="16"></app-icon>
+        </button>
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+  </header>
+
+  @if (canManagePaymentTypes() && paymentType()) {
+    <div class="status-actions" aria-label="Payment method actions">
+      <button
+        type="button"
+        class="status-action"
+        (click)="openEditModal()"
+        [disabled]="isPaymentEntriesLoading()"
+        aria-label="Edit payment method"
+      >
+        <app-icon name="pencil" [size]="15"></app-icon>
+        <span>Edit</span>
+      </button>
+    </div>
+  }
+
+  <main class="record-content">
+    <section class="record-header">
+      <h1 class="font-display">{{ paymentType()?.name || 'Payment Method' }}</h1>
+    </section>
+
+    <div class="record-information" aria-label="Payment Method Information">
+      <div class="information-column">
+        <div class="information-item">
+          <div class="information-label">Name</div>
+          <div class="information-value">{{ paymentType()?.name || '-' }}</div>
+        </div>
+        <div class="information-item">
+          <div class="information-label">Type</div>
+          <div class="information-value">
+            {{ paymentType()?.type_name || '-' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="information-column">
+        <div class="information-item">
+          <div class="information-label">Account</div>
+          <div class="information-value">
+            {{ formatAccount(paymentType()?.account_code, paymentType()?.account_name) }}
+          </div>
+        </div>
+        <div class="information-item">
+          <div class="information-label">Daily & Product Sales</div>
+          <div class="information-value">
+            {{ paymentType()?.use_for_daily_transaction_and_product_sale !== false ? 'Yes' : 'No' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="information-column">
+        <div class="information-item">
+          <div class="information-label">Auto Transfer</div>
+          <div class="information-value">
+            @if (paymentType()?.is_auto_transfer) {
+              <span class="badge text-bg-success">Enabled</span>
+            } @else {
+              <span class="text-muted">Disabled</span>
+            }
+          </div>
+        </div>
+        @if (paymentType()?.is_auto_transfer) {
+          <div class="information-item">
+            <div class="information-label">Transfer To</div>
+            <div class="information-value">
+              {{ paymentType()?.auto_transfer_to_payment_type_name || '-' }}
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (paymentType()?.is_auto_transfer) {
+        <div class="information-column">
+          <div class="information-item">
+            <div class="information-label">Repeat Every</div>
+            <div class="information-value">
+              {{ paymentType()?.auto_transfer_interval_hours || 1 }} hour(s)
+            </div>
+          </div>
+          @if (paymentType()?.auto_transfer_start_datetime) {
+            <div class="information-item">
+              <div class="information-label">Start Time</div>
+              <div class="information-value">
+                {{ paymentType()?.auto_transfer_start_datetime | localDateTime: 'dd MMM, yyyy hh:mm a' }}
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Ledger Section -->
+    <section class="ledger-container" aria-labelledby="payment-entries-ledger-title">
+      <div class="items-header">
+        <div class="tab-label is-active tab-label--active" id="payment-entries-ledger-title" role="tab" aria-selected="true">
+          <app-icon name="file-text" [size]="16"></app-icon>
+          <span>Ledger</span>
+          @if (totalRecords() > 0) {
+            <span class="tab-count">{{ totalRecords() }}</span>
+          }
+        </div>
+        <div class="items-header-actions">
+          <app-search-bar
+            [value]="searchQuery()"
+            (valueChange)="onSearchInput($event)"
+            (searchSubmit)="onSearchSubmit($event)"
+            (clearClick)="onSearchClear()"
+            placeholder="Search reference or description..."
+            ariaLabel="Search payment entries"
+            variant="bordered"
+            [compact]="true"
+          />
+        </div>
+      </div>
+
+      <div class="items-section">
+        @if (isPaymentEntriesLoading() && paymentEntries().length === 0) {
+          <div class="py-5">
+            <app-loader [centered]="true"></app-loader>
+          </div>
+        } @else {
+          <div class="lines-table-wrap">
+            <table class="lines-table payment-entry-table" aria-label="Payment ledger entries">
+              <thead>
+                <tr>
+                  <th scope="col" class="text-start">Date</th>
+                  <th scope="col" class="text-start">Reference</th>
+                  <th scope="col" class="text-start">Partner</th>
+                  <th scope="col" class="text-start">Description</th>
+                  <th scope="col" class="text-end amount-column">Credit</th>
+                  <th scope="col" class="text-end amount-column">Debit</th>
+                  <th scope="col" class="text-end amount-column">Balance</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (paymentEntries().length === 0) {
+                  <tr>
+                    <td colspan="7" class="empty-text">
+                      {{
+                        searchQuery().trim()
+                          ? 'No payment entries match your search.'
+                          : 'No payment entries available.'
+                      }}
+                    </td>
+                  </tr>
+                } @else {
+                  @for (entry of paymentEntries(); track entry.id; let rowIndex = $index) {
+                    <tr class="list-fade" [style.animation-delay.ms]="rowIndex * 40">
+                      <td class="text-start">{{ (entry.date | localDateTime: 'dd MMM, yyyy') || '-' }}</td>
+                      <td class="text-start entry-reference">{{ entry.reference || '-' }}</td>
+                      <td class="text-start">{{ entry.partner_name || '-' }}</td>
+                      <td class="text-start">{{ entry.name || entry.description || '-' }}</td>
+                      <td class="text-end amount-column credit-amount">{{ formatEntryAmount(entry.credit) }}</td>
+                      <td class="text-end amount-column debit-amount">{{ formatEntryAmount(entry.debit) }}</td>
+                      <td class="text-end amount-column balance-amount">
+                        {{ formatAmount(entry.running_balance) }}
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+
+      @if (totalRecords() > 0) {
+        <div class="pagination-wrap">
+          <app-pagination
+            [totalRecords]="totalRecords()"
+            [pageSize]="pageSize()"
+            [currentPage]="currentPage()"
+            [pageSizeOptions]="pageSizeOptions"
+            (pageChange)="onPageChange($event)"
+            (pageSizeChange)="onPageSizeChange($event)"
+          />
+        </div>
+      }
+    </section>
+  </main>
+</div>

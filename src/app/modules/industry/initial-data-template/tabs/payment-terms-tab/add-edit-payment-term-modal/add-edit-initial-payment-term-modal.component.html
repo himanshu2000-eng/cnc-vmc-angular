@@ -1,0 +1,51 @@
+<div class="modal-sheet" role="dialog" aria-modal="true"
+  [attr.aria-labelledby]="isEditMode ? 'update-payment-term-title' : 'create-payment-term-title'">
+  <div class="modal-header">
+    <h3 [id]="isEditMode ? 'update-payment-term-title' : 'create-payment-term-title'">
+      {{ isEditMode ? 'Update Payment Term' : 'Create Payment Term' }}
+    </h3>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close" [disabled]="isSubmitting()">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <div class="modal-form-scroll">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="field">
+            <label for="initial-payment-term-name">Name <span class="req">*</span></label>
+            <div class="input-with-icon" [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid">
+              <span class="field-icon"><app-icon name="file-text" [size]="18"></app-icon></span>
+              <input id="initial-payment-term-name" type="text" formControlName="name" placeholder="Enter name"
+                autocomplete="off" />
+            </div>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field-error">Name is required</span>
+            }
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="field">
+            <label for="initial-payment-term-days">Days <span class="req">*</span></label>
+            <div class="input-with-icon" [class.is-invalid]="form.controls.days.touched && form.controls.days.invalid">
+              <span class="field-icon"><app-icon name="calendar" [size]="18"></app-icon></span>
+              <input id="initial-payment-term-days" type="number" formControlName="days" placeholder="Enter days"
+                min="0" step="1" />
+            </div>
+            @if (form.controls.days.touched && form.controls.days.invalid) {
+            <span class="field-error">Days is required</span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting() ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Payment Term' : 'Create Payment Term') }}
+      </button>
+    </div>
+  </form>
+</div>

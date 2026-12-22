@@ -1,0 +1,70 @@
+<div
+  class="modal-sheet"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="isEditMode ? 'update-role-title' : 'create-role-title'"
+>
+  <div class="modal-header">
+    <h3 [id]="isEditMode ? 'update-role-title' : 'create-role-title'">
+      {{ isEditMode ? 'Update Role' : 'Create Role' }}
+    </h3>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close" [disabled]="isSubmitting()">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="modal-form-scroll">
+      <div class="modal-form-fields">
+        <div class="role-fields">
+          <div class="field">
+            <label for="role-name-input">Role name <span class="req">*</span></label>
+            <div class="input-with-icon">
+              <span class="field-icon"><app-icon name="shield" [size]="18"></app-icon></span>
+              <input id="role-name-input" type="text" formControlName="name" placeholder="Enter role name" />
+            </div>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <span class="field-error">Role name is required</span>
+            }
+          </div>
+
+          <div class="field">
+            <label>Permissions</label>
+            <div class="checkbox-group">
+              <div class="checkbox-item">
+                <span>Manage users</span>
+                <input type="checkbox" formControlName="admin_manage_users" />
+              </div>
+              <div class="checkbox-item">
+                <span>Manage roles</span>
+                <input type="checkbox" formControlName="admin_manage_roles" />
+              </div>
+              <div class="checkbox-item">
+                <span>Master data</span>
+                <input type="checkbox" formControlName="admin_manage_master_data" />
+              </div>
+              <div class="checkbox-item">
+                <span>Subscription</span>
+                <input type="checkbox" formControlName="admin_manage_subscription" />
+              </div>
+              <div class="checkbox-item">
+                <span>Settings</span>
+                <input type="checkbox" formControlName="admin_manage_settings" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="submit"
+        class="submit-btn"
+        [disabled]="isSubmitting() || (isEditMode && !isUpdateDirty()) || form.invalid"
+      >
+        {{ isSubmitting() ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Role' : 'Create Role') }}
+      </button>
+    </div>
+  </form>
+</div>

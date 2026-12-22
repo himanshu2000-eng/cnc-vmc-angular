@@ -1,0 +1,76 @@
+<div class="main-section">
+  <header class="header">
+    <div class="d-flex">
+      <span class="page-header-icon" aria-hidden="true">
+        <img src="assets/master-data/Country.png" alt="" class="breadcrumb-icon" />
+      </span>
+      <h2 class="font-display ms-2">Countries</h2>
+    </div>
+
+    <div class="d-flex country-actions justify-content-end gap-2">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search countries" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (fieldChange)="onSearchFieldChange($event)" (searchSubmit)="onSearchSubmit($event)"
+        (clearClick)="onSearchClear()" />
+      <button type="button" class="create-btn" (click)="openCreateCountryModal()" aria-label="Add country">
+        <app-icon name="plus" [size]="18"></app-icon>
+        <span>Add Country</span>
+      </button>
+      <app-history-button />
+    </div>
+  </header>
+
+  <div class="mt-3">
+    @if (isCountriesLoading() && countries().length === 0) {
+    <app-loader [centered]="true"></app-loader>
+    } @else {
+    <div class="table-wrap">
+      <table class="w-100" aria-label="Countries list">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Name</th>
+            <th scope="col" class="list-actions-head">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (countries().length === 0) {
+          <tr>
+            <td class="empty-text" colspan="3">
+              {{ searchQuery().trim() ?'No countries match your search.' :'No countries listed yet.' }}
+            </td>
+          </tr>
+          } @else {
+          @for (country of countries(); track country.id; let rowIndex = $index) {
+          <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+            <td class="list-number-cell">
+              {{ (currentPage() - 1) * (pageSize() === allPageSize ? 0 : pageSize()) + rowIndex + 1 }}
+            </td>
+            <td class="list-primary-cell">{{ country.name ||'-' }}</td>
+            <td class="list-actions-cell">
+              <div class="list-actions-wrapper">
+                <button type="button" class="list-edit-btn" (click)="openUpdateCountryModal(country, $event)"
+                  [attr.aria-label]="'Update' + (country.name ||'country')">
+                  <app-icon name="pencil" [size]="15"></app-icon>
+                </button>
+                <button type="button" class="list-delete-btn" (click)="deleteCountry(country, $event)"
+                  [attr.aria-label]="'Delete' + (country.name ||'country')">
+                  <app-icon name="trash-2" [size]="15"></app-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  @if(countries().length){
+  <app-pagination [totalRecords]="totalRecords()" [pageSize]="pageSize()" [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)" />
+  }
+</div>

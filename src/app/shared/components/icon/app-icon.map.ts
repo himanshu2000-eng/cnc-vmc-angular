@@ -1,5 +1,5 @@
 import {
-  LucideFuel, LucideLayoutDashboard, LucideShoppingCart, LucideCylinder, LucideReceipt, LucideBarChart3, LucideUsers, LucideTruck, LucideClock, LucideBuilding2,
+  LucideFuel, LucideFactory, LucideLayoutDashboard, LucideShoppingCart, LucideCylinder, LucideReceipt, LucideBarChart3, LucideUsers, LucideTruck, LucideClock, LucideBuilding2,
   LucideSettings, LucideLogOut, LucideLock, LucideBanknote, LucideAlertCircle, LucideAlertTriangle, LucideArrowRight, LucideArrowUpFromLine, LucideSave, LucideChevronDown,
   LucideChevronLeft, LucideCircleCheck, LucideCircleAlert, LucideCircleHelp, LucideInfo, LucideFileText, LucideFile, LucidePercent, LucidePlus, LucideTrash2, LucidePencil, LucideShield,
   LucideShieldCheck, LucideDroplets, LucideDroplet, LucideFlaskConical, LucideBox, LucideShoppingBag, LucideIndianRupee, LucideArrowDown, LucideArrowUp, LucideCalendar,
@@ -21,6 +21,7 @@ import {
 // Maps the public AppIcon names to the Lucide icons rendered by the application.
 const APP_ICONS = {
   fuel: LucideFuel,
+  factory: LucideFactory,
   'layout-dashboard': LucideLayoutDashboard,
   'shopping-cart': LucideShoppingCart,
   cylinder: LucideCylinder,

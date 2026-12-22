@@ -1,0 +1,41 @@
+.not-found {
+  min-height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 0;
+}
+
+:host ::ng-deep .not-found-card {
+  width: 100%;
+  max-width: 28rem;
+}
+
+:host ::ng-deep .not-found-body {
+  padding-top: 1.5rem !important;
+}
+
+.not-found-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+  }
+}
+
+.not-found-icon {
+  color: #ef4444;
+  flex-shrink: 0;
+}
+
+p {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: #4b5563;
+}

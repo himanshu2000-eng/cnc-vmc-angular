@@ -1,0 +1,68 @@
+@use "../../../../styles/variables" as *;
+
+:host {
+  display: block;
+}
+
+.modal-sheet {
+  width: min(520px, calc(100vw - 2rem));
+}
+
+.industry-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 1rem;
+}
+
+.plain-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 1px solid $border;
+  border-radius: 12px;
+  color: $foreground;
+  font-size: 0.9rem;
+  outline: none;
+
+  &::placeholder {
+    color: $muted-foreground;
+  }
+
+  &:focus {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.12);
+  }
+}
+
+@media (max-width: 576px) {
+  .modal-sheet {
+    width: min(520px, calc(100vw - 1rem));
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .modal-sheet {
+    width: calc(100vw - 0.75rem);
+    border-radius: 10px;
+  }
+
+  .industry-fields {
+    gap: 0.85rem;
+  }
+
+  .plain-input {
+    min-height: 44px;
+    padding: 0 0.75rem;
+  }
+}

@@ -1,0 +1,29 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="country-modal-title">
+  <div class="modal-header">
+    <h3 id="country-modal-title">{{ isUpdateMode ? 'Update Country' : 'Create Country' }}</h3>
+    <button type="button" class="close-btn" (click)="close()" [disabled]="isSubmitting()" aria-label="Close">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <div class="modal-form-scroll">
+      <div class="field">
+        <label for="country-name">Country name <span class="req">*</span></label>
+        <div class="input-with-icon">
+          <span class="field-icon"><app-icon name="globe" [size]="18"></app-icon></span>
+          <input id="country-name" type="text" formControlName="name" placeholder="Enter country name" />
+        </div>
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+        <span class="field-error">Country name is required</span>
+        }
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting() ? (isUpdateMode ? 'Updating...' : 'Creating...') : (isUpdateMode ? 'Update Country' : 'Create Country') }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,181 @@
+@use '../../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.reporting-header {
+  margin-bottom: 1.25rem;
+}
+
+.reporting-header-actions {
+  gap: 0.75rem;
+
+  .create-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.reporting-cancel-btn {
+  border-color: $border;
+  background: $background;
+  color: $foreground;
+
+  &:hover:not(:disabled) {
+    border-color: rgba(6, 59, 234, 0.2);
+    background: rgba(6, 59, 234, 0.05);
+  }
+}
+
+.reporting-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
+.reporting-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.reporting-section-subtitle {
+  color: $muted-foreground;
+  font-size: 0.84rem;
+}
+
+.reporting-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.reporting-card {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid rgba(6, 59, 234, 0.12);
+  border-radius: 14px;
+  background: $card;
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid rgba(6, 59, 234, 0.08);
+    color: $primary;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+}
+
+.branding-logos-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba($border, 0.55);
+  border-radius: 14px;
+  background: $slate-50;
+}
+
+.branding-logo-divider {
+  width: 1px;
+  align-self: stretch;
+  background: rgba($border, 0.7);
+}
+
+.branding-logo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+:host ::ng-deep .branding-logos-panel {
+  .logo-section {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .logo-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $foreground;
+  }
+
+  .logo-preview {
+    background: $card;
+  }
+
+  .logo-preview-image {
+    object-fit: contain;
+    padding: 4px;
+  }
+}
+
+.reporting-form .input-with-icon.color-input-group {
+  padding-left: 0.45rem;
+  gap: 0.65rem;
+
+  .color-picker-input {
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border: 1px solid $border !important;
+    border-radius: 8px;
+    cursor: pointer;
+    background: transparent !important;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    &::-webkit-color-swatch-wrapper {
+      padding: 2px;
+    }
+
+    &::-webkit-color-swatch {
+      border-radius: 6px;
+      border: none;
+    }
+  }
+}
+
+.reporting-hint {
+  display: block;
+  color: $muted-foreground;
+  font-size: 0.78rem;
+  margin-top: 0.35rem;
+}
+
+.reporting-form {
+  .input-with-icon.is-readonly {
+    background: #f8fafc;
+    border-color: rgba($border, 0.6);
+
+    input {
+      color: $foreground;
+      font-weight: 500;
+      cursor: default;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .branding-logos-panel {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .branding-logo-divider {
+    width: 100%;
+    height: 1px;
+  }
+}

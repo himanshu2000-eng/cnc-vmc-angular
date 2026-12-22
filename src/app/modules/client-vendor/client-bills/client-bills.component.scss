@@ -1,0 +1,64 @@
+@use '../../../../styles/variables' as *;
+
+.client-bills-header {
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+}
+
+.client-bills-title {
+  min-width: 0;
+
+  h2 {
+    @media (max-width: 480px) {
+      font-size: 1.25rem;
+    }
+  }
+}
+
+.client-bills-controls {
+  @media (max-width: 640px) {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 0.5rem;
+
+    app-search-bar {
+      width: 100%;
+    }
+  }
+}
+
+.client-bills-buttons {
+  @media (max-width: 640px) {
+    width: 100%;
+
+    .filter-toggle-btn,
+    .create-btn {
+      flex: 1;
+      justify-content: center;
+      min-height: 40px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .filter-toggle-btn,
+    .create-btn {
+      padding: 0 8px;
+      font-size: 0.8125rem;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .client-bills-table {
+    min-width: 820px;
+
+    th,
+    td {
+      white-space: nowrap;
+    }
+  }
+}

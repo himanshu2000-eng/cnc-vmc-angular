@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.table-wrap table {
+  min-width: 760px;
+}
+
+@media (max-width: 720px) {
+  .header {
+    align-items: stretch;
+    flex-direction: column;
+
+    > .roles-actions {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: 100%;
+
+      app-search-bar {
+        display: block;
+      }
+
+      app-search-bar,
+      .create-btn {
+        width: 100%;
+        margin-left: 0 !important;
+      }
+    }
+  }
+}
+
+@media (max-width: 360px) {
+  .table-wrap table {
+    min-width: 720px;
+  }
+}

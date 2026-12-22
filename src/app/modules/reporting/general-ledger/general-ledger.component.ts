@@ -161,12 +161,12 @@ export class GeneralLedgerComponent implements OnInit {
     }
     const report = this.report();
     const scope = report?.scope;
-    const rootNames = Array.isArray(report?.fuel_station_names)
-      ? report!.fuel_station_names!.filter((name): name is string => typeof name === 'string')
+    const rootNames = Array.isArray(report?.industry_names)
+      ? report!.industry_names!.filter((name): name is string => typeof name === 'string')
       : [];
     const scopeNames =
-      typeof scope === 'object' && Array.isArray(scope?.['fuel_station_names'])
-        ? (scope['fuel_station_names'] as unknown[]).filter(
+      typeof scope === 'object' && Array.isArray(scope?.['industry_names'])
+        ? (scope['industry_names'] as unknown[]).filter(
             (name): name is string => typeof name === 'string',
           )
         : [];
@@ -768,20 +768,20 @@ export class GeneralLedgerComponent implements OnInit {
   private loadStationOptions(onLoaded?: () => void): void {
     this.isStationLoading.set(true);
     this.topbarService
-      .getAccessFuelStationList()
+      .getAccessIndustryList()
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           this.isStationLoading.set(false);
-          const stations = res?.status ? (res.fuel_stations ?? res.data ?? []) : [];
+          const stations = res?.status ? (res.industries ?? res.data ?? []) : [];
           const options: CommonDropdownOption[] = stations
             .map((station) => ({
               id: Number(station.industry_id ?? station.id),
-              name: station.fuel_station_name ?? station.fuel_station ?? '',
+              name: station.industry_name ?? station.industry ?? '',
             }))
             .filter((option) => Number.isFinite(Number(option.id)) && Number(option.id) > 0);
           this.stationOptions.set(options);
-          const activeStationId = Number(this.topbarService.fuelStationId() ?? 0);
+          const activeStationId = Number(this.topbarService.industryId() ?? 0);
           if (
             this.selectedStationIds().length === 0 &&
             Number.isSafeInteger(activeStationId) &&

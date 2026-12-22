@@ -1,0 +1,120 @@
+<div class="main-section">
+  <header class="header client-journal-entries-header">
+    <div class="d-flex align-items-center client-journal-entries-title">
+      <img src="assets/account/accounting.png" alt="Journal Entries" class="breadcrumb-icon" />
+      <h2 class="font-display ms-2 mb-0">Journal Entries</h2>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-end gap-2 client-journal-entries-controls">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search journal entries" variant="bordered" [compact]="true"
+        (valueChange)="onSearchInput($event)" (fieldChange)="onSearchFieldChange($event)"
+        (searchSubmit)="onSearchSubmit($event)" (clearClick)="onSearchClear()" />
+      <div class="client-journal-entries-buttons d-flex align-items-center gap-2">
+        <button type="button" class="filter-toggle-btn" (click)="toggleFilterVisibility()"
+          [attr.aria-expanded]="isFilterVisible()" aria-label="Toggle filter visibility">
+          <app-icon name="filter" [size]="16"></app-icon>
+          @if (isFilterVisible()) {
+          <span>Hide Filter</span>
+          } @else {
+          <span>Show Filter</span>
+          }
+        </button>
+        <button type="button" class="create-btn" (click)="openCreateModal()" aria-label="Add Journal">
+          <app-icon name="plus" [size]="18"></app-icon>
+          <span>Add Journal</span>
+        </button>
+      </div>
+      <app-history-button />
+    </div>
+  </header>
+
+  @if (isFilterVisible()) {
+  <div class="filters-row mt-3">
+    <div class="filter-col filter-col--status">
+      <label class="filter-label" for="client-journal-entries-filter-status">Status</label>
+      <app-common-multi-dropdown id="client-journal-entries-filter-status" placeholder="Select Status"
+        [loading]="isStatusLoading()" [options]="statusOptions()" [showSelectedAsTags]="true"
+        [ngModel]="selectedStatusIds()" (ngModelChange)="onStatusFilterChange($event)" />
+    </div>
+
+    <div class="filter-col filter-col--date">
+      <app-date-range-filter (filterChange)="onDateFilterChange($event)"></app-date-range-filter>
+    </div>
+  </div>
+  }
+
+  <div class="mt-3">
+    @if (isLoading() && journalEntries().length === 0) {
+    <app-loader [centered]="true"></app-loader>
+    } @else {
+    <div class="table-wrap">
+      <table class="w-100 list-table--wide client-journal-entries-table" aria-label="Journal entries list table">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Date</th>
+            <th scope="col">Number</th>
+            <th scope="col">Partner</th>
+            <th scope="col" class="text-end">Total</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="list-actions-head">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (journalEntries().length === 0) {
+          <tr>
+            <td colspan="7" class="empty-text">
+              {{ emptyListMessage() }}
+            </td>
+          </tr>
+          } @else {
+          @for (entry of journalEntries(); track (entry.id ?? $index); let rowIndex = $index) {
+          <tr class="list-table-row list-table-row--interactive list-fade"
+            [style.animation-delay.ms]="rowIndex * 40"
+            tabindex="0"
+            role="link"
+            [attr.aria-label]="'View ' + (entry.entry_number || 'details')"
+            (click)="onRowClick(entry)"
+            (keydown)="onRowKeydown($event, entry)">
+            <td class="list-number-cell">
+              {{ (currentPage() - 1) * (pageSize() === allPageSize ? 0 : pageSize()) + rowIndex + 1 }}
+            </td>
+            <td>{{ (entry.entry_date | localDateTime:'dd-MM-yyyy') || entry.entry_date || '-' }}</td>
+            <td class="list-primary-cell">{{ entry.entry_number || '-' }}</td>
+            <td>{{ entry.partner_name || '-' }}</td>
+            <td class="text-end font-semibold list-primary-cell">{{ formatAmount(entry.total_amount) }}</td>
+            <td [class]="'record-status-' + getStatusTone(entry.status)">
+              {{ entry.status || '-' }}
+            </td>
+            <td class="list-actions-cell">
+              @if (canShowJournalListActions(entry)) {
+              <div class="list-actions-wrapper">
+                <button type="button" class="list-edit-btn"
+                  (click)="$event.stopPropagation(); openEditModal(entry)"
+                  [attr.aria-label]="'Edit ' + (entry.entry_number || 'journal entry')">
+                  <app-icon name="pencil" [size]="15"></app-icon>
+                </button>
+                <button type="button" class="list-delete-btn"
+                  (click)="$event.stopPropagation(); openDeleteConfirm(entry)"
+                  [attr.aria-label]="'Delete ' + (entry.entry_number || 'journal entry')">
+                  <app-icon name="trash-2" [size]="15"></app-icon>
+                </button>
+              </div>
+              }
+            </td>
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  @if (journalEntries().length > 0) {
+  <app-pagination [totalRecords]="totalRecords()" [pageSize]="pageSize()" [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)" />
+  }
+</div>

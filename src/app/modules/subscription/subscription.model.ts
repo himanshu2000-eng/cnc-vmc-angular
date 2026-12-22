@@ -38,7 +38,7 @@ export interface SubscriptionListItem {
   status_id: number | null;
   status_name: string | null;
   industry_id: number | null;
-  fuel_station_name: string | null;
+  industry_name: string | null;
   create_date?: string | null;
   start_date: string | null;
   end_date: string | null;
@@ -83,7 +83,7 @@ export interface SubscriptionFormData {
   status_id: number | null;
   status_name: string | null;
   industry_id?: number | null;
-  fuel_station_name?: string | null;
+  industry_name?: string | null;
   mobile_user_id?: number | null;
   mobile_user_name?: string | null;
   amount_untaxed: number | null;

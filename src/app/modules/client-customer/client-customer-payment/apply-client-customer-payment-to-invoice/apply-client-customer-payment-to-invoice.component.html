@@ -1,0 +1,50 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="apply-client-customer-payment-to-invoice-title">
+  <div class="modal-header">
+    <h3 id="apply-client-customer-payment-to-invoice-title">Apply Payment</h3>
+    <button type="button" class="close-btn" (click)="cancel()" [disabled]="isSubmitting()" aria-label="Close">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="modal-form-scroll">
+      <div class="invoice-details">
+        <div class="invoice-details__row">
+          <span class="invoice-details__label">Invoice no.</span>
+          <strong class="invoice-details__value">{{ invoice?.move_name || (invoice ? 'Invoice #' + invoice.move_id : '-') }}</strong>
+        </div>
+        <div class="invoice-details__row">
+          <span class="invoice-details__label">Invoice date</span>
+          <strong class="invoice-details__value">{{ invoice?.move_date || '-' }}</strong>
+        </div>
+        <div class="invoice-details__row">
+          <span class="invoice-details__label">Invoice total</span>
+          <strong class="invoice-details__value">{{ formatAmount(invoice?.invoice_total) }}</strong>
+        </div>
+        <div class="invoice-details__row">
+          <span class="invoice-details__label">Outstanding amount</span>
+          <strong class="invoice-details__value">{{ formatAmount(invoice?.outstanding_amount) }}</strong>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="apply-client-customer-allocation-amount">Allocation amount <span class="req">*</span></label>
+        <div class="input-with-icon" [class.is-invalid]="form.controls.amount.touched && form.controls.amount.invalid">
+          <span class="field-icon"><app-icon name="indian-rupee" [size]="18"></app-icon></span>
+          <input id="apply-client-customer-allocation-amount" type="number" min="0.01" step="0.01"
+            formControlName="amount" placeholder="Enter allocation amount" />
+        </div>
+        @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <span class="field-error">Enter an amount from ₹0.01 to {{ formatAmount(maximumAllocationAmount) }}.</span>
+        }
+      </div>
+    </div>
+
+    <div class="modal-footer apply-payment-footer">
+      <button type="button" class="cancel-btn" (click)="cancel()" [disabled]="isSubmitting()">Cancel</button>
+      <button type="submit" class="submit-btn apply-payment-submit" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting() ? 'Applying...' : 'Apply' }}
+      </button>
+    </div>
+  </form>
+</div>

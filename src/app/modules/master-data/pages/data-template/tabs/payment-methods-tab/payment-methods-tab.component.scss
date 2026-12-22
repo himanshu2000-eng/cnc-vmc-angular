@@ -1,0 +1,29 @@
+@use '../data-template-tab.scss' as *;
+
+.payment-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-transform: capitalize;
+  background: rgba(#0284c7, 0.1);
+  color: #0284c7;
+
+  &--cash {
+    background: rgba(#16a34a, 0.1);
+    color: #16a34a;
+  }
+
+  &--bank {
+    background: rgba(#0284c7, 0.1);
+    color: #0284c7;
+  }
+
+  &--wallet {
+    background: rgba(#8b5cf6, 0.1);
+    color: #7c3aed;
+  }
+}

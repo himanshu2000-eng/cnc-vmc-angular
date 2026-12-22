@@ -38,7 +38,7 @@ export class AuditHistoryModalComponent implements OnInit {
   @Input() includeChildren = true;
   @Input() subtype: string | null = null;
   @Input() initialPanelType: 'admin' | 'client' | 'all' | null = null;
-  @Input() fuelStationId: number | null = null;
+  @Input() industryId: number | null = null;
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -74,8 +74,8 @@ export class AuditHistoryModalComponent implements OnInit {
     const viewer = this.viewerPanel();
     const activeFsId =
       viewer === 'client'
-        ? (this.fuelStationId ?? this.authService.fuelStationId())
-        : (this.fuelStationId ?? null);
+        ? (this.industryId ?? this.authService.industryId())
+        : (this.industryId ?? null);
 
     this.auditLogService
       .getAuditLogs({
@@ -89,7 +89,7 @@ export class AuditHistoryModalComponent implements OnInit {
         action: this.actionFilter(),
         panelType: this.panelFilter(),
         viewerPanel: viewer,
-        fuelStationId: activeFsId,
+        industryId: activeFsId,
         search: this.searchQuery(),
         page,
         limit: this.pageSize,

@@ -1,0 +1,47 @@
+@use '../../../../../styles/variables' as *;
+@use '../overdue-partner-badge' as *;
+
+:host {
+  display: block;
+}
+
+.confirm-dialog.no-overdue-dialog {
+  width: min(23.125rem, calc(100vw - 2rem));
+  max-width: 100%;
+  padding: 1rem 0.875rem;
+
+  .close-btn {
+    width: 1.875rem;
+    height: 1.875rem;
+  }
+
+  .confirm-icon {
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 0.875rem;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  .confirm-message {
+    margin-bottom: 0.75rem;
+  }
+
+  .overdue-partner-badge {
+    min-height: 3.125rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .overdue-partner-badge__name {
+    color: $primary;
+    font-size: 1rem;
+  }
+
+  .confirm-actions button {
+    min-height: 3.125rem;
+    font-size: 1rem;
+  }
+}

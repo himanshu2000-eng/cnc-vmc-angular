@@ -1,0 +1,39 @@
+@use '../../../../styles/variables' as *;
+@use '../../../shared/styles/record-details' as *;
+
+.journal-entry-detail-page {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.payment-details-content {
+  position: relative;
+  overflow: hidden;
+}
+
+.journal-account-name {
+  color: var(--text-primary, #0f172a);
+  font-weight: 500;
+}
+
+.journal-amount-debit {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary, #0f172a);
+}
+
+.journal-amount-credit {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary, #0f172a);
+}
+
+.journal-total-row {
+  border-top: 2px solid var(--border-color, #e2e8f0);
+  background-color: var(--bg-surface-soft, #f8fafc);
+  font-weight: 600;
+
+  td {
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem;
+  }
+}

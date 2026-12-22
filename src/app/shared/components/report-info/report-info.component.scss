@@ -21,7 +21,7 @@
   border: 1px solid #b8c9dc;
   border-radius: 50%;
   background: #ffffff;
-  color: #094e90;
+  color: #063bea;
   cursor: pointer;
   transition:
     border-color 0.16s ease,
@@ -41,21 +41,21 @@
 }
 
 .report-info__trigger:hover {
-  border-color: #094e90;
+  border-color: #063bea;
   background: #e8f1fa;
-  color: #073c70;
+  color: #0a2d5c;
 }
 
 .report-info__trigger:focus-visible {
-  outline: 2px solid rgba(9, 78, 144, 0.4);
+  outline: 2px solid rgba(6, 59, 234, 0.4);
   outline-offset: 2px;
 }
 
 .report-info__trigger[aria-expanded='true'] {
-  border-color: #094e90;
+  border-color: #063bea;
   background: #e8f1fa;
-  color: #073c70;
-  box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.1);
+  color: #0a2d5c;
+  box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.1);
 }
 
 .report-info__panel {
@@ -73,7 +73,7 @@
   border: 1px solid #c5d6e8;
   border-radius: 14px;
   background: #ffffff;
-  color: #0a2744;
+  color: #063bea;
   box-shadow:
     0 20px 48px rgba(10, 39, 68, 0.2),
     0 4px 12px rgba(10, 39, 68, 0.08);
@@ -99,7 +99,7 @@
   padding: 15px 18px 14px;
   background:
     radial-gradient(circle at 92% 12%, rgba(255, 255, 255, 0.16), transparent 42%),
-    linear-gradient(135deg, #094e90 0%, #0a5fa6 100%);
+    linear-gradient(135deg, #063bea 0%, #0a5fa6 100%);
   color: #ffffff;
 }
 
@@ -192,7 +192,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 7px;
-  color: #094e90;
+  color: #063bea;
 }
 
 .report-info__section-heading h4 {
@@ -214,13 +214,13 @@
   border: 1px solid #dbe7f3;
   border-radius: 8px;
   background: #f2f7fc;
-  color: #094e90;
+  color: #063bea;
 }
 
 .report-info__section-icon--example {
   border-color: #d4e9dc;
   background: #f0f8f3;
-  color: #129447;
+  color: #ff8000;
 }
 
 .report-info__purpose {
@@ -254,7 +254,7 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #129447;
+  background: #ff8000;
   content: '';
 }
 
@@ -275,7 +275,7 @@
   border: 1px solid #cfe0f0;
   border-radius: 10px;
   background: #f2f7fc;
-  color: #094e90;
+  color: #063bea;
   font-family: var(--font-display, 'Outfit', sans-serif);
   font-size: 0.95rem;
   font-weight: 600;
@@ -307,7 +307,7 @@
   width: 1.65rem;
   height: 1.65rem;
   border-radius: 50%;
-  background: #129447;
+  background: #ff8000;
   color: #ffffff;
 }
 

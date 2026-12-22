@@ -1,0 +1,698 @@
+@use '../../../../../../../../styles/variables' as *;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.add-edit-client-role-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  padding: 0 4px 20px 4px;
+  border-radius: 0;
+  box-shadow: none;
+  width: 100%;
+  margin: 0;
+  font-family: $font-sans;
+  box-sizing: border-box;
+}
+
+/* Top Header Bar with Back Button & Page Title */
+.roles-top-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(6, 59, 234, 0.08);
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: rgba(6, 59, 234, 0.05);
+    border: 1px solid rgba(6, 59, 234, 0.15);
+    border-radius: 8px;
+    color: $brand-primary;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+
+    &:hover {
+      background: rgba(6, 59, 234, 0.12);
+      border-color: $brand-primary;
+      transform: translateX(-2px);
+    }
+  }
+
+  .page-title {
+    font-family: $font-display;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: $foreground;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Header Area: Name & Action Buttons */
+.role-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(6, 59, 234, 0.08);
+
+  .name-field-group {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+
+    .name-label {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: $foreground;
+      min-width: 50px;
+
+      .req {
+        color: #dc2626;
+        margin-left: 0.15rem;
+      }
+    }
+
+    .name-input-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+
+      .name-input {
+        width: 320px;
+        max-width: 100%;
+        padding: 0.6rem 1rem;
+        background-color: #ffffff;
+        border: 1.5px solid rgba(6, 59, 234, 0.22);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        color: $foreground;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+        &::placeholder {
+          color: $slate-400;
+        }
+
+        &:focus {
+          border-color: $brand-primary;
+          box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.14);
+        }
+
+        &--invalid {
+          border-color: #dc2626;
+
+          &:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+          }
+        }
+
+        &:disabled {
+          background-color: #f8fafc;
+          color: #334155;
+          cursor: not-allowed;
+          border-color: rgba(6, 59, 234, 0.14);
+        }
+      }
+
+      .field-error {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: #dc2626;
+      }
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+
+    .btn {
+      padding: 0.58rem 1.65rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+
+    .btn-save {
+      background-color: $brand-primary;
+      border: 1.5px solid $brand-primary;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(6, 59, 234, 0.25);
+
+      &:hover:not(:disabled) {
+        background-color: $primary-dark;
+        border-color: $primary-dark;
+        box-shadow: 0 4px 14px rgba(6, 59, 234, 0.35);
+      }
+    }
+  }
+}
+
+/* Access Rights Section Header */
+.access-rights-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.35rem;
+
+  .access-rights-header-left {
+    display: flex;
+    align-items: center;
+
+    .section-title {
+      font-family: $font-display;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: $foreground;
+      margin: 0;
+    }
+  }
+
+  .access-rights-header-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+
+    .select-all-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      .select-all-label {
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: $slate-700;
+      }
+    }
+  }
+}
+
+/* Permission Search Bar & Autocomplete Suggestions */
+.permission-search-wrapper {
+  position: relative;
+  width: 320px;
+  max-width: 100%;
+
+  .permission-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1.5px solid rgba(6, 59, 234, 0.22);
+    border-radius: 8px;
+    padding: 0 0.75rem;
+    height: 38px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus-within {
+      border-color: $brand-primary;
+      box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.12);
+    }
+
+    .search-icon {
+      color: rgba(10, 39, 68, 0.5);
+      margin-right: 0.5rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .permission-search-input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 0.9rem;
+      color: $foreground;
+      width: 100%;
+
+      &::placeholder {
+        color: #94a3b8;
+        font-size: 0.85rem;
+      }
+    }
+
+    .search-clear-btn {
+      background: none;
+      border: none;
+      padding: 2px;
+      cursor: pointer;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s ease;
+
+      &:hover {
+        color: $brand-primary;
+      }
+    }
+  }
+
+  .search-suggestions-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    min-width: 100%;
+    max-height: 280px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid rgba(6, 59, 234, 0.18);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(6, 59, 234, 0.18);
+    list-style: none;
+    padding: 4px 0;
+    margin: 0;
+    z-index: 100;
+
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: background-color 0.15s ease;
+
+      .suggestion-name {
+        color: $foreground;
+        font-weight: 500;
+        white-space: normal;
+        word-break: break-word;
+        line-height: 1.35;
+        flex: 1;
+      }
+
+      .suggestion-module {
+        font-size: 0.72rem;
+        background-color: rgba(6, 59, 234, 0.08);
+        color: $brand-primary;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      &:hover,
+      &.selected {
+        background-color: rgba(6, 59, 234, 0.08);
+
+        .suggestion-name {
+          color: $brand-primary;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+}
+
+/* 2-Column Responsive Grid */
+.permissions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+}
+
+/* Permission Card */
+.permission-card {
+  background: rgba(6, 59, 234, 0.05);
+  border: 1px solid rgba(6, 59, 234, 0.14);
+  border-radius: 12px;
+  overflow: visible;
+  box-shadow: 0 2px 8px rgba(6, 59, 234, 0.04);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    border-color: rgba(6, 59, 234, 0.24);
+    box-shadow: 0 4px 14px rgba(6, 59, 234, 0.08);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.15rem;
+
+    .card-icon {
+      color: $brand-primary;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .card-title {
+      font-family: $font-display;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: $foreground;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  .card-body {
+    background: #ffffff;
+    border: 1px solid rgba(6, 59, 234, 0.1);
+    border-radius: 8px;
+    margin: 0 0.55rem 0.55rem 0.55rem;
+    padding: 0;
+    overflow: visible;
+
+    .permission-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.62rem 1.15rem;
+      border-radius: 0;
+      transition: none;
+      width: 100%;
+      box-sizing: border-box;
+
+      &:not(:last-child) {
+        border-bottom: 1px solid rgba(6, 59, 234, 0.06);
+      }
+
+      &:has(.permission-tooltip-trigger:hover) {
+        z-index: 20;
+      }
+
+      .permission-label-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        position: relative;
+      }
+
+      .permission-label {
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: $slate-700;
+      }
+
+      .permission-tooltip-trigger {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+        cursor: help;
+        transition: color 0.15s ease, transform 0.15s ease;
+
+        &:hover,
+        &:focus-visible {
+          color: $brand-primary;
+          transform: scale(1.15);
+
+          .permission-tooltip-bubble {
+            visibility: visible;
+            opacity: 1;
+            transform: translate(-50%, -8px);
+          }
+        }
+
+        .permission-tooltip-bubble {
+          visibility: hidden;
+          opacity: 0;
+          position: absolute;
+          bottom: 100%;
+          left: 50%;
+          transform: translate(-50%, 0);
+          background-color: #0f172a;
+          color: #f8fafc;
+          font-size: 0.76rem;
+          font-weight: 500;
+          line-height: 1.35;
+          padding: 6px 10px;
+          border-radius: 6px;
+          white-space: normal;
+          min-width: 160px;
+          max-width: 260px;
+          width: max-content;
+          text-align: center;
+          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+          pointer-events: none;
+          z-index: 1000;
+          transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+
+          &::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #0f172a transparent transparent transparent;
+          }
+        }
+      }
+
+      &.is-highlighted {
+        background-color: #fef9c3;
+      }
+    }
+  }
+}
+
+/* Modern Toggle Switch using Brand Colors */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+
+  input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+
+  .toggle-slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #cbd5e1;
+    border-radius: 24px;
+    transition: background-color 0.22s ease-in-out;
+
+    &:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(6, 59, 234, 0.22);
+      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  }
+
+  input:checked+.toggle-slider {
+    background-color: $brand-primary;
+  }
+
+  input:checked+.toggle-slider:before {
+    transform: translateX(20px);
+  }
+
+  input:focus-visible+.toggle-slider {
+    outline: 2px solid $brand-primary;
+    outline-offset: 2px;
+  }
+}
+
+.loader-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .add-edit-client-role-page {
+    padding: 0 0 16px 0;
+  }
+
+  .roles-top-bar {
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.65rem;
+
+    .page-title {
+      font-size: 1.2rem;
+    }
+  }
+
+  .role-form-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.85rem;
+
+    .name-field-group {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.45rem;
+      width: 100%;
+
+      .name-input-wrapper {
+        width: 100%;
+
+        .name-input {
+          width: 100%;
+          max-width: 100%;
+          box-sizing: border-box;
+        }
+      }
+    }
+
+    .header-actions {
+      width: 100%;
+
+      .btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  }
+
+  .access-rights-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+
+    .access-rights-header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+      width: 100%;
+
+      .permission-search-wrapper {
+        width: 100%;
+        max-width: 100%;
+
+        .permission-search-box {
+          width: 100%;
+          box-sizing: border-box;
+        }
+      }
+
+      .select-all-wrapper {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .roles-top-bar {
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+
+    .page-title {
+      font-size: 1.1rem;
+    }
+  }
+
+  .permission-card {
+    .card-header {
+      padding: 0.75rem 0.85rem;
+
+      .card-title {
+        font-size: 0.95rem;
+      }
+    }
+
+    .card-body {
+      margin: 0 0.35rem 0.35rem 0.35rem;
+
+      .permission-row {
+        gap: 0.75rem;
+        padding: 0.55rem 0.75rem;
+
+        .permission-label-wrap {
+          position: static;
+        }
+
+        .permission-label {
+          font-size: 0.84rem;
+        }
+
+        .permission-tooltip-trigger {
+          position: static;
+
+          &:hover,
+          &:focus-visible {
+            transform: none;
+          }
+
+          .permission-tooltip-bubble::after {
+            display: none;
+          }
+        }
+      }
+    }
+  }
+}

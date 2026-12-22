@@ -112,25 +112,25 @@
       </article>
     </section>
 
-    <section class="fuel-stations-section">
-      <div class="fuel-stations-section__header" role="tablist">
+    <section class="industries-section">
+      <div class="industries-section__header" role="tablist">
         <button
           type="button"
-          class="fuel-stations-section__tab"
+          class="industries-section__tab"
           role="tab"
-          [attr.aria-selected]="activeTab() === 'fuel-stations'"
-          [class.active]="activeTab() === 'fuel-stations'"
-          (click)="setActiveTab('fuel-stations')"
-          id="tab-fuel-stations"
+          [attr.aria-selected]="activeTab() === 'industries'"
+          [class.active]="activeTab() === 'industries'"
+          (click)="setActiveTab('industries')"
+          id="tab-industries"
         >
           <app-icon name="gas-pump" [size]="16"></app-icon>
-          <span>Fuel stations</span>
-          <span class="fuel-stations-section__count">{{ fuelStations().length }}</span>
+          <span>Industries</span>
+          <span class="industries-section__count">{{ industries().length }}</span>
         </button>
 
         <button
           type="button"
-          class="fuel-stations-section__tab"
+          class="industries-section__tab"
           role="tab"
           [attr.aria-selected]="activeTab() === 'reporting'"
           [class.active]="activeTab() === 'reporting'"
@@ -144,7 +144,7 @@
         @if (isChartOfAccountsLoaded()) {
         <button
           type="button"
-          class="fuel-stations-section__tab"
+          class="industries-section__tab"
           role="tab"
           [attr.aria-selected]="activeTab() === 'chart-of-accounts'"
           [class.active]="activeTab() === 'chart-of-accounts'"
@@ -156,31 +156,31 @@
         }
       </div>
 
-      <div class="fuel-stations-section__body">
-        @if (activeTab() === 'fuel-stations') {
-        <div class="fuel-stations-tab-content">
-          @if (isFuelStationsLoading()) {
-          <div class="fuel-station-state"><app-loader></app-loader></div>
-          } @else if (fuelStations().length > 0) {
-          <table class="fuel-stations-table">
+      <div class="industries-section__body">
+        @if (activeTab() === 'industries') {
+        <div class="industries-tab-content">
+          @if (isIndustriesLoading()) {
+          <div class="industry-state"><app-loader></app-loader></div>
+          } @else if (industries().length > 0) {
+          <table class="industries-table">
             <thead>
               <tr>
-                <th scope="col">Fuel station</th>
+                <th scope="col">Industry</th>
               </tr>
             </thead>
             <tbody>
-              @for (station of fuelStations(); track station.id) {
+              @for (station of industries(); track station.id) {
               <tr>
                 <td>
-                  <app-entity-link entity="fuel-station" [id]="station.industry_id"
-                    [label]="station.fuel_station_name" [origin]="linkOrigin()" />
+                  <app-entity-link entity="industry" [id]="station.industry_id"
+                    [label]="station.industry_name" [origin]="linkOrigin()" />
                 </td>
               </tr>
               }
             </tbody>
           </table>
           } @else {
-          <div class="fuel-station-state">No fuel stations assigned</div>
+          <div class="industry-state">No industries assigned</div>
           }
         </div>
         } @else if (activeTab() === 'reporting') {
@@ -380,7 +380,7 @@
                           id="reporting_theme_color"
                           type="text"
                           formControlName="reporting_theme_color"
-                          placeholder="#094E90"
+                          placeholder="#063bea"
                           maxlength="9"
                         />
                       </div>
@@ -449,7 +449,7 @@
                           id="reporting_table_header_color"
                           type="text"
                           formControlName="reporting_table_header_color"
-                          placeholder="#094E90"
+                          placeholder="#063bea"
                           maxlength="9"
                         />
                       </div>

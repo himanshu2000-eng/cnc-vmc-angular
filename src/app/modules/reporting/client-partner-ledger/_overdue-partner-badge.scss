@@ -1,0 +1,34 @@
+@use '../../../../styles/variables' as *;
+
+// Partner badge shared by the overdue statement popups.
+.overdue-partner-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  margin-bottom: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background: $slate-100;
+  font-size: 0.8rem;
+  color: $muted-foreground;
+}
+
+.overdue-partner-badge__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: $primary;
+}
+
+.overdue-partner-badge__label {
+  flex-shrink: 0;
+}
+
+.overdue-partner-badge__name {
+  min-width: 0;
+  overflow: hidden;
+  color: $foreground;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

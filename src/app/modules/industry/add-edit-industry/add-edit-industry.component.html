@@ -1,0 +1,64 @@
+<div class="modal-sheet" aria-modal="true" role="dialog"
+  [attr.aria-labelledby]="industry ? 'update-industry' : 'create-industry'">
+  <div class="modal-header">
+    <h3>{{ industry ? 'Update Industry' : 'Create Industry' }}</h3>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close" [disabled]="isSubmitting()">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <div class="modal-form-scroll">
+      <div class="industry-fields">
+        <app-logo-upload formControlName="document" [required]="!isUpdateMode"
+          [existingImageUrl]="isUpdateMode ? existingImageUrl() : null"></app-logo-upload>
+
+        <div class="field">
+          <label for="name">Name <span class="req">*</span></label>
+          <div class="input-with-icon">
+            <span class="field-icon"><app-icon name="fuel" [size]="18"></app-icon></span>
+            <input id="name" type="text" formControlName="name" placeholder="Enter name" />
+          </div>
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+          <span class="field-error">Name is required</span>
+          }
+        </div>
+
+        @if (!isUpdateMode) {
+        <app-common-dropdown id="industry-customer-input" label="Customer" icon="user" placeholder="Select customer"
+          emptyMessage="No customer available" retryLabel="Failed to load customers - retry" [options]="customers()"
+          [selectedLabel]="selectedCustomerLabel()" [loading]="isCustomersLoading()"
+          [loadFailed]="customersLoadFailed()" [required]="true"
+          [invalid]="form.controls.user_id.touched && form.controls.user_id.invalid"
+          [errorMessage]="form.controls.user_id.touched && form.controls.user_id.invalid ? 'Customer is required' : ''"
+          formControlName="user_id" (retry)="retryLoadCustomers()" />
+        }
+
+        <div class="field">
+          <label for="industry-street-input">Street</label>
+          <input class="plain-input" id="industry-street-input" type="text" formControlName="street"
+            placeholder="Enter street" />
+        </div>
+
+        <app-common-dropdown id="industry-state-input" label="State" placeholder="Select state"
+          emptyMessage="No states available" retryLabel="Failed to load states - retry" [options]="states()"
+          [selectedLabel]="selectedStateLabel()" [loading]="isStatesLoading()" [loadFailed]="statesLoadFailed()"
+          [required]="true" [invalid]="form.controls.state_id.touched && form.controls.state_id.invalid"
+          [errorMessage]="form.controls.state_id.touched && form.controls.state_id.invalid ? 'State is required' : ''"
+          formControlName="state_id" (opened)="toggleStateMenu()" (retry)="retryLoadStates()" />
+
+        <app-common-dropdown id="industry-city-input" label="City" placeholder="Select city"
+          emptyMessage="No cities available" retryLabel="Failed to load cities - retry" [options]="cities()"
+          [selectedLabel]="selectedCityLabel()" [loading]="isCitiesLoading()" [loadFailed]="citiesLoadFailed()"
+          formControlName="city_id" (opened)="toggleCityMenu()" (retry)="retryLoadCities()" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting ()? industry ? 'Updating...': 'Creating...': industry? 'Update Industry'
+        : 'Create Industry'}}
+      </button>
+    </div>
+  </form>
+</div>

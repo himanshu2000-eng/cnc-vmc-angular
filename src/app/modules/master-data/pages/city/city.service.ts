@@ -20,28 +20,28 @@ export class CityService {
   getCityList(data: GetCityListPayload): Observable<GetCityListResponse> {
     const sanitizedPayload = withPairedSearchFilter(data, 'column', 'search_word');
     return this.http.post<GetCityListResponse>(
-      `${environment.endpointUrl}get-industry-city-master-list`,
+      `${environment.endpointUrl}get-city-master-list`,
       sanitizedPayload,
     );
   }
 
   createCity(data: CreateCityPayload): Observable<CreateCityResponse> {
     return this.http.post<CreateCityResponse>(
-      `${environment.endpointUrl}create-industry-city-master`,
+      `${environment.endpointUrl}create-city-master`,
       data,
     );
   }
 
   updateCity(data: UpdateCityPayload): Observable<UpdateCityResponse> {
     return this.http.post<UpdateCityResponse>(
-      `${environment.endpointUrl}update-industry-city-master`,
+      `${environment.endpointUrl}update-city-master`,
       data,
     );
   }
 
   deleteCity(cityId: number): Observable<DeleteCityResponse> {
     return this.http.get<DeleteCityResponse>(
-      `${environment.endpointUrl}delete-industry-city-master/${cityId}`,
+      `${environment.endpointUrl}delete-city-master/${cityId}`,
     );
   }
 }

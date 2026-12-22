@@ -1,0 +1,329 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.proof-modal-card {
+  background: #ffffff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 580px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(15, 23, 42, 0.08);
+  animation: scaleUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  margin: 0 auto;
+}
+
+.proof-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #f1f5f9;
+
+  .proof-modal-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .modal-icon-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: var(--brand-blue, #063bea);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .modal-title-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .modal-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+  }
+
+  .proof-modal-subtitle {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 500;
+    max-width: 340px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .proof-modal-close {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+  }
+}
+
+.proof-modal-body {
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  min-height: 280px;
+  max-height: 62vh;
+}
+
+.image-preview-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-preview-frame {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+
+  .proof-preview-img {
+    max-width: 100%;
+    max-height: 52vh;
+    object-fit: contain;
+    border-radius: 6px;
+    display: block;
+  }
+}
+
+.pdf-preview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 36px 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  width: 100%;
+  text-align: center;
+
+  .pdf-icon-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: #fef2f2;
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+  }
+
+  .pdf-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    max-width: 90%;
+  }
+
+  .pdf-filename {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #0f172a;
+    word-break: break-all;
+  }
+
+  .pdf-type-badge {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: #dc2626;
+    background: #fee2e2;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: none;
+
+    @media (max-width: 576px) {
+      font-size: 10px;
+    }
+  }
+
+  .btn-pdf-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    background: var(--brand-blue, #063bea);
+    color: #ffffff;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(6, 59, 234, 0.2);
+    transition: all 0.15s ease;
+
+    &:hover {
+      background: var(--brand-blue-hover, #0a2d5c);
+      box-shadow: 0 4px 12px rgba(6, 59, 234, 0.3);
+      transform: translateY(-1px);
+    }
+  }
+}
+
+.empty-proof-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 20px;
+  color: #94a3b8;
+
+  i {
+    font-size: 2.75rem;
+    opacity: 0.6;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.8438rem;
+    font-weight: 600;
+  }
+}
+
+.proof-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid #f1f5f9;
+  background: #ffffff;
+}
+
+.btn-change-proof {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  background: var(--brand-blue, #063bea) !important;
+  border: 1px solid var(--brand-blue, #063bea) !important;
+  color: #ffffff !important;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(6, 59, 234, 0.2);
+  transition: all 0.15s ease;
+
+  input[type='file'] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    font-size: 0;
+  }
+
+  i {
+    font-size: 0.8125rem;
+    color: #ffffff !important;
+    pointer-events: none;
+  }
+
+  span {
+    color: #ffffff !important;
+    pointer-events: none;
+  }
+
+  &:hover {
+    background: var(--brand-blue-hover, #0a2d5c) !important;
+    border-color: var(--brand-blue-hover, #0a2d5c) !important;
+    box-shadow: 0 4px 12px rgba(6, 59, 234, 0.3);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-close-modal {
+  padding: 9px 20px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #0f172a;
+  }
+}
+
+@keyframes scaleUp {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 576px) {
+  .proof-modal-header {
+    .proof-modal-title-wrap,
+    .modal-title-content {
+      min-width: 0;
+    }
+
+    .proof-modal-close {
+      flex-shrink: 0;
+    }
+  }
+}

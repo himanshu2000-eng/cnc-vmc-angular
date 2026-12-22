@@ -1,0 +1,62 @@
+<div class="proof-modal-card" role="dialog" aria-modal="true" aria-labelledby="payment-proof-modal-title">
+  <div class="proof-modal-header">
+    <div class="proof-modal-title-wrap">
+      <div class="modal-icon-badge">
+        <i class="fa-solid fa-receipt"></i>
+      </div>
+      <div class="modal-title-content">
+        <div class="modal-title-row">
+          <h3 id="payment-proof-modal-title">{{ title }}</h3>
+        </div>
+        <p class="proof-modal-subtitle">{{ currentFileName() || (isPdf() ? 'PDF document' : 'Uploaded proof') }}</p>
+      </div>
+    </div>
+    <button type="button" class="proof-modal-close" (click)="onDismiss()" aria-label="Close modal">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div class="proof-modal-body">
+    @if (isPdf()) {
+    <div class="pdf-preview-box">
+      <div class="pdf-icon-wrap">
+        <i class="fa-solid fa-file-pdf"></i>
+      </div>
+      <div class="pdf-meta">
+        <span class="pdf-filename">{{ currentFileName() || 'Payment document (PDF)' }}</span>
+        <span class="pdf-type-badge">PDF document</span>
+      </div>
+      <a [href]="displayUrl()" target="_blank" class="btn-pdf-view">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        <span>Open PDF in new tab</span>
+      </a>
+    </div>
+    } @else if (displayUrl()) {
+    <div class="image-preview-wrap">
+      <div class="image-preview-frame">
+        <img [src]="displayUrl()" alt="Payment proof" class="proof-preview-img" (error)="onProofImageError($event)" />
+      </div>
+    </div>
+    } @else {
+    <div class="empty-proof-state">
+      <i class="fa-solid fa-image"></i>
+      <p>No proof preview available</p>
+    </div>
+    }
+  </div>
+
+  <div class="proof-modal-footer">
+    @if (canChange) {
+    <label class="btn-change-proof">
+      <input type="file" accept="image/*,.pdf" (change)="onFileSelected($event)" />
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <span>Change proof</span>
+    </label>
+    } @else {
+    <div></div>
+    }
+    <button type="button" class="btn-close-modal" (click)="onClose()">
+      Close
+    </button>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+@use '../../../../../styles/variables' as *;
+@use '../../../../shared/styles/record-details' as *;
+
+.payment-details {
+  width: fit-content;
+
+  @media (max-width: 680px) {
+    width: 100%;
+  }
+}
+
+.items-section--images {
+  border-top-left-radius: 6px;
+  padding: 1rem;
+}

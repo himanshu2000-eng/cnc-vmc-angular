@@ -1,0 +1,79 @@
+<div class="pane-content">
+  <div class="pane-title-header">
+    <div class="pane-title-left">
+      <img src="assets/configuration/client-vat.png" alt="" class="tab-header-icon" />
+      <span>Taxes</span>
+    </div>
+
+    <div class="pane-title-right">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search taxes" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (searchSubmit)="onSearchSubmit($event)" (clearClick)="onSearchClear()" />
+      <button type="button" class="create-btn" (click)="addUpdateTax()" aria-label="Add tax">
+        <app-icon name="plus" [size]="18"></app-icon>
+        <span>Add Tax</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="tax-list">
+    <div class="table-wrap">
+      <div class="table-scroll-wrap">
+        <table class="data-table" aria-label="Taxes list">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Name</th>
+              <th scope="col">Percentage</th>
+              <th scope="col">Type</th>
+              <th scope="col" class="list-actions-head">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (filteredTaxes().length === 0) {
+            <tr>
+              <td colspan="5" class="empty-text">
+                {{ appliedSearch().trim() ? 'No taxes match your search.' : 'No taxes configured yet.' }}
+              </td>
+            </tr>
+            } @else {
+            @for (tax of filteredTaxes(); track tax.id; let rowIndex = $index) {
+            <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+              <td class="list-number-cell">
+                {{ rowIndex + 1 }}
+              </td>
+              <td class="list-primary-cell">
+                {{ tax.name }}
+                @if (tax.is_vat === true) {
+                <span class="text-muted"> (VAT)</span>
+                }
+              </td>
+              <td class="list-primary-cell">{{ tax.percentage }}%</td>
+              <td>
+                <span class="tax-type-tag" [class.tax-type-tag--blue]="isPurchaseType(tax.type_name)"
+                  [class.tax-type-tag--green]="tax.type_name && !isPurchaseType(tax.type_name)"
+                  [class.tax-type-tag--empty]="!tax.type_name">
+                  {{ tax.type_name || '-' }}
+                </span>
+              </td>
+              <td class="list-actions-cell">
+                <div class="list-actions-wrapper">
+                  <button type="button" class="list-edit-btn" (click)="addUpdateTax(tax)"
+                    [attr.aria-label]="'Edit ' + tax.name">
+                    <app-icon name="pencil" [size]="15"></app-icon>
+                  </button>
+                  <button type="button" class="list-delete-btn" (click)="openDeleteConfirm(tax)"
+                    [attr.aria-label]="'Delete ' + tax.name">
+                    <app-icon name="trash-2" [size]="15"></app-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

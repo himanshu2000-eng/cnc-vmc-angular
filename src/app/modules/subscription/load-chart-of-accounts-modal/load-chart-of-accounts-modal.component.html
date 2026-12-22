@@ -1,0 +1,181 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="chart-of-accounts-modal-title">
+  <div class="modal-header">
+    <h3 id="chart-of-accounts-modal-title">Chart of Accounts</h3>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close" [disabled]="isSaving()">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  @if (isLoading()) {
+  <div class="loading-container">
+    <app-loader [centered]="true"></app-loader>
+  </div>
+  } @else {
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="modal-form-scroll">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <app-common-dropdown
+            id="cust_default_sales_account_id"
+            label="Default Sales Account"
+            icon="receipt"
+            placeholder="Select sales account"
+            [required]="true"
+            [options]="accountOptions()"
+            [selectedLabel]="salesAccountLabel()"
+            [loading]="isAccountsLoading()"
+            [invalid]="isFieldInvalid('default_sales_account_id')"
+            [errorMessage]="isFieldInvalid('default_sales_account_id') ? 'Default sales account is required' : ''"
+            formControlName="default_sales_account_id"
+          />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <app-common-dropdown
+            id="cust_default_purchase_account_id"
+            label="Default Purchase Account"
+            icon="shopping-cart"
+            placeholder="Select purchase account"
+            [required]="true"
+            [options]="accountOptions()"
+            [selectedLabel]="purchaseAccountLabel()"
+            [loading]="isAccountsLoading()"
+            [invalid]="isFieldInvalid('default_purchase_account_id')"
+            [errorMessage]="isFieldInvalid('default_purchase_account_id') ? 'Default purchase account is required' : ''"
+            formControlName="default_purchase_account_id"
+          />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <app-common-dropdown
+            id="cust_default_account_receivable_id"
+            label="Default Accounts Receivable"
+            icon="users"
+            placeholder="Select accounts receivable"
+            [required]="true"
+            [options]="accountOptions()"
+            [selectedLabel]="receivableAccountLabel()"
+            [loading]="isAccountsLoading()"
+            [invalid]="isFieldInvalid('default_account_receivable_id')"
+            [errorMessage]="isFieldInvalid('default_account_receivable_id') ? 'Default accounts receivable is required' : ''"
+            formControlName="default_account_receivable_id"
+          />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <app-common-dropdown
+            id="cust_default_account_payable_id"
+            label="Default Accounts Payable"
+            icon="building"
+            placeholder="Select accounts payable"
+            [required]="true"
+            [options]="accountOptions()"
+            [selectedLabel]="payableAccountLabel()"
+            [loading]="isAccountsLoading()"
+            [invalid]="isFieldInvalid('default_account_payable_id')"
+            [errorMessage]="isFieldInvalid('default_account_payable_id') ? 'Default accounts payable is required' : ''"
+            formControlName="default_account_payable_id"
+          />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <app-common-dropdown
+            id="cust_default_account_tax_received_id"
+            label="Default Tax Received (Output Tax)"
+            icon="percent"
+            placeholder="Select tax received account"
+            [required]="true"
+            [options]="accountOptions()"
+            [selectedLabel]="taxReceivedAccountLabel()"
+            [loading]="isAccountsLoading()"
+            [invalid]="isFieldInvalid('default_account_tax_received_id')"
+            [errorMessage]="isFieldInvalid('default_account_tax_received_id') ? 'Default tax received account is required' : ''"
+            formControlName="default_account_tax_received_id"
+          />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <app-common-dropdown
+            id="cust_default_account_tax_paid_id"
+            label="Default Tax Paid (Input Tax)"
+            icon="percent"
+            placeholder="Select tax paid account"
+            [required]="true"
+            [options]="accountOptions()"
+            [selectedLabel]="taxPaidAccountLabel()"
+            [loading]="isAccountsLoading()"
+            [invalid]="isFieldInvalid('default_account_tax_paid_id')"
+            [errorMessage]="isFieldInvalid('default_account_tax_paid_id') ? 'Default tax paid account is required' : ''"
+            formControlName="default_account_tax_paid_id"
+          />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <app-common-dropdown
+            id="cust_default_payment_account_id"
+            label="Default Payment Account"
+            icon="credit-card"
+            placeholder="Select payment account"
+            [required]="true"
+            [options]="accountOptions()"
+            [selectedLabel]="paymentAccountLabel()"
+            [loading]="isAccountsLoading()"
+            [invalid]="isFieldInvalid('default_payment_account_id')"
+            [errorMessage]="isFieldInvalid('default_payment_account_id') ? 'Default payment account is required' : ''"
+            formControlName="default_payment_account_id"
+          />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <app-common-dropdown
+            id="cust_default_inventory_account_id"
+            label="Inventory Valuation Account"
+            icon="package"
+            placeholder="Select inventory valuation account"
+            [required]="true"
+            [options]="accountOptions()"
+            [selectedLabel]="inventoryAccountLabel()"
+            [loading]="isAccountsLoading()"
+            [invalid]="isFieldInvalid('default_inventory_account_id')"
+            [errorMessage]="isFieldInvalid('default_inventory_account_id') ? 'Inventory valuation account is required' : ''"
+            formControlName="default_inventory_account_id"
+          />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <app-common-dropdown
+            id="cust_default_cogs_account_id"
+            label="Cost of Goods Sold (COGS) Account"
+            icon="calculator"
+            placeholder="Select COGS account"
+            [required]="true"
+            [options]="accountOptions()"
+            [selectedLabel]="cogsAccountLabel()"
+            [loading]="isAccountsLoading()"
+            [invalid]="isFieldInvalid('default_cogs_account_id')"
+            [errorMessage]="isFieldInvalid('default_cogs_account_id') ? 'Cost of Goods Sold (COGS) account is required' : ''"
+            formControlName="default_cogs_account_id"
+          />
+        </div>
+      </div>
+    </div>
+
+    @if (!isChartOfAccountsLoaded()) {
+    <div class="modal-footer">
+      <button
+        type="submit"
+        class="submit-btn"
+        [disabled]="isSaving() || isAccountsLoading() || form.invalid || !hasChanges()"
+      >
+        @if (isSaving()) {
+        <app-loader [size]="18"></app-loader>
+        <span>Saving...</span>
+        } @else {
+        <span>Save Changes</span>
+        }
+      </button>
+    </div>
+    }
+  </form>
+  }
+</div>

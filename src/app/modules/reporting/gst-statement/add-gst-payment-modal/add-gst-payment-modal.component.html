@@ -1,0 +1,55 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="add-gst-payment-title">
+  <div class="modal-header">
+    <h3 id="add-gst-payment-title">{{ selectionHeading || (selectionOnly ? 'Submit & Pay' : 'Add Payment') }}</h3>
+    <button type="button" class="close-btn" (click)="cancel()" [disabled]="isSubmitting()" aria-label="Close">
+      <app-icon name="x" [size]="22" />
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="modal-form-scroll">
+      <div class="field">
+        <label for="gst-payment-date">Payment date <span class="text-danger">*</span></label>
+        <input id="gst-payment-date" type="date" class="form-control" formControlName="payment_date"
+          [class.is-invalid]="form.controls.payment_date.touched && form.controls.payment_date.invalid" />
+        @if (form.controls.payment_date.touched && form.controls.payment_date.invalid) {
+        <span class="field-error">Payment date is required.</span>
+        }
+      </div>
+
+      <app-common-dropdown class="d-block mt-3" id="gst-payment-method" label="Payment method" placeholder="Select payment method"
+        emptyMessage="No payment methods available" retryLabel="Failed to load payment methods - retry"
+        [required]="true" [options]="paymentTypeOptions()" [loading]="isPaymentTypesLoading()"
+        [loadFailed]="paymentTypesLoadFailed()" [selectedLabel]="selectedPaymentTypeLabel"
+        [invalid]="form.controls.payment_method_id.touched && form.controls.payment_method_id.invalid"
+        [errorMessage]="form.controls.payment_method_id.touched && form.controls.payment_method_id.invalid ? 'Payment method is required' : ''"
+        formControlName="payment_method_id" (retry)="loadPaymentTypes()" />
+
+      <div class="field mt-3">
+        <label for="gst-payment-amount">Amount <span class="text-danger">*</span></label>
+        <div class="input-with-icon" [class.is-invalid]="form.controls.amount.touched && form.controls.amount.invalid">
+          <span class="field-icon"><app-icon name="indian-rupee" [size]="18" /></span>
+          <input id="gst-payment-amount" type="number" min="0.01" step="0.01" formControlName="amount"
+            [readonly]="selectionOnly"
+            placeholder="Enter payment amount" />
+        </div>
+        @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <span class="field-error">Enter a valid amount greater than 0.</span>
+        }
+      </div>
+
+      <div class="field mt-3">
+        <label for="gst-payment-remarks">Remarks</label>
+        <input id="gst-payment-remarks" type="text" class="form-control" formControlName="remarks"
+          placeholder="Enter remarks (optional)" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="cancel-btn" (click)="cancel()" [disabled]="isSubmitting()">Cancel</button>
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting() ? 'Processing...' : (selectionOnly ? 'Validate & Pay' : 'Pay') }}
+      </button>
+    </div>
+  </form>
+</div>

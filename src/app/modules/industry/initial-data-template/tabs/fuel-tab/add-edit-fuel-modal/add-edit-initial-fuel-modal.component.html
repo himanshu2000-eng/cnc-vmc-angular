@@ -1,0 +1,81 @@
+<div class="modal-sheet" role="dialog" aria-modal="true"
+  [attr.aria-labelledby]="isEditMode ? 'update-fuel-title' : 'create-fuel-title'">
+  <div class="modal-header">
+    <h3 [id]="isEditMode ? 'update-fuel-title' : 'create-fuel-title'">
+      {{ isEditMode ? 'Update Fuel Template' : 'Create Fuel Template' }}
+    </h3>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close" [disabled]="isSubmitting()">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <div class="modal-form-scroll">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="field">
+            <label for="initial-fuel-name">Fuel name <span class="req">*</span></label>
+            <div class="input-with-icon" [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid">
+              <span class="field-icon"><app-icon name="droplet" [size]="18"></app-icon></span>
+              <input id="initial-fuel-name" type="text" formControlName="name" placeholder="Enter fuel name" />
+            </div>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field-error">Fuel name is required</span>
+            }
+          </div>
+        </div>
+
+        <div class="col-12">
+          <app-common-dropdown id="initial-fuel-unit" label="Unit" icon="ruler" placeholder="Select unit"
+            [required]="true" [options]="unitOptions()" [loading]="isUnitsLoading()"
+            [invalid]="form.controls.unit_id.touched && form.controls.unit_id.invalid"
+            [errorMessage]="form.controls.unit_id.touched && form.controls.unit_id.invalid ? 'Unit is required' : ''"
+            formControlName="unit_id" />
+        </div>
+
+        <div class="col-12">
+          <app-common-multi-dropdown id="initial-fuel-purchase-tax" label="Purchase Tax" icon="percent"
+            placeholder="Select purchase taxes" emptyMessage="No taxes available" [required]="false"
+            [options]="purchaseTaxDropdownOptions()" [showSelectedAsTags]="true" formControlName="purchase_tax_ids"
+            (valueChange)="onPurchaseTaxesSelected($event)" />
+        </div>
+
+        <div class="col-12">
+          <app-common-multi-dropdown id="initial-fuel-sales-tax" label="Sales Tax" icon="percent"
+            placeholder="Select sales taxes" emptyMessage="No taxes available" [required]="false"
+            [options]="salesTaxDropdownOptions()" [showSelectedAsTags]="true" formControlName="sales_tax_ids"
+            (valueChange)="onSalesTaxesSelected($event)" />
+        </div>
+
+        <div class="col-12">
+          <div class="field">
+            <label for="initial-fuel-color">Color</label>
+            <div class="d-flex align-items-center gap-2">
+              <input id="initial-fuel-color" type="color" class="form-control form-control-color"
+                formControlName="color_code" style="width: 48px; height: 38px; padding: 2px;" />
+              <input type="text" class="form-control" formControlName="color_code" placeholder="Enter color code" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="status-toggle-row">
+            <span class="status-label">Is CNG</span>
+            <button type="button" class="status-switch" [class.on]="form.controls.is_cng.value"
+              (click)="form.controls.is_cng.setValue(!form.controls.is_cng.value)"
+              role="switch" [attr.aria-checked]="form.controls.is_cng.value"
+              aria-label="Is CNG">
+              <span class="status-knob"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        <span>{{ isSubmitting() ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Fuel Type' : 'Create Fuel Type') }}</span>
+      </button>
+    </div>
+  </form>
+</div>

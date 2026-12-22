@@ -1,0 +1,46 @@
+<footer class="site-footer">
+  <div class="footer-container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img class="footer-logo" src="assets/brand/nexora.png" alt="Nexora ERP" />
+        <p class="footer-tagline">Nexora ERP administration workspace.</p>
+        <div class="footer-social">
+          <a href="#" class="social-link" aria-label="Twitter">
+            <app-icon name="twitter" [size]="18"></app-icon>
+          </a>
+          <a href="#" class="social-link" aria-label="LinkedIn">
+            <app-icon name="linkedin" [size]="18"></app-icon>
+          </a>
+          <a href="#" class="social-link" aria-label="Facebook">
+            <app-icon name="facebook" [size]="18"></app-icon>
+          </a>
+          <a href="#" class="social-link" aria-label="YouTube">
+            <app-icon name="youtube" [size]="18"></app-icon>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        @for (group of linkGroups; track group.title) {
+          <div class="footer-link-group">
+            <h4>{{ group.title }}</h4>
+            <ul>
+              @for (link of group.links; track link.label) {
+                <li><a [href]="link.href">{{ link.label }}</a></li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; {{ currentYear }} Nexora ERP. All rights reserved.</p>
+      <div class="footer-bottom-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>

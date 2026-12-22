@@ -1,0 +1,114 @@
+<div class="main-section">
+  <!-- TOP HEADER & BREADCRUMB -->
+  <header class="header mb-3 flex-wrap tax-refund-header">
+    <div class="d-flex align-items-center tax-refund-breadcrumb">
+      <app-breadcrumb [showHistory]="false"
+        [label]="breadcrumbLabel"
+        middle="Statements"
+        [after]="statementName || ('Statement #' + (statementId || ''))"
+        detail="Refunds"
+        [iconSrc]="isGst ? 'assets/configuration/client-gst.png' : 'assets/configuration/client-vat.png'"
+        [iconAlt]="isGst ? 'GST Refunds' : 'VAT Refunds'"
+        [backAriaLabel]="'Back to ' + breadcrumbLabel"
+        (navigate)="backToReport()"
+        (middleNavigate)="backToStatementsList()"
+        (afterNavigate)="backToStatement()"
+      />
+    </div>
+
+    <div class="d-flex align-items-center justify-content-end gap-2 gap-sm-3 flex-wrap ms-lg-auto tax-refund-controls">
+      <app-search-bar
+        class="tax-refund-search"
+        [value]="searchQuery()"
+        placeholder="Search by reference or number..."
+        ariaLabel="Search tax refunds"
+        variant="bordered"
+        [compact]="true"
+        (valueChange)="onSearchInput($event)"
+        (searchSubmit)="onSearchSubmit($event)"
+        (clearClick)="onSearchClear()"
+      />
+      <app-history-button />
+    </div>
+  </header>
+
+  <!-- REFUNDS LIST TABLE -->
+  <div class="mt-3">
+    @if (isLoading() && refunds().length === 0) {
+    <app-loader [centered]="true" />
+    } @else {
+    <div class="table-wrap">
+      <table class="w-100 tax-refund-list-table" aria-label="Tax refunds list">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Date</th>
+            <th scope="col">Number</th>
+            <th scope="col">Reference</th>
+            <th scope="col">Bank / Cash Account</th>
+            <th scope="col" class="text-end">Credit Amount</th>
+            <th scope="col" class="text-end">Refund Amount</th>
+            <th scope="col" class="text-center">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (refunds().length === 0) {
+          <tr>
+            <td class="empty-text text-center py-4" colspan="8">
+              {{ emptyListMessage() }}
+            </td>
+          </tr>
+          } @else {
+          @for (item of refunds(); track item.id; let rowIndex = $index) {
+          <tr
+            class="list-table-row list-table-row--interactive list-fade"
+            [style.animation-delay.ms]="rowIndex * 40"
+            (click)="openRefundDetails(item)"
+          >
+            <td class="list-number-cell">
+              {{ (currentPage() - 1) * (pageSize() === allPageSize ? 0 : pageSize()) + rowIndex + 1 }}
+            </td>
+            <td class="list-secondary-cell">
+              {{ (item.date | localDateTime: 'd MMM, yyyy') || (item.move_date | localDateTime: 'd MMM, yyyy') || '-' }}
+            </td>
+            <td class="list-primary-cell fw-bold">
+              {{ item.name || '-' }}
+            </td>
+            <td class="list-secondary-cell">
+              {{ item.ref || '-' }}
+            </td>
+            <td class="list-secondary-cell">
+              {{ item.payment_account_name || item.payment_type_name || '-' }}
+            </td>
+            <td class="text-end fw-semibold text-danger">
+              ₹ {{ item.credit_amount | number: '1.2-2' }}
+            </td>
+            <td class="text-end fw-bold text-success">
+              ₹ {{ item.refund_amount | number: '1.2-2' }}
+            </td>
+            <td class="text-center">
+              <span class="list-state-tag" [class]="'list-state-tag list-state-tag--' + getStatusTone(item.state || item.state_name)">
+                {{ item.state_name || item.state || 'Draft' }}
+              </span>
+            </td>
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  <!-- PAGINATION -->
+  @if (totalRecords() > 0) {
+  <app-pagination
+    [totalRecords]="totalRecords()"
+    [pageSize]="pageSize()"
+    [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+  />
+  }
+</div>

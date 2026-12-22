@@ -50,7 +50,7 @@
   &:focus-visible,
   .common-dropdown--open & {
     border-color: $primary;
-    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+    box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.12);
     outline: none;
   }
 
@@ -59,7 +59,7 @@
 
     &:focus-within {
       border-color: $primary;
-      box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+      box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.12);
       outline: none;
     }
   }
@@ -292,7 +292,7 @@ span.common-dropdown__media--fallback {
   &:hover:not(:disabled),
   &--selected,
   &--active {
-    background: rgba(9, 78, 144, 0.1);
+    background: rgba(6, 59, 234, 0.1);
     color: $primary;
   }
 

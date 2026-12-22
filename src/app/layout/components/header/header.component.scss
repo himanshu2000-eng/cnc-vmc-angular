@@ -1,0 +1,245 @@
+@use '../../../../styles/variables' as *;
+
+$content-width: 1200px;
+
+:host {
+  display: block;
+}
+
+:host ::ng-deep {
+  .site-header-actions {
+
+
+    .btn-secondary {
+      background: $brand-secondary !important;
+      color: #ffffff !important;
+      border: none !important;
+      font-weight: 600;
+
+      &:hover:not(:disabled) {
+        background: $secondary-dark !important;
+      }
+    }
+  }
+
+  .site-header-menu-actions {
+    .btn {
+      width: 100%;
+      min-height: 44px;
+    }
+  }
+}
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: $z-sticky;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid $border;
+
+  &-inner {
+    max-width: $content-width;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &-left {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    min-width: 0;
+  }
+
+  &-brand {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  &-logo {
+    display: block;
+    height: 38px;
+    width: auto;
+    max-width: min(220px, 52vw);
+    object-fit: contain;
+  }
+
+  &-nav {
+    display: none;
+    align-items: center;
+    gap: 28px;
+    flex-shrink: 0;
+
+    @media (min-width: 900px) {
+      display: flex;
+    }
+  }
+
+  &-link {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $slate-600;
+    text-decoration: none;
+    transition: color 0.15s;
+
+    &:hover {
+      color: $primary;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    &.active {
+      color: $primary;
+      font-weight: 600;
+    }
+  }
+
+  &-actions {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+
+    @media (min-width: 900px) {
+      display: flex;
+    }
+  }
+
+  &-toggle {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    padding: 0;
+    background: transparent;
+    border: 1px solid $border;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s, border-color 0.15s;
+
+    @media (min-width: 900px) {
+      display: none;
+    }
+
+    &:hover {
+      background: $slate-50;
+      border-color: rgba(6, 59, 234, 0.28);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 2px;
+    }
+  }
+
+  &-toggle-bar {
+    display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: 999px;
+    background: $slate-700;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  &-open &-toggle-bar {
+    &:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    &:nth-child(2) {
+      opacity: 0;
+    }
+
+    &:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+  }
+
+  &-menu {
+    display: none;
+    padding: 8px 20px 20px;
+    border-top: 1px solid $border;
+    background: #fff;
+
+    &-open {
+      display: block;
+    }
+  }
+
+  &-menu-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &-menu-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $slate-700;
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+
+    &:hover {
+      background: $slate-50;
+      color: $primary;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 2px;
+    }
+  }
+
+  &-menu-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 16px;
+    border-top: 1px solid $border;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-header-inner {
+    padding: 0 16px;
+    height: 64px;
+  }
+
+  .site-header-logo {
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header-link,
+  .site-header-toggle,
+  .site-header-toggle-bar,
+  .site-header-menu-link {
+    transition: none;
+  }
+}

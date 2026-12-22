@@ -1,0 +1,60 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" [attr.aria-labelledby]="isEditMode ? 'edit-vehicle-title' : 'add-vehicle-title'">
+  <div class="modal-header">
+    <h3 [id]="isEditMode ? 'edit-vehicle-title' : 'add-vehicle-title'">
+      {{ isEditMode ? 'Edit Vehicle' : 'Add Vehicle' }}
+    </h3>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close" [disabled]="isSubmitting()">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <div class="modal-form-scroll">
+      <div class="modal-form-fields">
+        <div class="vehicle-fields">
+          <div class="field">
+            <label for="vehicle-name-input">Vehicle Name <span class="text-danger">*</span></label>
+            <div class="input-with-icon">
+              <span class="field-icon"><app-icon name="truck" [size]="18"></app-icon></span>
+              <input
+                id="vehicle-name-input"
+                type="text"
+                formControlName="name"
+                placeholder="Enter vehicle name (e.g. Tata Tipper 01)"
+              />
+            </div>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field-error">Vehicle name is required</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="vehicle-number-input">Vehicle Number <span class="text-danger">*</span></label>
+            <div class="input-with-icon">
+              <span class="field-icon"><app-icon name="hash" [size]="18"></app-icon></span>
+              <input
+                id="vehicle-number-input"
+                type="text"
+                formControlName="number"
+                placeholder="Enter vehicle number (e.g. GJ01AB1234)"
+              />
+            </div>
+            @if (form.controls.number.touched && form.controls.number.invalid) {
+            <span class="field-error">Vehicle number is required</span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="submit"
+        class="submit-btn"
+        [disabled]="isSubmitting() || form.invalid"
+      >
+        {{ isSubmitting() ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Vehicle' : 'Add Vehicle') }}
+      </button>
+    </div>
+  </form>
+</div>

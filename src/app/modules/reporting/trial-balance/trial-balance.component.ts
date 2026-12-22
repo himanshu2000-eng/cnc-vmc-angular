@@ -86,19 +86,19 @@ export class TrialBalanceComponent implements OnInit {
    */
   private loadStationOptions(): void {
     this.isStationLoading = true;
-    this.topbar.getAccessFuelStationList().subscribe({
+    this.topbar.getAccessIndustryList().subscribe({
       next: (res: any) => {
         this.isStationLoading = false;
         this.cdr.markForCheck();
-        const stations = res?.status ? (res.fuel_stations ?? res.data ?? []) : [];
+        const stations = res?.status ? (res.industries ?? res.data ?? []) : [];
         const options: CommonDropdownOption[] = stations
           .map((station: any) => ({
             id: Number(station.industry_id ?? station.id),
-            name: station.fuel_station_name ?? station.fuel_station ?? '',
+            name: station.industry_name ?? station.industry ?? '',
           }))
           .filter((option) => Number.isFinite(Number(option.id)) && Number(option.id) > 0);
         this.stationOptions.set(options);
-        const activeStationId = Number(this.topbar.fuelStationId() ?? 0);
+        const activeStationId = Number(this.topbar.industryId() ?? 0);
         if (
           this.selectedStationIds().length === 0 &&
           Number.isSafeInteger(activeStationId) &&

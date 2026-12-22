@@ -1,5 +1,5 @@
 /**
- * Fuel-station user (Fuelstation Users) API contracts — snake_case matches live API.
+ * Fuel-station user (Industry Users) API contracts — snake_case matches live API.
  *
  * POST create/update request shapes are CONFIRMED from Postman.
  * GET delete-user/{rec_id} is the current delete endpoint.
@@ -9,23 +9,23 @@
  * The role type is flexible to accommodate various role names from the API.
  */
 
-export type FuelstationUserRole = 'filler' | 'manager' | 'admin' | string;
+export type IndustryUserRole = 'filler' | 'manager' | 'admin' | string;
 
 /**
  * Live row from POST /get-user-list response data[].
  * CONFIRMED live keys: id, name, email, mobile_number, user_role_name, street, city, state_id, is_active,
- * type_id, type_name, user_role_id, country_id, is_dealer, is_fuel_vendor, is_fuel_customer, industry_id, fuel_station_name, system_admin_user.
+ * type_id, type_name, user_role_id, country_id, is_dealer, is_fuel_vendor, is_fuel_customer, industry_id, industry_name, system_admin_user.
  */
 
 import type { LogoDocument } from '../../../../shared/components/logo-upload/logo-upload.model';
 
 export type Document = LogoDocument;
-export interface FuelstationUserListApiItem {
+export interface IndustryUserListApiItem {
   id: number;
   name: string;
   email: string;
   mobile_number?: string | null;
-  user_role_name?: FuelstationUserRole | string;
+  user_role_name?: IndustryUserRole | string;
   street?: string | null;
   city?: string | null;
   city_id?: number | null;
@@ -40,7 +40,7 @@ export interface FuelstationUserListApiItem {
   is_fuel_vendor?: boolean;
   is_fuel_customer?: boolean;
   industry_id?: number | null;
-  fuel_station_name?: string | null;
+  industry_name?: string | null;
   system_admin_user?: string | null;
   '2fa'?: boolean;
   two_fa?: boolean;
@@ -182,7 +182,7 @@ export interface UpdateMobileUserProfileResponse {
  * GET /delete-user/{rec_id} — delete user response.
  * Response: { code, status, message }.
  */
-export interface DeleteFuelstationUserResponse {
+export interface DeleteIndustryUserResponse {
   code: number;
   status: boolean;
   message?: string;
@@ -197,7 +197,7 @@ export interface GetUserRoleDropdownListResponse {
 
 /**
  * POST /get-user-list — new API for paginated user list with search.
- * Replaces GET /get-fuelstation-user/{fuelStationId}
+ * Replaces GET /get-industry-user/{industryId}
  */
 export interface GetUserListRequest {
   search_word?: string;
@@ -214,7 +214,7 @@ export interface GetUserListResponse {
   total_records: number;
   total_pages: number;
   page_size: number;
-  data: FuelstationUserListApiItem[];
+  data: IndustryUserListApiItem[];
 }
 
 /** GET /get-mobile-user-form/{rec_id} — full mobile-user details. */
@@ -274,48 +274,48 @@ export interface GetMobileUserFormResponse {
   data?: MobileUserFormData;
 }
 
-/** Mobile-user to fuel-station relationship returned by the detail page table. */
-export interface MobileUserFuelStationRelation {
+/** Mobile-user to industry relationship returned by the detail page table. */
+export interface MobileUserIndustryRelation {
   id: number;
   industry_id: number;
-  fuel_station_name: string | null;
+  industry_name: string | null;
   mobile_user_id: number;
   mobile_user_name: string | null;
   user_role_id: number;
   user_role_name: string | null;
 }
 
-export interface GetMobileUserFuelStationRelationsRequest {
+export interface GetMobileUserIndustryRelationsRequest {
   limit: number;
   mobile_user_id: number;
   page: number;
   user_id: number;
 }
 
-export interface GetMobileUserFuelStationRelationsResponse {
+export interface GetMobileUserIndustryRelationsResponse {
   code: number;
   status: boolean;
   message?: string;
   total_records?: number;
   total_pages?: number;
   page_size?: number;
-  data?: MobileUserFuelStationRelation[];
+  data?: MobileUserIndustryRelation[];
 }
 
-export interface CreateMobileUserFuelStationRelationRequest {
+export interface CreateMobileUserIndustryRelationRequest {
   industry_id: number;
   mobile_user_id: number;
   user_role_id: number;
 }
 
-export interface CreateMobileUserFuelStationRelationResponse {
+export interface CreateMobileUserIndustryRelationResponse {
   code: number;
   status: boolean;
   message?: string;
   data?: { id: number };
 }
 
-export interface DeleteMobileUserFuelStationRelationResponse {
+export interface DeleteMobileUserIndustryRelationResponse {
   code: number;
   status: boolean;
   message?: string;
@@ -325,7 +325,7 @@ export interface StationUserListItem {
   name?: string;
   email?: string;
   mobile_number?: string;
-  role?: FuelstationUserRole;
+  role?: IndustryUserRole;
   user_role_id?: number;
   is_active?: boolean;
   state_id?: number;

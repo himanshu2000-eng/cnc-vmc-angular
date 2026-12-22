@@ -1,0 +1,79 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="add-gst-refund-title">
+  <div class="modal-header">
+    <h3 id="add-gst-refund-title">Add GST Refund</h3>
+    <button type="button" class="close-btn" (click)="cancel()" [disabled]="isSubmitting()" aria-label="Close">
+      <app-icon name="x" [size]="22" />
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="modal-form-scroll">
+      <div class="field">
+        <label for="gst-refund-date">Date <span class="text-danger">*</span></label>
+        <input id="gst-refund-date" type="date" class="form-control" formControlName="date"
+          [class.is-invalid]="form.controls.date.touched && form.controls.date.invalid" />
+        @if (form.controls.date.touched && form.controls.date.invalid) {
+        <span class="field-error">Date is required.</span>
+        }
+      </div>
+
+      <div class="field mt-3">
+        <label for="gst-refund-available-credit">Available Tax Credit</label>
+        <div class="input-with-icon">
+          <span class="field-icon"><app-icon name="indian-rupee" [size]="18" /></span>
+          <input id="gst-refund-available-credit" type="text" class="form-control" [value]="(creditAmount || 0) | number:'1.2-2'" readonly disabled />
+        </div>
+      </div>
+
+      <div class="field mt-3">
+        <label for="gst-refund-credit-amount">Credit amount to adjust <span class="text-danger">*</span></label>
+        <div class="input-with-icon" [class.is-invalid]="form.controls.credit_amount.touched && form.controls.credit_amount.invalid">
+          <span class="field-icon"><app-icon name="indian-rupee" [size]="18" /></span>
+          <input id="gst-refund-credit-amount" type="number" min="0.01" step="0.01" formControlName="credit_amount"
+            placeholder="Enter credit amount to reduce" />
+        </div>
+        @if (form.controls.credit_amount.touched && form.controls.credit_amount.invalid) {
+        <span class="field-error">Enter a valid credit amount greater than 0.</span>
+        }
+      </div>
+
+      <app-common-dropdown class="d-block mt-3" id="gst-refund-payment-method" label="Payment type" placeholder="Select payment type"
+        emptyMessage="No payment methods available" retryLabel="Failed to load payment methods - retry"
+        [required]="true" [options]="paymentTypeOptions()" [loading]="isPaymentTypesLoading()"
+        [loadFailed]="paymentTypesLoadFailed()" [selectedLabel]="selectedPaymentTypeLabel"
+        [invalid]="form.controls.payment_type_id.touched && form.controls.payment_type_id.invalid"
+        [errorMessage]="form.controls.payment_type_id.touched && form.controls.payment_type_id.invalid ? 'Payment type is required' : ''"
+        formControlName="payment_type_id" (retry)="loadPaymentTypes()" />
+
+      <div class="field mt-3">
+        <label for="gst-refund-amount">Refund amount (Bank / Cash) <span class="text-danger">*</span></label>
+        <div class="input-with-icon" [class.is-invalid]="form.controls.refund_amount.touched && form.controls.refund_amount.invalid">
+          <span class="field-icon"><app-icon name="indian-rupee" [size]="18" /></span>
+          <input id="gst-refund-amount" type="number" min="0.01" step="0.01" formControlName="refund_amount"
+            placeholder="Enter refund amount" />
+        </div>
+        @if (form.controls.refund_amount.touched && form.controls.refund_amount.invalid) {
+        <span class="field-error">Enter a valid amount greater than 0.</span>
+        }
+        @if (deductionAmount > 0) {
+        <small class="text-muted d-block mt-1">
+          Deduction / fee: ₹ {{ deductionAmount | number:'1.2-2' }}
+        </small>
+        }
+      </div>
+
+      <div class="field mt-3">
+        <label for="gst-refund-remarks">Remarks</label>
+        <input id="gst-refund-remarks" type="text" class="form-control" formControlName="remarks"
+          placeholder="Enter remarks (optional)" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="cancel-btn" (click)="cancel()" [disabled]="isSubmitting()">Cancel</button>
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        {{ isSubmitting() ? 'Processing...' : 'Refund' }}
+      </button>
+    </div>
+  </form>
+</div>

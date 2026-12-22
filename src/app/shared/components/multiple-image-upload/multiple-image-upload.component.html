@@ -1,0 +1,83 @@
+<section class="multiple-image-upload" [attr.aria-labelledby]="'multiple-image-title'">
+  <div class="multiple-image-header">
+    <div>
+      <h4 id="multiple-image-title">
+        {{ label() }}
+        @if (required()) {
+        <span class="req" aria-hidden="true">*</span>
+        }
+      </h4>
+      <p>{{ hint() }}</p>
+    </div>
+    <button type="button" class="add-images-btn" (click)="openFilePicker()" [disabled]="pickerDisabled()">
+      <app-icon name="plus" [size]="16"></app-icon>Add Images</button>
+  </div>
+
+  <input
+    #fileInput
+    type="file"
+    class="multiple-image-input"
+    accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
+    multiple
+    (change)="onFilesSelected($event)"
+    [disabled]="pickerDisabled()"
+    tabindex="-1"
+    aria-hidden="true"
+  />
+
+  @if (existingImages().length || documents().length) {
+  <div class="multiple-image-grid">
+    @for (imageItem of existingImages(); track imageItem.attachment_id ?? (imageItem.src + '-' + $index); let imageIndex = $index) {
+    <div
+      class="multiple-image-card"
+      [class.multiple-image-card--deleting]="isDeletingExistingImage(imageItem)"
+    >
+      <a
+        class="multiple-image-link"
+        [href]="imageItem.href || imageItem.src"
+        target="_blank"
+        rel="noopener noreferrer"
+        [attr.aria-label]="imageItem.alt || ('Image ' + (imageIndex + 1))"
+      >
+        <img [src]="imageItem.src" [alt]="imageItem.alt || ('Image ' + (imageIndex + 1))" />
+      </a>
+      @if (canDeleteExistingImage(imageItem)) {
+      <button
+        type="button"
+        class="multiple-image-remove multiple-image-remove--existing"
+        (click)="requestExistingDelete($event, imageItem)"
+        [disabled]="isExistingDeleteDisabled()"
+        [attr.aria-label]="'Delete ' + (imageItem.alt || ('image ' + (imageIndex + 1)))"
+        title="Delete image"
+      >
+        <app-icon name="trash-2" [size]="14"></app-icon>
+      </button>
+      }
+    </div>
+    }
+    @for (imageItem of documents(); track $index; let imageIndex = $index) {
+    <div class="multiple-image-card">
+      <img [src]="imageItem.base64_data" [alt]="imageItem.filename" />
+      <button
+        type="button"
+        class="multiple-image-remove"
+        (click)="removeDocument(imageIndex)"
+        [disabled]="pickerDisabled()"
+        [attr.aria-label]="'Remove image ' + (imageIndex + 1)"
+      >
+        <app-icon name="x" [size]="14"></app-icon>
+      </button>
+    </div>
+    }
+  </div>
+  } @else {
+  <button type="button" class="multiple-image-empty" (click)="openFilePicker()" [disabled]="pickerDisabled()">
+    <app-icon name="image" [size]="28"></app-icon>
+    <span>Select Images</span>
+  </button>
+  }
+
+  @if (errorMessage()) {
+  <span class="field-error">{{ errorMessage() }}</span>
+  }
+</section>

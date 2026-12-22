@@ -1,0 +1,688 @@
+@use '../../../../styles/variables' as *;
+
+$topbar-dark: $foreground;
+
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: $z-sticky;
+
+  &.has-modal-open,
+  &:has(.confirm-overlay),
+  &:has(.modal-overlay) {
+    z-index: $z-top;
+  }
+}
+
+.topbar {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 40px;
+  background: #142332;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  position: relative;
+  z-index: $z-sticky;
+  overflow: visible;
+  gap: 0.5rem;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fff;
+  border-radius: 8px;
+  padding: 3px 8px;
+}
+
+.mobile-collapse-title-section {
+  display: flex;
+  align-items: center;
+  gap: 0.70rem;
+}
+
+.topbar-menu-btn {
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 1.25rem !important;
+  flex-shrink: 0;
+}
+
+.topbar-logo {
+  height: 2.5rem;
+  width: auto;
+  object-fit: contain;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  overflow: visible;
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.topbar-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+    outline: none;
+  }
+}
+
+.topbar-station-dropdown {
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: 250px;
+}
+
+:host ::ng-deep .topbar-station-dropdown {
+  .common-dropdown--open {
+    z-index: $z-top;
+  }
+
+  .common-dropdown__trigger {
+    min-height: 42px;
+    padding: 0 0.85rem;
+    border-color: rgba(255, 255, 255, 0.24);
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    box-shadow: none;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled),
+    &:focus-visible,
+    .common-dropdown--open & {
+      border-color: rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+    }
+  }
+
+  .common-dropdown__icon,
+  .common-dropdown__chevron {
+    color: #ffffff;
+  }
+
+  .common-dropdown__media {
+    width: 24px;
+    height: 24px;
+    border-color: rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .common-dropdown__media--fallback {
+    color: #ffffff;
+  }
+
+  .common-dropdown__placeholder,
+  .common-dropdown__selection,
+  .common-dropdown__inline-input {
+    color: #ffffff;
+
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.75);
+    }
+  }
+
+  .common-dropdown__menu {
+    min-width: max(100%, 200px);
+    max-width: calc(100vw - 1rem);
+    right: 0;
+    left: auto;
+    z-index: $z-top;
+    border-radius: 0.75rem;
+    background: $card;
+    color: $foreground;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  }
+
+  @media (max-width: 480px) {
+    .common-dropdown__trigger {
+      min-height: 34px;
+      padding: 0 0.5rem;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+    }
+
+    .common-dropdown__icon {
+      display: none;
+    }
+  }
+}
+
+.profile-dropdown {
+  position: relative;
+}
+
+.profile-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid #ffffff;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+
+  .profile-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+  }
+
+  app-icon {
+    position: relative;
+    transition: color 0.2s ease;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.dropdown-menu {
+  display: block !important;
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 220px;
+  background: #fff;
+  border: 1px solid $border;
+  border-radius: 1rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  padding: 0;
+  z-index: $z-dropdown;
+  animation: dropdown-fade 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+@keyframes dropdown-fade {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dropdown-header {
+  padding: 1rem 1.25rem;
+  background: #142332;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+.dropdown-customer-id {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.025em;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  border: none;
+  background: transparent;
+  color: $foreground;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: $brand-secondary;
+    transform: scaleY(0);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  &:hover {
+    background: linear-gradient(90deg, rgba(255, 128, 0, 0.08) 0%, transparent 100%);
+    padding-left: 1.5rem;
+
+    &::before {
+      transform: scaleY(1);
+    }
+  }
+
+  &-danger {
+    color: $destructive;
+
+    &:hover {
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.08) 0%, transparent 100%);
+
+      &::before {
+        background: $destructive;
+      }
+    }
+  }
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, $border 50%, transparent 100%);
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 0 16px;
+    height: 4.25rem;
+    gap: 0.5rem;
+  }
+
+  .topbar-brand {
+    display: none !important;
+  }
+
+  .topbar-left {
+    flex-shrink: 0;
+  }
+
+  .topbar-menu-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .topbar-right {
+    gap: 0.5rem;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .topbar-action-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+
+    img {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .topbar-station-dropdown {
+    width: auto !important;
+    min-width: 120px;
+    max-width: 220px;
+    flex: 0 1 200px;
+  }
+
+  .profile-icon-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+  }
+
+  .dropdown-menu {
+    right: 0;
+    min-width: 200px;
+    max-width: calc(100vw - 1rem);
+  }
+
+  :host ::ng-deep .topbar-station-dropdown {
+    .common-dropdown__trigger {
+      min-height: 38px;
+      padding: 0 0.65rem;
+      font-size: 0.85rem;
+    }
+
+    .common-dropdown__menu {
+      min-width: 200px;
+      max-width: calc(100vw - 1rem);
+      right: 0;
+      left: auto;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    padding: 0 12px;
+    height: 3.75rem;
+    gap: 0.35rem;
+  }
+
+  .topbar-menu-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 1.1rem !important;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .topbar-right {
+    gap: 0.35rem;
+  }
+
+  .topbar-action-btn {
+    width: 2.1rem;
+    height: 2.1rem;
+
+    img {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .topbar-station-dropdown {
+    min-width: 115px;
+    max-width: 180px;
+    flex: 1 1 auto;
+  }
+
+  .profile-icon-btn {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  :host ::ng-deep .topbar-station-dropdown {
+    .common-dropdown__trigger {
+      min-height: 36px;
+      padding: 0 0.5rem;
+      font-size: 0.82rem;
+      gap: 0.35rem;
+    }
+
+    .common-dropdown__icon {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 360px) {
+  .topbar {
+    padding: 0 10px;
+    height: 3.5rem;
+    gap: 0.25rem;
+  }
+
+  .topbar-menu-btn {
+    width: 30px;
+    height: 30px;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .topbar-right {
+    gap: 0.25rem;
+  }
+
+  .topbar-action-btn {
+    width: 1.85rem;
+    height: 1.85rem;
+
+    img {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .topbar-station-dropdown {
+    min-width: 100px;
+    max-width: 145px;
+    flex: 1 1 auto;
+  }
+
+  .profile-icon-btn {
+    width: 1.85rem;
+    height: 1.85rem;
+  }
+
+  :host ::ng-deep .topbar-station-dropdown {
+    .common-dropdown__trigger {
+      min-height: 34px;
+      padding: 0 0.4rem;
+      font-size: 0.78rem;
+      gap: 0.25rem;
+    }
+  }
+}
+
+// --- Standard ERP Confirm Dialog Styling ---
+
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: $z-top;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(10, 39, 68, 0.45);
+  box-sizing: border-box;
+}
+
+.confirm-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  padding: 1.35rem;
+  border-radius: 16px;
+  background: $card;
+  box-shadow: 0 16px 40px rgba(15, 42, 74, 0.22);
+  text-align: left;
+  animation: confirm-pop-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  .confirm-dialog-close-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(6, 59, 234, 0.08);
+    color: $primary;
+    cursor: pointer;
+    line-height: 0;
+    transition: background 0.2s ease, transform 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background: rgba(6, 59, 234, 0.16);
+      transform: scale(1.05);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .confirm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 0.75rem;
+    border-radius: 50%;
+    background: rgba(220, 38, 38, 0.1);
+    color: $destructive;
+
+    &--primary {
+      background: rgba(6, 59, 234, 0.1);
+      color: $primary;
+    }
+  }
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: $foreground;
+  }
+
+  p {
+    margin: 0 0 1.25rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: $muted-foreground;
+
+    strong {
+      color: $foreground;
+      word-break: break-all;
+    }
+  }
+
+  .confirm-actions {
+    display: flex;
+    gap: 0.65rem;
+
+    &--stacked {
+      flex-direction: column;
+    }
+
+    button {
+      flex: 1;
+      min-height: 44px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-cancel {
+      border: 1px solid $border;
+      background: $card;
+      color: $foreground;
+
+      &:hover:not(:disabled) {
+        background: #f4f7fa;
+      }
+    }
+
+    .btn-confirm {
+      border: none;
+      background: $destructive;
+      color: #ffffff;
+
+      &:hover:not(:disabled) {
+        filter: brightness(1.05);
+      }
+
+      &--primary {
+        background: $primary;
+        color: #ffffff;
+
+        &:hover:not(:disabled) {
+          background: $primary-dark;
+        }
+      }
+    }
+  }
+
+  .resend-footer-row {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.825rem;
+    color: $muted-foreground;
+
+    .resend-link-action {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+      font-weight: 600;
+      color: $primary;
+      cursor: pointer;
+      transition: color 0.2s ease;
+
+      &:hover:not(:disabled) {
+        text-decoration: underline;
+        color: $primary-dark;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+@keyframes confirm-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

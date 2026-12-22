@@ -1,0 +1,69 @@
+<div class="pane-content">
+  @if (roleEditor(); as editor) {
+  <app-add-edit-initial-role [recordId]="editor.id" [readOnly]="editor.readOnly" (closed)="closeRoleEditor()" />
+  } @else {
+  <div class="pane-title-header">
+    <div class="pane-title-left">
+      <img src="assets/roles/roles.png" alt="" class="tab-header-icon" />
+      <span>Roles</span>
+    </div>
+
+    <div class="pane-title-right">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search roles" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (searchSubmit)="onSearchSubmit($event)" (clearClick)="onSearchClear()" />
+      <button type="button" class="create-btn" (click)="openCreateRole()" aria-label="Add role">
+        <app-icon name="plus" [size]="18"></app-icon>
+        <span>Add Role</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="roles-list">
+    <div class="table-wrap">
+      <div class="table-scroll-wrap">
+        <table class="data-table" aria-label="Roles list">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Name</th>
+              <th scope="col" class="list-actions-head">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (filteredRoles().length === 0) {
+            <tr>
+              <td class="empty-text" colspan="3">
+                {{ appliedSearch().trim() ? 'No roles match your search.' : 'No roles listed yet.' }}
+              </td>
+            </tr>
+            } @else {
+            @for (role of filteredRoles(); track role.id; let rowIndex = $index) {
+            <tr class="list-table-row list-table-row--interactive list-fade" [style.animation-delay.ms]="rowIndex * 40"
+              (click)="openRoleDetails(role)" tabindex="0" (keydown.enter)="openRoleDetails(role)">
+              <td class="list-number-cell">
+                {{ rowIndex + 1 }}
+              </td>
+              <td class="list-primary-cell">{{ role.name || '-' }}</td>
+              <td class="list-actions-cell" (click)="$event.stopPropagation()">
+                <div class="list-actions-wrapper">
+                  <button type="button" class="list-edit-btn" (click)="openEditRole(role, $event)"
+                    [disabled]="isOwnerRole(role)" [attr.aria-label]="'Update ' + (role.name || 'role')">
+                    <app-icon name="pencil" [size]="15"></app-icon>
+                  </button>
+                  <button type="button" class="list-delete-btn" (click)="openDeleteConfirm(role)"
+                    [disabled]="isOwnerRole(role)" [attr.aria-label]="'Delete ' + (role.name || 'role')">
+                    <app-icon name="trash-2" [size]="15"></app-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  }
+</div>

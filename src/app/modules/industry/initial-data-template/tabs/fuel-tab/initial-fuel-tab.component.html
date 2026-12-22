@@ -1,0 +1,76 @@
+<div class="pane-content">
+  <div class="pane-title-header">
+    <div class="pane-title-left">
+      <img src="assets/industry/fuel.png" alt="" class="tab-header-icon" />
+      <span>Fuel</span>
+    </div>
+
+    <div class="pane-title-right">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search fuel types" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (searchSubmit)="onSearchSubmit($event)" (clearClick)="onSearchClear()" />
+      <button type="button" class="create-btn" (click)="addUpdateFuel()" aria-label="Add fuel type">
+        <app-icon name="plus" [size]="18"></app-icon>
+        <span>Add Fuel</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="fuel-list">
+    <div class="table-wrap">
+      <div class="table-scroll-wrap">
+        <table class="data-table" aria-label="Fuel types list">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Color</th>
+              <th scope="col">Name</th>
+              <th scope="col">CNG</th>
+              <th scope="col" class="list-actions-head">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (filteredFuelTypes().length === 0) {
+            <tr>
+              <td class="empty-text" colspan="5">
+                {{ appliedSearch().trim() ? 'No fuel types match your search.' : 'No fuel types configured yet.' }}
+              </td>
+            </tr>
+            } @else {
+            @for (fuel of filteredFuelTypes(); track fuel.id; let rowIndex = $index) {
+            <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+              <td class="list-number-cell">
+                {{ rowIndex + 1 }}
+              </td>
+              <td class="fuel-type-color-cell">
+                <app-icon name="droplet" [size]="24" class="fuel-type-color-icon"
+                  [style.color]="fuel.color_code || '#64748b'"
+                  [attr.aria-label]="fuel.color_code || 'Fuel color'"></app-icon>
+              </td>
+              <td class="list-primary-cell">{{ fuel.name }}</td>
+              <td>
+                <span class="tax-type-tag" [class.tax-type-tag--green]="fuel.is_cng" [class.tax-type-tag--empty]="!fuel.is_cng">
+                  {{ fuel.is_cng ? 'Yes' : 'No' }}
+                </span>
+              </td>
+              <td class="list-actions-cell">
+                <div class="list-actions-wrapper">
+                  <button type="button" class="list-edit-btn" (click)="addUpdateFuel(fuel)"
+                    [attr.aria-label]="'Edit ' + fuel.name">
+                    <app-icon name="pencil" [size]="15"></app-icon>
+                  </button>
+                  <button type="button" class="list-delete-btn" (click)="openDeleteConfirm(fuel)"
+                    [attr.aria-label]="'Delete ' + fuel.name">
+                    <app-icon name="trash-2" [size]="15"></app-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

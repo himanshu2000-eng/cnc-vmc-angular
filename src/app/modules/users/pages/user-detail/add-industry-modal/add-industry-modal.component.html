@@ -1,0 +1,76 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="add-industry-title">
+  <div class="modal-header">
+    <div>
+      <h3 id="add-industry-title">Add Industry</h3>
+      <p>Assign an industry to this {{ assignmentSubject }}.</p>
+    </div>
+    <button type="button" class="close-btn" aria-label="Close" [disabled]="isSubmitting()" (click)="close()">
+      <app-icon name="x" [size]="20"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" (submit)="submit($event)" novalidate>
+    <div class="modal-form-scroll">
+      <div class="modal-form-fields">
+        <div class="custom-dropdown" [class.custom-dropdown--open]="isDropdownOpen()" #dropdownContainer>
+          <label for="add-user-industry-trigger">Industry</label>
+          <div class="custom-dropdown__control" [class.custom-dropdown__control--opens-up]="opensUp()">
+            <button #dropdownTrigger type="button" id="add-user-industry-trigger" class="custom-dropdown__trigger"
+              [disabled]="isSubmitting() || isIndustriesLoading()" role="combobox" aria-haspopup="listbox"
+              [attr.aria-expanded]="isDropdownOpen()" aria-controls="add-user-industry-menu"
+              (click)="toggleDropdown($event)" (keydown)="onDropdownKeydown($event)">
+              <app-icon class="custom-dropdown__icon" name="factory" [size]="18"></app-icon>
+              @if (isIndustriesLoading()) {
+              <span class="custom-dropdown__placeholder">Loading...</span>
+              } @else if (selectedIndustry(); as station) {
+              <span class="custom-dropdown__selection">
+                <span>{{ station.name }}</span>
+              </span>
+              } @else {
+              <span class="custom-dropdown__placeholder">Select Industry</span>
+              }
+              <app-icon class="custom-dropdown__chevron" name="chevron-down" [size]="16"></app-icon>
+            </button>
+
+            @if (isDropdownOpen()) {
+            <ul class="custom-dropdown__menu" id="add-user-industry-menu" role="listbox"
+              [style.max-height.px]="menuMaxHeight()" aria-labelledby="add-user-industry-trigger">
+              @if (isIndustriesLoading()) {
+              <li class="custom-dropdown__empty" role="presentation">Loading...</li>
+              } @else if (loadFailed()) {
+              <li role="presentation">
+                <button type="button" class="custom-dropdown__option custom-dropdown__option--retry"
+                  (click)="retryLoadIndustries($event)">
+                  Failed to load industries - Retry
+                </button>
+              </li>
+              } @else if (industryOptions().length === 0) {
+              <li class="custom-dropdown__empty" role="presentation">No industries available</li>
+              } @else {
+              @for (option of industryOptions(); track option.id; let optionIndex = $index) {
+              <li role="option" [attr.aria-selected]="selectedIndustryId() === option.id">
+                <button type="button" class="custom-dropdown__option"
+                  [class.custom-dropdown__option--selected]="selectedIndustryId() === option.id"
+                  [class.custom-dropdown__option--active]="activeOptionIndex() === optionIndex"
+                  (click)="selectIndustry(option, $event)">
+                  <span>{{ option.name }}</span>
+                </button>
+              </li>
+              }
+              }
+            </ul>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="cancel-btn" [disabled]="isSubmitting()" (click)="close()">Cancel</button>
+      <button type="submit" class="submit-btn" [disabled]="!selectedIndustryId() || isSubmitting()">
+        <app-icon name="plus" [size]="16"></app-icon>
+        {{ isSubmitting() ? 'Adding...' : 'Add Industry' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,125 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="mobile-collapse-title-section">
+      <a class="topbar-menu-btn" aria-label="Open menu" (click)="toggleSidebar()">
+        <div>
+          <svg class="svg-inline--fa fa-bars" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="bars"
+            role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg="" height="24" width="24">
+            <path fill="currentColor"
+              d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z">
+            </path>
+          </svg>
+        </div>
+      </a>
+      <div class="topbar-brand">
+        <img class="topbar-logo" src="assets/brand/nexora.png" alt="Nexora ERP" />
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <app-common-dropdown class="topbar-station-dropdown" id="topbar-access-industry"
+      placeholder="Select industry" emptyMessage="No industries available"
+      retryLabel="Failed to load industries - retry" [options]="accessIndustries()" [value]="selectedStationId()"
+      [loading]="isAccessIndustriesLoading() || isIndustryChanging()" [loadFailed]="accessIndustriesLoadFailed()"
+      (valueChange)="onStationSelected($event)" (opened)="loadAccessIndustries()"
+      (retry)="retryLoadAccessIndustries()" />
+
+    @if (selectedStationId()) {
+    <app-common-dropdown class="topbar-station-dropdown" id="topbar-access-branch"
+      placeholder="Select branch" emptyMessage="No branches available"
+      retryLabel="Failed to load branches - retry" [options]="accessBranches()" [value]="selectedBranchId()"
+      [loading]="isBranchesLoading() || isBranchChanging()" [loadFailed]="branchesLoadFailed()"
+      (valueChange)="onBranchSelected($event)" (opened)="loadAccessBranches()"
+      (retry)="retryLoadAccessBranches()" />
+    }
+
+    <div class="profile-dropdown">
+      <button type="button" class="profile-icon-btn" (click)="toggleDropdown()" aria-label="User profile">
+        @if (profileImageUrl()) {
+        <img [src]="profileImageUrl()" alt="Profile" class="profile-avatar-img" (error)="onProfileImageError()" />
+        } @else {
+        <app-icon name="user" [size]="20"></app-icon>
+        }
+      </button>
+
+      @if (isDropdownOpen()) {
+      <div class="dropdown-menu">
+        <div class="dropdown-header">
+          <span class="dropdown-customer-id">{{ authService.currentUser()?.name }}</span>
+        </div>
+        <button type="button" class="dropdown-item" (click)="goToProfile()">
+          <app-icon name="user" [size]="16"></app-icon>
+          <span>Profile</span>
+        </button>
+        <button type="button" class="dropdown-item" (click)="goToChangePassword()">
+          <app-icon name="lock" [size]="16"></app-icon>
+          <span>Change Password</span>
+        </button>
+        <div class="dropdown-divider"></div>
+        <button type="button" class="dropdown-item dropdown-item-danger" (click)="logout()">
+          <app-icon name="log-out" [size]="16"></app-icon>
+          <span>Logout</span>
+        </button>
+      </div>
+      }
+    </div>
+  </div>
+</header>
+
+@if (isChangePasswordOpen()) {
+<div class="confirm-overlay" (click)="closeChangePasswordModal()">
+  <div class="confirm-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+    aria-labelledby="change-password-modal-title">
+
+    <button type="button" class="confirm-dialog-close-btn" (click)="closeChangePasswordModal()"
+      [disabled]="isSendingChangePassword()" aria-label="Close">
+      <app-icon name="x" [size]="18"></app-icon>
+    </button>
+
+    @if (changePasswordStep() ==='confirm') {
+    <!-- Step 1: Confirm Reset password -->
+    <div class="confirm-icon confirm-icon--primary" aria-hidden="true">
+      <app-icon name="lock" [size]="22"></app-icon>
+    </div>
+    <h3 id="change-password-modal-title">Reset Password?</h3>
+    <p>
+      Are you sure you want to reset your password?
+    </p>
+    <div class="confirm-actions">
+      <button type="button" class="btn-cancel" (click)="closeChangePasswordModal()"
+        [disabled]="isSendingChangePassword()">
+        No
+      </button>
+      <button type="button" class="btn-confirm btn-confirm--primary" (click)="confirmSendChangePasswordLink()"
+        [disabled]="isSendingChangePassword() || !authService.currentUser()?.email">
+        {{ isSendingChangePassword() ?'Sending...' :'Yes' }}
+      </button>
+    </div>
+    } @else {
+    <!-- Step 2: Check your email -->
+    <div class="confirm-icon confirm-icon--primary" aria-hidden="true">
+      <app-icon name="mail" [size]="22"></app-icon>
+    </div>
+    <h3 id="change-password-modal-title">Check Your Email</h3>
+    <p>
+      We have sent a password reset link to<br>
+      <strong>{{ authService.currentUser()?.email }}</strong>
+    </p>
+    <div class="confirm-actions confirm-actions--stacked">
+      <button type="button" class="btn-confirm btn-confirm--primary btn-full" (click)="openEmailApp()">
+        Open Email App
+      </button>
+    </div>
+    <div class="resend-footer-row">
+      <span>Didn't receive the email? </span>
+      <button type="button" class="resend-link-action" (click)="resendPasswordLink()"
+        [disabled]="isSendingChangePassword()">
+        Click to Resend
+      </button>
+    </div>
+    }
+
+  </div>
+</div>
+}

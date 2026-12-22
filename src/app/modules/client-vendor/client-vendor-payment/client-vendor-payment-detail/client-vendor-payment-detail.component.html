@@ -1,0 +1,347 @@
+<section class="payment-detail-page">
+  @if (isLoading() && !payment()) {
+  <div class="details-loader"><app-loader [centered]="true"></app-loader></div>
+  } @else if (payment(); as item) {
+  <header class="header-breadcrumb">
+    @if (statementId) {
+    <app-breadcrumb [showHistory]="false" class="payment-breadcrumb" [label]="reportType === 'gst' ? 'GST Reporting' : 'VAT Reporting'" middle="Statements"
+      [after]="statementName || ('Statement #' + statementId)"
+      [subAfter]="isRefund ? 'Refunds' : null"
+      [detail]="item.name || ('Payment #' + item.id)"
+      [iconSrc]="reportType === 'gst' ? 'assets/configuration/client-gst.png' : 'assets/configuration/client-vat.png'" [iconAlt]="reportType === 'gst' ? 'GST' : 'VAT'"
+      [backAriaLabel]="'Back to ' + (reportType === 'gst' ? 'GST Reporting' : 'VAT Reporting')"
+      (navigate)="backToReport()" (middleNavigate)="backToStatementsList()" (afterNavigate)="backToStatement()"
+      (subAfterNavigate)="backToRefunds()">
+      <div breadcrumb-actions class="smart-buttons-group">
+        @if (item.move_id) {
+        <button type="button" class="journal-entry-button" (click)="openJournalEntry(item.move_id)"
+          [disabled]="isLoading() || isActionLoading()" aria-label="View Journal Entry">
+          <span class="journal-entry-icon" aria-hidden="true"><app-icon name="file-text" [size]="18"></app-icon></span>
+          <span class="journal-entry-label">Journal Entry</span>
+        </button>
+        }
+      </div>
+      <div breadcrumb-actions class="operation-navigation" aria-label="Payment navigation">
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigatePrevious()"
+          (click)="onPreviousRecord()" aria-label="Open previous payment" title="Previous payment">
+          <app-icon name="chevron-left" [size]="16"></app-icon>
+        </button>
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigateNext()"
+          (click)="onNextRecord()" aria-label="Open next payment" title="Next payment">
+          <app-icon name="chevron-right" [size]="16"></app-icon>
+        </button>
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+    } @else if (billId && billNumber) {
+    <app-breadcrumb [showHistory]="false" class="payment-breadcrumb" label="Bill" [middle]="billNumber" [detail]="item.name || ('Payment #' + item.id)"
+      iconSrc="assets/customer_invoice.png" iconAlt="" backAriaLabel="Go to bills" (navigate)="backToBills()"
+      (middleNavigate)="backToBill()">
+      @if (item.move_id) {
+      <button type="button" breadcrumb-actions class="journal-entry-button" (click)="openJournalEntry(item.move_id)"
+        [disabled]="isLoading() || isActionLoading()" aria-label="View Journal Entry">
+        <span class="journal-entry-icon" aria-hidden="true"><app-icon name="file-text" [size]="18"></app-icon></span>
+        <span class="journal-entry-label">Journal Entry</span>
+      </button>
+      }
+      <div breadcrumb-actions class="operation-navigation" aria-label="Payment navigation">
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigatePrevious()"
+          (click)="onPreviousRecord()" aria-label="Open previous payment" title="Previous payment">
+          <app-icon name="chevron-left" [size]="16"></app-icon>
+        </button>
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigateNext()"
+          (click)="onNextRecord()" aria-label="Open next payment" title="Next payment">
+          <app-icon name="chevron-right" [size]="16"></app-icon>
+        </button>
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+    } @else {
+    <app-breadcrumb [showHistory]="false" class="payment-breadcrumb" [label]="origin?.label || 'Vendor payments'" [middle]="origin?.recordLabel" [detail]="item.name || ('Payment #' + item.id)" iconAlt=""
+      [backAriaLabel]="'Back to ' + (origin?.label || 'Vendor payments')" [iconSrc]="origin?.iconSrc || 'assets/configuration/payment-type (2).png'"
+      (navigate)="backToPayments()" (middleNavigate)="backToOriginRecord()">
+      @if (item.move_id) {
+      <button type="button" breadcrumb-actions class="journal-entry-button" (click)="openJournalEntry(item.move_id)"
+        [disabled]="isLoading() || isActionLoading()" aria-label="View Journal Entry">
+        <span class="journal-entry-icon" aria-hidden="true"><app-icon name="file-text" [size]="18"></app-icon></span>
+        <span class="journal-entry-label">Journal Entry</span>
+      </button>
+      }
+      <div breadcrumb-actions class="operation-navigation" aria-label="Payment navigation">
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigatePrevious()"
+          (click)="onPreviousRecord()" aria-label="Open previous payment" title="Previous payment">
+          <app-icon name="chevron-left" [size]="16"></app-icon>
+        </button>
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigateNext()"
+          (click)="onNextRecord()" aria-label="Open next payment" title="Next payment">
+          <app-icon name="chevron-right" [size]="16"></app-icon>
+        </button>
+        <app-history-button />
+      </div>
+    </app-breadcrumb>
+    }
+  </header>
+
+  <div class="payment-details-content">
+    <div class="status-actions" aria-label="Payment actions">
+      @if (canManagePayments()) {
+      @if (isDraft(item.state)) {
+      <button type="button" class="status-action" (click)="confirmPayment()"
+        [disabled]="isLoading() || isActionLoading()" aria-label="Confirm payment">
+        <app-icon name="check" [size]="15"></app-icon>
+        <span>{{ isConfirming() ? 'Confirming...' : 'Confirm' }}</span>
+      </button>
+      <button type="button" class="status-action" (click)="cancelPayment()"
+        [disabled]="isLoading() || isActionLoading()" aria-label="Cancel payment">
+        <app-icon name="x" [size]="15"></app-icon>
+        <span>{{ isCancelling() ? 'Cancelling...' : 'Cancel' }}</span>
+      </button>
+      } @else if (isPosted(item.state)) {
+      <button type="button" class="status-action" (click)="resetToDraft()"
+        [disabled]="isLoading() || isActionLoading()" aria-label="Reset to draft">
+        <app-icon name="refresh-cw" [size]="15"></app-icon>
+        <span>{{ isResettingToDraft() ? 'Resetting...' : 'Reset to Draft' }}</span>
+      </button>
+      <button type="button" class="status-action" (click)="cancelPayment()"
+        [disabled]="isLoading() || isActionLoading()" aria-label="Cancel payment">
+        <app-icon name="x" [size]="15"></app-icon>
+        <span>{{ isCancelling() ? 'Cancelling...' : 'Cancel' }}</span>
+      </button>
+      } @else if (isCancelled(item.state)) {
+      <button type="button" class="status-action" (click)="resetToDraft()"
+        [disabled]="isLoading() || isActionLoading()" aria-label="Reset to draft">
+        <app-icon name="refresh-cw" [size]="15"></app-icon>
+        <span>{{ isResettingToDraft() ? 'Resetting...' : 'Reset to Draft' }}</span>
+      </button>
+      }
+      }
+      <button type="button" class="status-action" (click)="printPaymentPdf()"
+        [disabled]="isLoading() || isActionLoading() || isPrintingPdf()" aria-label="Print payment PDF">
+        <app-icon name="printer" [size]="15"></app-icon>
+        <span>{{ isPrintingPdf() ? 'Printing...' : 'Print PDF' }}</span>
+      </button>
+      <button type="button" class="status-action" (click)="openSendEmailModal()"
+        [disabled]="isLoading() || isActionLoading() || isPrintingPdf()" aria-label="Send email">
+        <app-icon name="mail" [size]="15"></app-icon>
+        <span>Send Email</span>
+      </button>
+      @if (isStationChatActive()) {
+      <button type="button" class="status-action" (click)="openSendMessageModal()"
+        [disabled]="isLoading() || isActionLoading() || isPrintingPdf()" aria-label="Send message">
+        <app-icon name="message-circle" [size]="15"></app-icon>
+        <span>Send Message</span>
+      </button>
+      }
+    </div>
+
+    <div
+      [class]="'payment-status-ribbon payment-status-ribbon--' + getStatusTone(item.state)" role="status"
+      [attr.aria-label]="'Payment status: ' + getStateLabel(item.state)">
+      {{ getStateLabel(item.state) }}
+    </div>
+
+    <main class="record-content">
+      <section class="record-header">
+        <h1 class="font-display">{{ item.name || 'Payment' }}</h1>
+      </section>
+
+      <section class="payment-information" aria-label="Payment information">
+        <div class="information-column">
+          <div class="information-item">
+            <span class="information-label">Vendor</span>
+            <strong class="information-value"><app-entity-link entity="client-vendor" [id]="item.mobile_user_id" [label]="item.mobile_user_name" [origin]="linkOrigin()" /></strong>
+          </div>
+          <div class="information-item">
+            <span class="information-label">Payment Type</span>
+            <strong class="information-value">{{ item.payment_type_name || '-' }}</strong>
+          </div>
+          <div class="information-item">
+            <span class="information-label">Payment Direction</span>
+            <div class="direction-radio-display" role="radiogroup" aria-label="Payment direction">
+              <div class="display-radio-item" [class.selected]="item.is_out !== false">
+                <span class="display-radio-circle"></span>
+                <span class="display-radio-text">Send</span>
+              </div>
+              <div class="display-radio-item" [class.selected]="item.is_out === false">
+                <span class="display-radio-circle"></span>
+                <span class="display-radio-text">Receive</span>
+              </div>
+            </div>
+          </div>
+          <div class="information-item">
+            <span class="information-label">Payment date</span>
+            <strong class="information-value">{{ (item.payment_date | localDateTime:'d MMM, yyyy') || '-' }}</strong>
+          </div>
+        </div>
+        <div class="information-column">
+          <div class="information-item">
+            <span class="information-label">Total payment amount</span>
+            <strong class="information-value">{{ formatAmount(item.payment_amount ?? item.amount) }}</strong>
+          </div>
+          <div class="information-item">
+            <span class="information-label">Remaining amount</span>
+            <strong class="information-value">{{ formatAmount(item.remaining_amount) }}</strong>
+          </div>
+          <div class="information-item">
+            <span class="information-label">Allocated amount</span>
+            <strong class="information-value">{{ formatAmount(item.allocated_amount) }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="detail-tabs mt-4" role="tablist" aria-label="Payment details">
+        <button type="button" class="tab-label" role="tab"
+          [class.is-active]="detailTab() === 'credits'" [class.tab-label--active]="detailTab() === 'credits'"
+          [attr.aria-selected]="detailTab() === 'credits'" (click)="detailTab.set('credits')">
+          Payment &amp; Credits
+        </button>
+        <button type="button" class="tab-label" role="tab"
+          [class.is-active]="detailTab() === 'images'" [class.tab-label--active]="detailTab() === 'images'"
+          [attr.aria-selected]="detailTab() === 'images'" (click)="detailTab.set('images')">
+          Images
+          @if (paymentImages().length) {
+          <span class="tab-count">{{ paymentImages().length }}</span>
+          }
+        </button>
+      </div>
+
+      @if (detailTab() === 'images') {
+      <div class="items-section items-section--images" role="tabpanel" aria-label="Payment images">
+        <app-multiple-image-upload label="Images" hint="Upload one or more payment images."
+          [existingImages]="paymentImages()"
+          [disabled]="isUploadingImages() || deletingImageId() !== null || !canManagePayments()"
+          [allowExistingDelete]="canManagePayments()"
+          [deletingAttachmentId]="deletingImageId()"
+          [retainSelection]="false"
+          (filesAdded)="uploadPaymentImages($event)"
+          (existingImageDelete)="deletePaymentImage($event)" />
+      </div>
+      } @else {
+      <section class="payment-credits-section mt-0" aria-labelledby="payment-credits-title">
+        <div class="credits-header">
+          <span class="credits-icon" aria-hidden="true"><app-icon name="credit-card" [size]="20"></app-icon></span>
+          <div>
+            <h2 id="payment-credits-title">Payment &amp; Credits</h2>
+            <p>Apply this payment to available vendor bills or journal entries.</p>
+          </div>
+        </div>
+
+        <div class="credit-summary" aria-label="Payment allocation summary">
+          <div>
+            <span>Total payment</span>
+            <strong>{{ formatAmount(getPaymentTotal()) }}</strong>
+          </div>
+          <div>
+            <span>Allocated</span>
+            <strong>{{ formatAmount(getAllocatedAmount()) }}</strong>
+          </div>
+          <div class="amount-remaining">
+            <span>Remaining amount</span>
+            <strong>{{ formatAmount(getRemainingAmount()) }}</strong>
+          </div>
+        </div>
+
+        <div class="available-invoices-heading">
+          <h3>Available Bills ({{ availableInvoices().length }})</h3>
+          @if (availableInvoicesLoadFailed()) {
+          <button type="button" class="retry-invoices-btn" (click)="retryLoadAvailableInvoices()">Retry</button>
+          }
+        </div>
+
+        @if (isAvailableInvoicesLoading()) {
+        <p class="invoices-message">Loading available bills</p>
+        } @else if (availableInvoicesLoadFailed()) {
+        <p class="invoices-message invoices-message--error">Unable to load available bills.</p>
+        } @else if (availableInvoices().length) {
+        <div class="available-invoices-table-wrap">
+          <table class="available-invoices-table" aria-label="Available bills">
+            <thead>
+              <tr>
+                <th scope="col">Bill date</th>
+                <th scope="col">Bill no.</th>
+                <th scope="col">Bill total</th>
+                <th scope="col">Already paid</th>
+                <th scope="col">Outstanding amount</th>
+                @if (canManagePayments()) {
+                <th scope="col">Action</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (invoice of availableInvoices(); track invoice.move_id) {
+              <tr>
+                <td>{{ (invoice.move_date | localDateTime:'d MMM, yyyy') || '-' }}</td>
+                <td><app-entity-link entity="client-bill" [id]="invoice.move_id" [label]="invoice.move_name || ('Bill #' + invoice.move_id)"
+                  [origin]="linkOrigin()" /></td>
+                <td>{{ formatAmount(invoice.invoice_total) }}</td>
+                <td>{{ formatAmount(invoice.already_paid) }}</td>
+                <td class="outstanding-amount">{{ formatAmount(invoice.outstanding_amount) }}</td>
+                @if (canManagePayments()) {
+                <td class="invoice-action-cell">
+                  <button type="button" class="apply-invoice-btn" (click)="openApplyInvoiceModal(invoice)"
+                    [disabled]="invoice.outstanding_amount <= 0 || (invoice.default_allocation_amount ?? 0) <= 0">
+                    Apply
+                  </button>
+                </td>
+                }
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        } @else {
+        <p class="invoices-message">No available bills for this payment.</p>
+        }
+
+        @if (getRemainingAmount() > 0 && journalEntries.entries().length) {
+        <div class="available-invoices-heading mt-3">
+          <h3>Available Journal Entries ({{ journalEntries.entries().length }})</h3>
+        </div>
+        <div class="available-invoices-table-wrap">
+          <table class="available-invoices-table" aria-label="Available journal entries">
+            <thead>
+              <tr>
+                <th scope="col">Journal Entry Date</th>
+                <th scope="col">Journal Entry No.</th>
+                <th scope="col">Journal Entry Total</th>
+                <th scope="col">Already Reconciled</th>
+                <th scope="col">Outstanding Amount</th>
+                @if (journalEntries.canApply()) {
+                <th scope="col">Action</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of journalEntries.entries(); track entry.move_id) {
+              <tr>
+                <td>{{ (entry.move_date | localDateTime:'d MMM, yyyy') || '-' }}</td>
+                <td><app-entity-link entity="client-journal-entry" [id]="entry.move_id"
+                  [label]="entry.move_name || ('Journal Entry #' + entry.move_id)" [origin]="linkOrigin()" /></td>
+                <td>{{ formatAmount(entry.original_amount) }}</td>
+                <td>{{ formatAmount(entry.reconciled_amount) }}</td>
+                <td class="outstanding-amount">{{ formatAmount(entry.outstanding_amount) }}</td>
+                @if (journalEntries.canApply()) {
+                <td class="invoice-action-cell">
+                  <button type="button" class="apply-invoice-btn" (click)="applyJournalEntry(entry)"
+                    [disabled]="isLoading() || isActionLoading()">Apply</button>
+                </td>
+                }
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        }
+      </section>
+      }
+    </main>
+  </div>
+  } @else {
+  <app-breadcrumb label="Vendor payments"
+    backAriaLabel="Go to vendor payments list" (navigate)="backToPayments()" />
+  <div class="unavailable-card">
+    <h2 class="font-display">Payment Details Unavailable</h2>
+    <p>Return to the vendor payments list and select a record to view its details.</p>
+  </div>
+  }
+</section>

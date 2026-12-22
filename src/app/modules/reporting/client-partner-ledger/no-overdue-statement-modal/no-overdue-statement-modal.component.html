@@ -1,0 +1,29 @@
+<div class="confirm-dialog no-overdue-dialog text-center">
+  <div class="d-flex justify-content-end mb-2">
+    <button type="button" class="close-btn" aria-label="Close" (click)="onClose()">
+      <app-icon name="x" [size]="14"></app-icon>
+    </button>
+  </div>
+
+  <div class="confirm-icon confirm-icon--success mx-auto" aria-hidden="true">
+    <app-icon name="check-circle" [size]="28"></app-icon>
+  </div>
+
+  <h3 id="no-overdue-title">No Overdue Entries</h3>
+
+  <p class="confirm-message">There are no overdue entries for the selected partner.</p>
+
+  @if (partnerName) {
+    <div class="overdue-partner-badge justify-content-center">
+      <span class="overdue-partner-badge__icon" aria-hidden="true">
+        <app-icon name="user" [size]="14"></app-icon>
+      </span>
+      <span class="overdue-partner-badge__label">Partner:</span>
+      <span class="overdue-partner-badge__name">{{ partnerName }}</span>
+    </div>
+  }
+
+  <div class="confirm-actions">
+    <button type="button" class="btn-confirm btn-confirm--primary" (click)="onClose()">OK</button>
+  </div>
+</div>

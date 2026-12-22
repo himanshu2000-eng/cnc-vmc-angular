@@ -104,7 +104,7 @@
   transition: all 0.15s ease;
 
   &:hover:not(:disabled) {
-    background: rgba(9, 78, 144, 0.08);
+    background: rgba(6, 59, 234, 0.08);
   }
 
   &:disabled {
@@ -134,14 +134,14 @@
   font-size: 0.875rem;
 
   thead {
-    background: #094e90;
-    border-bottom: 1px solid rgba(9, 78, 144, 0.2);
+    background: #063bea;
+    border-bottom: 1px solid rgba(6, 59, 234, 0.2);
 
     th {
       padding: 0.625rem 0.75rem;
       font-weight: 600;
       color: #ffffff !important;
-      background: #094e90 !important;
+      background: #063bea !important;
       font-size: 0.8125rem;
       letter-spacing: 0.02em;
       white-space: nowrap;

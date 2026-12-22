@@ -21,7 +21,7 @@
 
   &:focus-within {
     border-color: $primary;
-    box-shadow: 0 0 0 3px rgba(9, 78, 144, 0.12);
+    box-shadow: 0 0 0 3px rgba(6, 59, 234, 0.12);
   }
 
   &--bordered {
@@ -84,14 +84,14 @@
   height: 26px;
   border: none;
   border-radius: 50%;
-  background: rgba(9, 78, 144, 0.08);
+  background: rgba(6, 59, 234, 0.08);
   color: $primary;
   cursor: pointer;
   flex-shrink: 0;
   transition: all 0.2s ease;
 
   &:hover {
-    background: rgba(9, 78, 144, 0.15);
+    background: rgba(6, 59, 234, 0.15);
     transform: scale(1.08);
   }
 }
@@ -134,7 +134,7 @@
 
   &:hover,
   &.focused {
-    background: rgba(9, 78, 144, 0.08);
+    background: rgba(6, 59, 234, 0.08);
     color: $primary;
     font-weight: 500;
   }

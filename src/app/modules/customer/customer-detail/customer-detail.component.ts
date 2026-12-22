@@ -8,11 +8,11 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { CommonDropdownOption } from '../../../shared/components/common-dropdown/common-dropdown.component';
 import { CommonHelperService } from '../../../shared/services/common-helper.service';
-import { MobileUserFormData, MobileUserFuelStationRelation, UpdateUserRequest } from '../../users/pages/users-page/users-page.model';
+import { MobileUserFormData, MobileUserIndustryRelation, UpdateUserRequest } from '../../users/pages/users-page/users-page.model';
 import { UsersService } from '../../users/pages/users-page/users-page.service';
 import { CustomerChartOfAccountItem, CustomerDefaultAccountsData } from '../../subscription/subscription.model';
 import { AddEditCustomerComponent } from '../add-edit-customer/add-edit-customer.component';
-import { FuelstationCustomerList, UpdateCustomerDefaultAccountsPayload } from '../customer.model';
+import { IndustryCustomerList, UpdateCustomerDefaultAccountsPayload } from '../customer.model';
 import { CustomerService } from '../customer.service';
 import { ENTITY_LINK_ORIGIN_KEY, EntityLinkOrigin, readEntityLinkOrigin } from '../../../shared/utils/entity-route.util';
 import { LogoDocument } from '../../../shared/components/logo-upload/logo-upload.model';
@@ -64,8 +64,8 @@ export class CustomerDetailComponent implements OnInit {
 
   readonly customer = signal<MobileUserFormData | null>(null);
   readonly isLoading = signal(false);
-  readonly fuelStations = signal<MobileUserFuelStationRelation[]>([]);
-  readonly isFuelStationsLoading = signal(false);
+  readonly industries = signal<MobileUserIndustryRelation[]>([]);
+  readonly isIndustriesLoading = signal(false);
 
   readonly currentCustomerId = signal<number | null>(null);
   readonly customerIds = signal<number[]>([]);
@@ -83,7 +83,7 @@ export class CustomerDetailComponent implements OnInit {
     };
   });
 
-  readonly activeTab = signal<'fuel-stations' | 'chart-of-accounts' | 'reporting'>('fuel-stations');
+  readonly activeTab = signal<'industries' | 'chart-of-accounts' | 'reporting'>('industries');
 
   // Reporting tab signals & form
   readonly isSavingReporting = signal(false);
@@ -100,10 +100,10 @@ export class CustomerDetailComponent implements OnInit {
   readonly reportingWatermarkLogoUrl = signal<string | null>(null);
 
   private readonly reportingColorDefaults: Record<ReportingColorControlName, string> = {
-    reporting_theme_color: '#094E90',
+    reporting_theme_color: '#063bea',
     reporting_label_color: '#0F172A',
     reporting_value_color: '#212529',
-    reporting_table_header_color: '#094E90',
+    reporting_table_header_color: '#063bea',
   };
 
   private initialReportingValues = {
@@ -254,7 +254,7 @@ export class CustomerDetailComponent implements OnInit {
 
       this.currentCustomerId.set(customerId);
       this.loadCustomer(customerId);
-      this.loadFuelStations(customerId);
+      this.loadIndustries(customerId);
       this.loadCustomerDefaultAccounts(customerId);
     });
   }
@@ -345,7 +345,7 @@ export class CustomerDetailComponent implements OnInit {
       type_id: 0,
       type_name: '',
       industry_id: 0,
-      fuel_station_name: '',
+      industry_name: '',
       user_role_id: currentCustomer.user_role_id || 0,
       user_role_name: currentCustomer.user_role_name || '',
       street: currentCustomer.street || '',
@@ -364,7 +364,7 @@ export class CustomerDetailComponent implements OnInit {
       account_payable_id: currentCustomer.account_payable_id,
       account_payable_code: currentCustomer.account_payable_code,
       account_payable_name: currentCustomer.account_payable_name,
-    } as FuelstationCustomerList;
+    } as IndustryCustomerList;
 
     modalRef.result
       .then((saved) => {
@@ -404,33 +404,33 @@ export class CustomerDetailComponent implements OnInit {
     });
   }
 
-  private loadFuelStations(customerId: number): void {
+  private loadIndustries(customerId: number): void {
     const currentUserId = Number(this.authService.currentUser()?.id);
-    this.isFuelStationsLoading.set(true);
-    this.usersService.getMobileUserFuelStationRelations({
+    this.isIndustriesLoading.set(true);
+    this.usersService.getMobileUserIndustryRelations({
       limit: 80,
       mobile_user_id: customerId,
       page: 1,
       user_id: Number.isFinite(currentUserId) && currentUserId > 0 ? currentUserId : customerId,
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response) => {
-        this.isFuelStationsLoading.set(false);
+        this.isIndustriesLoading.set(false);
         if (response.status === false) {
-          this.fuelStations.set([]);
-          this.toastService.error(response.message?.trim() || 'Failed to load fuel stations');
+          this.industries.set([]);
+          this.toastService.error(response.message?.trim() || 'Failed to load industries');
           return;
         }
-        this.fuelStations.set(response.data ?? []);
+        this.industries.set(response.data ?? []);
       },
       error: (error: Error) => {
-        this.isFuelStationsLoading.set(false);
-        this.fuelStations.set([]);
-        this.toastService.error(error.message?.trim() || 'Failed to load fuel stations');
+        this.isIndustriesLoading.set(false);
+        this.industries.set([]);
+        this.toastService.error(error.message?.trim() || 'Failed to load industries');
       },
     });
   }
 
-  setActiveTab(tab: 'fuel-stations' | 'chart-of-accounts' | 'reporting'): void {
+  setActiveTab(tab: 'industries' | 'chart-of-accounts' | 'reporting'): void {
     this.activeTab.set(tab);
   }
 
@@ -519,7 +519,7 @@ export class CustomerDetailComponent implements OnInit {
           this.isChartOfAccountsLoaded.set(isLoaded);
 
           if (!isLoaded && this.activeTab() === 'chart-of-accounts') {
-            this.activeTab.set('fuel-stations');
+            this.activeTab.set('industries');
           }
 
           if (data) {
@@ -548,7 +548,7 @@ export class CustomerDetailComponent implements OnInit {
           this.isAccountsLoading.set(false);
           this.isChartOfAccountsLoaded.set(false);
           if (this.activeTab() === 'chart-of-accounts') {
-            this.activeTab.set('fuel-stations');
+            this.activeTab.set('industries');
           }
         },
       });

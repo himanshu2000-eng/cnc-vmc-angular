@@ -1,0 +1,60 @@
+<div class="data-template-wrapper">
+  <!-- CLEAN TOP BANNER -->
+  <div class="top-template-banner">
+    <div class="template-banner-left">
+      <span class="page-header-icon" aria-hidden="true">
+        <img src="assets/master-data/data-template.png" alt="" class="breadcrumb-icon" />
+      </span>
+      <h1 class="template-header-title">Data Template</h1>
+    </div>
+    <app-history-button
+      [title]="historyConfig().title"
+      [entityTypes]="historyConfig().entityTypes"
+    />
+  </div>
+
+  <div class="workspace-split-container">
+    <!-- LEFT VERTICAL TABS PANEL -->
+    <div class="vertical-tabs-sidebar">
+      @for (sideTab of sideTabs; track sideTab.id) {
+      <button type="button" class="vtab-btn" [class.active]="activeTab() === sideTab.id"
+        (click)="setTab(sideTab.id)">
+        <div class="vtab-left">
+          <img [src]="sideTab.icon" alt="" class="vtab-icon" />
+          <span>{{ sideTab.label }}</span>
+        </div>
+      </button>
+      }
+    </div>
+
+    <!-- RIGHT DATA PANE -->
+    <div class="horizontal-data-pane">
+      @switch (activeTab()) {
+        @case ('tax') {
+          <app-data-template-tax-tab></app-data-template-tax-tab>
+        }
+        @case ('fuel') {
+          <app-data-template-fuel-tab></app-data-template-fuel-tab>
+        }
+        @case ('products') {
+          <app-data-template-products-tab></app-data-template-products-tab>
+        }
+        @case ('shift-types') {
+          <app-data-template-shift-types-tab></app-data-template-shift-types-tab>
+        }
+        @case ('roles') {
+          <app-data-template-roles-tab></app-data-template-roles-tab>
+        }
+        @case ('payment-methods') {
+          <app-data-template-payment-methods-tab></app-data-template-payment-methods-tab>
+        }
+        @case ('chart-of-accounts') {
+          <app-data-template-chart-of-accounts-tab></app-data-template-chart-of-accounts-tab>
+        }
+        @case ('payment-terms') {
+          <app-data-template-payment-terms-tab></app-data-template-payment-terms-tab>
+        }
+      }
+    </div>
+  </div>
+</div>

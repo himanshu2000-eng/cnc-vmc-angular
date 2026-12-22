@@ -26,7 +26,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.3rem 0.75rem 0.3rem 0.45rem;
-  border: 1px solid rgba(9, 78, 144, 0.45);
+  border: 1px solid rgba(6, 59, 234, 0.45);
   border-radius: 6px;
   background: $card;
   color: $primary;
@@ -34,7 +34,7 @@
 
   &:hover:not(:disabled) {
     border-color: $primary;
-    background: rgba(9, 78, 144, 0.06);
+    background: rgba(6, 59, 234, 0.06);
   }
 
   &:focus-visible {
@@ -182,19 +182,19 @@
 
   &.selected {
     opacity: 1;
-    color: var(--brand-blue, #094e90);
+    color: var(--brand-blue, #063bea);
 
     .display-radio-circle {
-      border-color: var(--brand-blue, #094e90);
+      border-color: var(--brand-blue, #063bea);
 
       &::after {
-        background: var(--brand-blue, #094e90);
+        background: var(--brand-blue, #063bea);
       }
     }
 
     .display-radio-text {
       font-weight: 600;
-      color: var(--brand-blue, #094e90);
+      color: var(--brand-blue, #063bea);
     }
   }
 }
@@ -203,7 +203,7 @@
   min-width: 0;
   margin-top: 1.75rem;
   padding: 1.1rem;
-  border: 1px solid rgba(9, 78, 144, 0.18);
+  border: 1px solid rgba(6, 59, 234, 0.18);
   border-radius: 14px;
   background: linear-gradient(135deg, rgba(248, 251, 255, 0.96), $card 60%);
 }
@@ -254,7 +254,7 @@
     gap: 0.25rem;
     padding: 0.75rem;
     border-radius: 9px;
-    background: rgba(9, 78, 144, 0.07);
+    background: rgba(6, 59, 234, 0.07);
   }
 
   span {
@@ -293,7 +293,7 @@
   overflow-x: auto;
   box-sizing: border-box;
   margin-top: 0.6rem;
-  border: 1px solid rgba(9, 78, 144, 0.14);
+  border: 1px solid rgba(6, 59, 234, 0.14);
   border-radius: 9px;
 }
 
@@ -305,7 +305,7 @@
   th,
   td {
     padding: 0.7rem 0.8rem;
-    border-bottom: 1px solid rgba(9, 78, 144, 0.1);
+    border-bottom: 1px solid rgba(6, 59, 234, 0.1);
     color: $foreground;
     font-size: 0.82rem;
     text-align: left;
@@ -313,7 +313,7 @@
   }
 
   th {
-    background: rgba(9, 78, 144, 0.07);
+    background: rgba(6, 59, 234, 0.07);
     color: $primary;
     font-weight: 700;
   }
@@ -360,7 +360,7 @@
 
 .retry-invoices-btn {
   padding: 0 0.65rem;
-  border: 1px solid rgba(9, 78, 144, 0.25);
+  border: 1px solid rgba(6, 59, 234, 0.25);
   background: $card;
   color: $primary;
 }
@@ -378,7 +378,7 @@
 .unavailable-card {
   margin: 1rem;
   padding: 1.5rem;
-  border: 1px solid rgba(9, 78, 144, 0.15);
+  border: 1px solid rgba(6, 59, 234, 0.15);
   border-radius: 8px;
   background: $card;
 

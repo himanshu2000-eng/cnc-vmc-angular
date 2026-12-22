@@ -1,0 +1,197 @@
+.cloakroom-overlay-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  pointer-events: none;
+
+  &.is-dragging {
+    user-select: none;
+
+    .cloakroom-phone-frame__iframe {
+      pointer-events: none;
+    }
+
+    .cloakroom-fab {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    .cloakroom-phone-frame__header {
+      cursor: grabbing;
+    }
+  }
+}
+
+.cloakroom-fab,
+.cloakroom-phone-frame {
+  pointer-events: auto;
+}
+
+.cloakroom-fab {
+  position: fixed;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #ffffff;
+  color: #111b21;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 25px rgba(0, 184, 67, 0.25), 0 4px 12px rgba(15, 23, 42, 0.16);
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(0, 184, 67, 0.34), 0 6px 14px rgba(15, 23, 42, 0.2);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.cloakroom-fab__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.cloakroom-fab__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+}
+
+.cloakroom-phone-frame {
+  position: fixed;
+  width: 390px;
+  max-width: calc(100vw - 32px);
+  height: min(690px, calc(100dvh - 108px));
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.28),
+    0 8px 20px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  &.is-hidden {
+    display: none;
+  }
+}
+
+.cloakroom-phone-frame__header {
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 0 12px 0 14px;
+  background: #0f172a;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cloakroom-phone-frame__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cloakroom-phone-frame__logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.cloakroom-phone-frame__title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cloakroom-phone-frame__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.cloakroom-phone-frame__btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: rgba(248, 250, 252, 0.8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+}
+
+.cloakroom-phone-frame__viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #ffffff;
+}
+
+.cloakroom-phone-frame__loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  z-index: 2;
+}
+
+.cloakroom-phone-frame__iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .cloakroom-overlay-root {
+    display: none !important;
+  }
+}

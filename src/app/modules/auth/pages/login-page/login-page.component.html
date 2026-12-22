@@ -1,0 +1,330 @@
+<div class="login-page">
+  <div class="login-bg-decorations" aria-hidden="true">
+    @for (icon of bgDecorIcons; track $index) {
+    <div class="login-bg-icon-item" [style.top]="icon.top" [style.left]="icon.left" [style.width.px]="icon.size"
+      [style.height.px]="icon.size" [style.transform]="'rotate(' + icon.rotation +'deg)'"
+      [style.opacity]="icon.opacity">
+      <img [src]="icon.src" alt="" />
+    </div>
+    }
+  </div>
+
+  <div class="login-shell" [class.wide-2fa]="showTwoFaUI()">
+    @if (!showTwoFaUI()) {
+    <!-- Default Login Form -->
+    <div class="login-card">
+      <header class="login-hero login-hero--in-card">
+        <a routerLink="/" class="login-brand">
+          <img class="login-brand-logo" src="assets/brand/nexora.png" alt="Nexora ERP" />
+        </a>
+        <h1 class="login-title">Welcome to Nexora ERP</h1>
+        <p class="login-subtitle">
+          Manage industries, billing &amp; reports effortlessly. Please sign in to continue.
+        </p>
+      </header>
+
+      <form [formGroup]="loginForm" (ngSubmit)="submit()" class="login-form" novalidate>
+        <div class="field">
+          <label for="email">Email address</label>
+          <div class="email-field">
+            <input id="email" class="email-input" type="email" placeholder="Enter email address" formControlName="email"
+              autocomplete="email" />
+          </div>
+          @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+          <span class="error">Enter a valid email address</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-field">
+            <input id="password" class="password-input" [type]="isPasswordVisible() ?'text' :'password'"
+              placeholder="Enter password" formControlName="password" autocomplete="current-password" />
+            <button type="button" class="password-toggle"
+              [attr.aria-label]="isPasswordVisible() ?'Hide password' :'Show password'"
+              (click)="togglePasswordVisibility()">
+              @if (isPasswordVisible()) {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M2.1 12.9C4.5 8.1 8 5.5 12 5.5s7.5 2.6 9.9 7.4a1 1 0 0 1 0 .8C19.5 17.9 16 20.5 12 20.5s-7.5-2.6-9.9-7.4a1 1 0 0 1 0-.8Z"
+                  fill="none" stroke="currentColor" stroke-width="1.8" />
+                <circle cx="12" cy="13" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+              } @else {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 3l18 18M10.6 10.6A3 3 0 0 0 12 16a3 3 0 0 0 2.4-4.8M9.9 5.7A10.5 10.5 0 0 1 12 5.5c4 0 7.5 2.6 9.9 7.4a1 1 0 0 1 0 .8 12.6 12.6 0 0 1-3.1 3.6M6.1 6.1A12.7 12.7 0 0 0 2.1 12.9a1 1 0 0 0 0 .8C4.5 17.9 8 20.5 12 20.5c1.1 0 2.2-.2 3.2-.5"
+                  fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              }
+            </button>
+          </div>
+          @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+          <span class="error">Password is required</span>
+          }
+          <div class="forgot-password-row">
+            <a routerLink="/forgot-password" class="forgot-password-link">Forgot password?</a>
+          </div>
+        </div>
+
+        <div class="field turnstile-field">
+          <div id="turnstile-widget"></div>
+        </div>
+
+        <app-button type="submit" variant="primary" size="lg" [fullWidth]="true"
+          [disabled]="isSubmitting() || !turnstileToken()">
+          Login
+        </app-button>
+      </form>
+    </div>
+
+    @if (googleEnabled) {
+    <div class="login-divider" aria-hidden="true">
+      <span>or</span>
+    </div>
+
+    <div class="google-btn-wrapper">
+      <button type="button" class="google-btn" [disabled]="isSubmitting() || !turnstileToken()">
+        <span class="google-btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path fill="#4285F4"
+              d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.4c-.3 1.5-1.1 2.8-2.4 3.7v3.1h3.9c2.3-2.1 3.6-5.2 3.6-8.9z" />
+            <path fill="#34A853"
+              d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3.1c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1C3.4 21.3 7.4 24 12 24z" />
+            <path fill="#FBBC05"
+              d="M5.4 14.3c-.2-.7-.4-1.4-.4-2.3s.1-1.6.4-2.3V6.6H1.4C.5 8.4 0 10.1 0 12s.5 3.6 1.4 5.4l4-3.1z" />
+            <path fill="#EA4335"
+              d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.1 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z" />
+          </svg>
+        </span>
+        Continue with Google
+      </button>
+      <div id="google-btn-container" class="google-btn-overlay"></div>
+    </div>
+    }
+    } @else {
+    <!-- 2FA UI -->
+    <div class="two-fa-card">
+      <header class="login-hero login-hero--in-card">
+        <a routerLink="/" class="login-brand">
+          <img class="login-brand-logo" src="assets/brand/nexora.png" alt="Nexora ERP" />
+        </a>
+        <h1 class="login-title">
+          @if (isTwoFaSetupMode()) {
+          Setup two-factor authentication
+          } @else {
+          Verify two-factor authentication
+          }
+        </h1>
+        <p class="login-subtitle">
+          @if (isTwoFaSetupMode()) {
+          Secure your account with 2FA
+          } @else {
+          Enter your authentication code
+          }
+        </p>
+      </header>
+
+      @if (isTwoFaSetupMode()) {
+      <!-- Setup Mode with instructions from reference -->
+      <div class="two-fa-setup-v2">
+        <!-- Instructions Card -->
+        <div class="authenticator-instructions">
+          <h4 class="instructions-title">Authenticator App Setup</h4>
+          <ul class="instructions-list">
+            <li>
+              <span class="bullet-point">•</span>
+              <div class="bullet-text">
+                <strong>Install an authenticator app on your mobile device</strong>
+                <span class="bullet-subtext">Popular ones include Authy, Google Authenticator or Microsoft
+                  Authenticator.</span>
+              </div>
+            </li>
+            <li>
+              <span class="bullet-point">•</span>
+              <div class="bullet-text">
+                <strong>Look for an"Add an account" button</strong>
+              </div>
+            </li>
+            <li>
+              <span class="bullet-point">•</span>
+              <div class="bullet-text">
+                <strong>When requested to do so, scan the barcode below</strong>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- QR code Section -->
+        <div class="qr-section">
+          @if (isQrCodeLoading()) {
+          <div class="qr-loader-wrapper">
+            <div class="qr-code-spinner"></div>
+            <span class="qr-loader-text">Loading QR code...</span>
+          </div>
+          }
+
+          @if (qrCode()) {
+          <div class="qr-code-wrapper">
+            <div class="qr-code-container">
+              <img [src]="getQrCodeImageUrl(qrCode())" alt="QR code for 2FA Setup" class="qr-code" />
+            </div>
+          </div>
+          }
+
+          <!-- Manual Entry Section -->
+          <div class="manual-entry-section">
+            <p class="manual-entry-label">Can't scan the QR code? Enter this code into your authenticator app instead :
+            </p>
+            <div class="secret-key-wrapper">
+              <span class="secret-key">{{ secretKey() }}</span>
+              <button type="button" class="copy-btn" (click)="copySecretKey()" title="Copy to clipboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verification Codes Section -->
+        <div class="otp-section">
+          <form [formGroup]="otpForm" class="otp-form">
+            <div class="otp-group">
+              <!-- 1. Email OTP -->
+              <div class="otp-field centered">
+                <label for="emailOtp">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <polyline points="22,6 12,13 2,6" />
+                  </svg>
+                  Email OTP
+                </label>
+                <p class="field-description">Enter the six-digit code sent to your email</p>
+                <ng-otp-input [config]="{ allowNumbersOnly: true, length: 6 }"
+                  (onInputChange)="onOtpChange($event,'emailOtp')" formControlName="emailOtp">
+                </ng-otp-input>
+                @if (otpForm.controls.emailOtp.touched && otpForm.controls.emailOtp.invalid) {
+                <span class="error">Please enter a valid 6-digit OTP</span>
+                }
+              </div>
+
+              <!-- 2. Authenticator OTP -->
+              <div class="otp-field centered">
+                <label for="authOtp">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="M12 8v4" />
+                    <path d="M12 16h.01" />
+                  </svg>
+                  Authenticator OTP
+                </label>
+                <p class="field-description">Enter the six-digit code from your authenticator app</p>
+                <ng-otp-input [config]="{ allowNumbersOnly: true, length: 6 }"
+                  (onInputChange)="onOtpChange($event,'authOtp')" formControlName="authOtp">
+                </ng-otp-input>
+                @if (otpForm.controls.authOtp.touched && otpForm.controls.authOtp.invalid) {
+                <span class="error">Please enter a valid 6-digit OTP</span>
+                }
+              </div>
+            </div>
+
+            <div class="timer-section">
+              @if (resendTimer() && resendTimer() !=='Otp expired') {
+              <div class="timer-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span>OTP expires in: {{ resendTimer() }}</span>
+              </div>
+              } @else if (resendTimer() ==='Otp expired') {
+              <div class="timer-badge expired">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <span>OTP expired</span>
+              </div>
+              @if (showResendLink()) {
+              <button type="button" class="resend-btn" (click)="resendOtp()" [disabled]="isSubmitting()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 4v6h6" />
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                </svg>
+                Resend OTP
+              </button>
+              }
+              }
+            </div>
+          </form>
+        </div>
+      </div>
+      } @else {
+      <!-- Verification Mode -->
+      <div class="two-fa-verify">
+        <div class="verify-header">
+          <div class="verify-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M12 8v4" />
+              <path d="M12 16h.01" />
+            </svg>
+          </div>
+          <div class="verify-content">
+            <h5>Two-Factor Authentication</h5>
+            <p>Enter the 6-digit code from your authenticator app to complete login</p>
+          </div>
+        </div>
+
+        <form [formGroup]="verifyOtpForm" (ngSubmit)="verifyfa()" class="otp-form verify-form" novalidate>
+          <div class="otp-field centered">
+            <label for="authOtp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M12 8v4" />
+                <path d="M12 16h.01" />
+              </svg>
+              Authenticator OTP
+            </label>
+            <ng-otp-input [config]="{ allowNumbersOnly: true, length: 6 }" (onInputChange)="onVerifyOtpChange($event)"
+              formControlName="authOtp">
+            </ng-otp-input>
+            @if (verifyOtpForm.controls.authOtp.touched && verifyOtpForm.controls.authOtp.invalid) {
+            <span class="error">Please enter a valid 6-digit OTP</span>
+            }
+          </div>
+        </form>
+      </div>
+      }
+
+      <div class="two-fa-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeTwoFa()" [disabled]="isSubmitting()">
+          Cancel
+        </button>
+        @if (isTwoFaSetupMode()) {
+        <button type="button" class="btn btn-primary" (click)="activefa()"
+          [disabled]="isSubmitting() || otpForm.invalid">
+          @if (isSubmitting()) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          <span>Setup 2FA</span>
+        </button>
+        } @else {
+        <button type="button" class="btn btn-primary" (click)="verifyfa()"
+          [disabled]="isSubmitting() || verifyOtpForm.invalid">
+          @if (isSubmitting()) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          <span>Verify</span>
+        </button>
+        }
+      </div>
+    </div>
+    }
+
+    <p class="login-copyright">© {{ currentYear }} Nexora ERP</p>
+  </div>
+</div>

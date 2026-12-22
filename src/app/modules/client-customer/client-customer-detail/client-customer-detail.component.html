@@ -1,0 +1,154 @@
+<div class="client-customer-detail-page">
+  @if (isLoading() && !customer()) {
+  <div class="details-loader"><app-loader></app-loader></div>
+  } @else if (customer(); as item) {
+  <header class="header-breadcrumb">
+    <app-breadcrumb class="detail-breadcrumb" [label]="origin?.label || 'Customers'" [middle]="origin?.recordLabel"
+      [detail]="item.name" [iconSrc]="origin?.iconSrc || 'assets/customers/customers.png'"
+      (navigate)="backToCustomers()" (middleNavigate)="backToOriginRecord()">
+      <button type="button" breadcrumb-actions class="total-due-button" title="Total due amount">
+        <span class="total-due-button__icon" aria-hidden="true">
+          <app-icon name="indian-rupee" [size]="22"></app-icon>
+        </span>
+        <strong class="total-due-button__amount">{{ formatAmount(item.total_due_amount) }}</strong>
+        <span class="total-due-button__label">Total Due</span>
+      </button>
+      <div breadcrumb-actions class="operation-navigation" aria-label="Customer navigation">
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigatePrevious()"
+          (click)="onPreviousCustomer()" aria-label="Open previous customer" title="Previous customer">
+          <app-icon name="chevron-left" [size]="16"></app-icon>
+        </button>
+        <button type="button" class="operation-navigation-btn" [disabled]="!canNavigateNext()"
+          (click)="onNextCustomer()" aria-label="Open next customer" title="Next customer">
+          <app-icon name="chevron-right" [size]="16"></app-icon>
+        </button>
+      </div>
+    </app-breadcrumb>
+  </header>
+
+  <div class="status-actions" aria-label="Customer actions">
+    @if (canManageCustomers()) {
+    <button type="button" class="status-action" (click)="openEditCustomer()" [disabled]="isLoading()"
+      aria-label="Edit customer">
+      <app-icon name="pencil" [size]="15"></app-icon>
+      <span>Edit</span>
+    </button>
+    }
+    @if (canInviteToChat() && isStationEnabled() && item.email) {
+      @if (!item.is_cloakroom_invited) {
+      <button type="button" class="status-action" (click)="inviteToCloakroom()"
+        [disabled]="isLoading() || isInvitingCloakroom()" aria-label="Invite to Chat">
+        <app-icon name="mail" [size]="15"></app-icon>
+        <span>{{ isInvitingCloakroom() ? 'Inviting...' : 'Invite to Chat' }}</span>
+      </button>
+      } @else {
+      <button type="button" class="status-action" (click)="toggleChatActive()"
+        [disabled]="isLoading() || isTogglingChatActive()"
+        [attr.aria-label]="isChatActive() ? 'Deactivate Chat Access' : 'Activate Chat Access'">
+        <app-icon [name]="isChatActive() ? 'toggle-right' : 'toggle-left'" [size]="15"></app-icon>
+        <span>{{ isTogglingChatActive() ? 'Updating...' : (isChatActive() ? 'Chat: Active' : 'Chat: Deactive') }}</span>
+      </button>
+      <button type="button" class="status-action status-action--danger" (click)="removeFromCloakroom()"
+        [disabled]="isLoading() || isRemovingCloakroom()" aria-label="Remove from Chat">
+        <app-icon name="x" [size]="15"></app-icon>
+        <span>{{ isRemovingCloakroom() ? 'Removing...' : 'Remove from Chat' }}</span>
+      </button>
+      }
+    }
+    @if (canManagePartnerLedger()) {
+    <button type="button" class="status-action status-action--ledger" (click)="openPartnerLedger()"
+      aria-label="Open partner ledger">
+      <app-icon name="book-open-check" [size]="17"></app-icon>
+      <span>Partner Ledger</span>
+    </button>
+    }
+  </div>
+
+  <main class="record-content">
+    <section class="customer-hero">
+      @if (item.image_url) {
+      <img class="customer-avatar list-company-image" [src]="item.image_url" [alt]="item.name || 'Customer'" />
+      } @else {
+      <img class="customer-avatar list-company-image" src="assets/users/user-dummy.png"
+        [alt]="item.name || 'Customer'" />
+      }
+      <div>
+        <div class="customer-hero__title-row">
+          <h1 class="font-display">{{ item.name || 'Customer' }}</h1>
+        </div>
+      </div>
+    </section>
+
+    <section class="details-grid" aria-label="Customer details">
+      <article class="details-card">
+        <h2>Contact Information</h2>
+        <dl>
+          <div>
+            <dt>Email</dt>
+            <dd>{{ item.email || '-' }}</dd>
+          </div>
+          <div>
+            <dt>Mobile</dt>
+            <dd>{{ item.mobile_number || '-' }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="details-card">
+        <h2>Address</h2>
+        <dl>
+          <div>
+            <dt>Street</dt>
+            <dd>{{ item.street || '-' }}</dd>
+          </div>
+          <div>
+            <dt>State</dt>
+            <dd>{{ item.state_name || item.state || '-' }}</dd>
+          </div>
+          <div>
+            <dt>City</dt>
+            <dd>{{ item.city_name || item.city || '-' }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="details-card">
+        <h2>Credit & Account</h2>
+        <dl>
+          <div>
+            <dt>Default customer</dt>
+            <dd>
+              <app-badge [variant]="item.is_default_customer ? 'success' : 'outline'">
+                {{ item.is_default_customer ? 'Yes' : 'No' }}
+              </app-badge>
+            </dd>
+          </div>
+          <div>
+            <dt>Apply credit</dt>
+            <dd>{{ item.apply_credit ? 'Yes' : 'No' }}</dd>
+          </div>
+          <div>
+            <dt>Credit limit</dt>
+            <dd>{{ item.apply_credit ? formatAmount(item.credit_limit) : '-' }}</dd>
+          </div>
+          <div>
+            <dt>Receivable Account</dt>
+            <dd>{{ formatAccount(item.account_receivable_code, item.account_receivable_name) }}</dd>
+          </div>
+          <div>
+            <dt>Payable Account</dt>
+            <dd>{{ formatAccount(item.account_payable_code, item.account_payable_name) }}</dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+  </main>
+  } @else {
+  <app-breadcrumb class="header-breadcrumb" label="Customers" [iconSrc]="'assets/customers/customers.png'" iconAlt=""
+    backAriaLabel="Go to customers list" (navigate)="backToCustomers()" />
+  <section class="unavailable-card">
+    <h1 class="font-display">Customer Unavailable</h1>
+    <p>The requested customer could not be loaded.</p>
+  </section>
+  }
+</div>

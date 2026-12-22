@@ -1,0 +1,57 @@
+@if (canShowIcon()) {
+<div class="cloakroom-overlay-root" [class.is-dragging]="isDragging()">
+  @if (hasMountedIframe()) {
+  <section #phoneFrame class="cloakroom-phone-frame" [class.is-hidden]="!isOpen()"
+    [style.left.px]="framePosition().left" [style.top.px]="framePosition().top"
+    [attr.aria-hidden]="!isOpen()" role="dialog" aria-label="Cloakroom Chat">
+    <header class="cloakroom-phone-frame__header" (pointerdown)="onHeaderPointerDown($event)">
+      <div class="cloakroom-phone-frame__brand">
+        <span class="cloakroom-phone-frame__logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+            <path d="M12 2.5C6.75 2.5 2.5 6.4 2.5 11.2c0 2.58 1.24 4.9 3.22 6.5L4.7 21.3a.6.6 0 0 0 .84.68l3.77-1.78c.86.24 1.76.37 2.69.37 5.25 0 9.5-3.9 9.5-8.7S17.25 2.5 12 2.5Z" fill="#00b843"/>
+            <path d="M8.5 11.2a1.25 1.25 0 1 0 0 .01M12 11.2a1.25 1.25 0 1 0 0 .01M15.5 11.2a1.25 1.25 0 1 0 0 .01" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="cloakroom-phone-frame__title" [title]="workspaceTitle()">{{ workspaceTitle() }}</span>
+      </div>
+      <div class="cloakroom-phone-frame__actions">
+        <button type="button" class="cloakroom-phone-frame__btn" (click)="reloadIframe()"
+          aria-label="Reload Cloakroom" title="Reload Cloakroom">
+          <app-icon name="refresh-cw" [size]="15"></app-icon>
+        </button>
+        <button type="button" class="cloakroom-phone-frame__btn" (click)="closeOverlay()"
+          aria-label="Minimize Cloakroom" title="Close">
+          <app-icon name="x" [size]="17"></app-icon>
+        </button>
+      </div>
+    </header>
+
+    <div class="cloakroom-phone-frame__viewport">
+      @if (!isIframeReady()) {
+      <div class="cloakroom-phone-frame__loader">
+        <app-loader [centered]="true"></app-loader>
+      </div>
+      }
+      @if (iframeSafeUrl(); as safeUrl) {
+      <iframe #cloakroomIframe class="cloakroom-phone-frame__iframe" [src]="safeUrl"
+        title="Cloakroom Workspace"
+        allow="camera; microphone; display-capture; clipboard-read; clipboard-write">
+      </iframe>
+      }
+    </div>
+  </section>
+  }
+
+  <button type="button" class="cloakroom-fab"
+    [style.left.px]="fabPosition().left" [style.top.px]="fabPosition().top"
+    (pointerdown)="onFabPointerDown($event)" (click)="onFabClick()"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-label]="isOpen() ? 'Close Cloakroom' : 'Open Cloakroom'"
+    title="Cloakroom">
+    <img src="assets/cloakroom-app-icon.png" alt="Cloakroom" class="cloakroom-fab__icon" />
+    @if (unreadBadgeText(); as badge) {
+    <span class="cloakroom-fab__badge">{{ badge }}</span>
+    }
+  </button>
+</div>
+}

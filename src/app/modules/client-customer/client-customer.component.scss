@@ -1,0 +1,50 @@
+@use '../../../styles/variables' as *;
+
+.client-customer-header {
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+}
+
+.client-customer-title {
+  min-width: 0;
+
+  h2 {
+    @media (max-width: 480px) {
+      font-size: 1.25rem;
+    }
+  }
+}
+
+.client-customer-controls {
+  @media (max-width: 640px) {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+
+    app-search-bar {
+      width: 100%;
+    }
+
+    .create-btn {
+      width: 100%;
+      justify-content: center;
+      margin-left: 0 !important;
+      min-height: 40px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .client-customer-table {
+    min-width: 780px;
+
+    th,
+    td {
+      white-space: nowrap;
+    }
+  }
+}

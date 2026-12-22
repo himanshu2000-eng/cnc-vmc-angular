@@ -1,0 +1,177 @@
+@use '../../../../../styles/variables' as *;
+@use '../overdue-partner-badge' as *;
+
+:host {
+  display: block;
+}
+
+.confirm-dialog.overdue-adjustment-dialog {
+  max-width: 470px;
+}
+
+.overdue-adjustment-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.overdue-adjustment-groups {
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.overdue-adjustment-section {
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: 10px;
+  background: $card;
+
+  & + & {
+    margin-top: 12px;
+  }
+}
+
+.overdue-adjustment-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid $border;
+  background: $slate-50;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: $primary;
+}
+
+.overdue-adjustment-section__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.overdue-adjustment-section__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: $primary;
+}
+
+.overdue-adjustment-section__total {
+  color: $primary;
+  white-space: nowrap;
+}
+
+.overdue-adjustment-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+
+  & + & {
+    border-top: 1px solid $border;
+  }
+}
+
+.overdue-adjustment-row__name {
+  color: $foreground;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.overdue-adjustment-row__amount {
+  color: $foreground;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.overdue-adjustment-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.overdue-adjustment-warning__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  color: #92400e;
+}
+
+.overdue-adjustment-warning__message {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+
+  strong {
+    color: #92400e;
+    font-weight: 700;
+  }
+}
+
+.overdue-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0;
+  margin-bottom: 0.85rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid $border;
+  border-radius: 10px;
+  background: $slate-50;
+}
+
+.overdue-summary__label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $foreground;
+}
+
+.overdue-summary__count {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: $muted-foreground;
+}
+
+.overdue-summary__amount {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: $destructive;
+  white-space: nowrap;
+}
+
+.overdue-adjustment-heading {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: $primary;
+}
+
+@media (max-width: 480px) {
+  .confirm-dialog.overdue-adjustment-dialog {
+    max-width: 100%;
+  }
+
+  .overdue-adjustment-groups {
+    max-height: 220px;
+  }
+}

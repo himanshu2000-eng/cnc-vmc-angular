@@ -1,0 +1,96 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="split-by-amount-modal-title">
+  <!-- Header -->
+  <div class="modal-header">
+    <div class="header-left">
+      <div class="header-icon-box">
+        <app-icon name="layers" [size]="20"></app-icon>
+      </div>
+      <div>
+        <h3 id="split-by-amount-modal-title">Split By Amount</h3>
+        <p class="header-sub">Split invoice into multiple smaller invoices</p>
+      </div>
+    </div>
+    <button
+      type="button"
+      class="close-btn"
+      (click)="cancel()"
+      [disabled]="isSplitting()"
+      aria-label="Close"
+    >
+      <app-icon name="x" [size]="20"></app-icon>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="modal-body-scroll">
+    <!-- Total invoice amount (Read only) -->
+    <div class="field">
+      <label for="modal-split-total-amount">Total invoice amount</label>
+      <div class="input-with-icon readonly-wrap">
+        <span class="field-icon"><app-icon name="indian-rupee" [size]="18"></app-icon></span>
+        <input
+          id="modal-split-total-amount"
+          type="text"
+          [value]="(resolvedTotalAmount() | number:'1.2-2') || '0.00'"
+          readonly
+          tabindex="-1"
+          class="readonly-input"
+        />
+      </div>
+    </div>
+
+    <!-- Split of amount input field -->
+    <div class="field">
+      <label for="modal-split-amount-input">
+        Split of amount <span class="req">*</span>
+      </label>
+      <div class="input-with-icon" [class.is-invalid]="isInvalid()">
+        <span class="field-icon"><app-icon name="indian-rupee" [size]="18"></app-icon></span>
+        <input
+          id="modal-split-amount-input"
+          type="number"
+          min="1"
+          step="any"
+          [value]="splitAmountInput() ?? ''"
+          (input)="onSplitInputChange($event)"
+          placeholder="e.g. 5000"
+          [disabled]="isSplitting()"
+        />
+      </div>
+      @if (splitAmountInput() !== null) {
+        @if (hasSplitError()) {
+          <span class="field-error">{{ splitErrorMessage() }}</span>
+        } @else {
+          <p class="split-hint-text">
+            Splitting by <strong>₹{{ (calculatedSplitAmount() || 0) | number:'1.2-2' }}</strong> will create <strong>{{ calculatedSplitsCount() }}</strong> invoices.
+          </p>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Footer with full width side-by-side buttons -->
+  <div class="modal-footer">
+    <button
+      type="button"
+      class="cancel-btn"
+      (click)="cancel()"
+      [disabled]="isSplitting()"
+    >
+      Cancel
+    </button>
+    <button
+      type="button"
+      class="submit-btn"
+      (click)="executeSplit()"
+      [disabled]="isSplitting() || hasSplitError()"
+    >
+      @if (isSplitting()) {
+        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+        <span>Splitting...</span>
+      } @else {
+        <span>Split</span>
+      }
+    </button>
+  </div>
+</div>

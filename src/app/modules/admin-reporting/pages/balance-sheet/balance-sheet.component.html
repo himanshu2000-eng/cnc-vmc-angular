@@ -52,7 +52,7 @@
         @if (isClientMode()) {
         <div class="bs-control-group bs-control-group--station">
           <label>Industry</label>
-          <app-common-multi-dropdown id="bs-fuel-station-filter" placeholder="Select Industry"
+          <app-common-multi-dropdown id="bs-industry-filter" placeholder="Select Industry"
             emptyMessage="No fuel stations available" [loading]="isStationLoading()"
             [options]="stationOptions()" [showSelectedAsTags]="true" [ngModel]="selectedStationIds()"
             (ngModelChange)="onStationFilterChange($event)" />

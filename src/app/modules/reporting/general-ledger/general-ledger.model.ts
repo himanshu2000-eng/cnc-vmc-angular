@@ -25,7 +25,7 @@ export interface GeneralLedgerScope {
   company_id?: number | null;
   company_name?: string | null;
   industry_ids?: number[] | null;
-  fuel_station_names?: string[] | null;
+  industry_names?: string[] | null;
   [key: string]: unknown;
 }
 
@@ -93,7 +93,7 @@ export interface GeneralLedgerReportData {
   scope: GeneralLedgerScope | string;
   /** Display context is returned at the data root by the backend. */
   company_name?: string | null;
-  fuel_station_names?: string[] | null;
+  industry_names?: string[] | null;
   currency: GeneralLedgerCurrency;
   accounts: GeneralLedgerAccountRow[];
   totals: GeneralLedgerTotals;

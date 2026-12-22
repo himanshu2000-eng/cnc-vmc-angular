@@ -9,12 +9,12 @@ import {
   CreateUserInput,
   CreateUserRequest,
   CreateUserResponse,
-  CreateMobileUserFuelStationRelationRequest,
-  CreateMobileUserFuelStationRelationResponse,
-  DeleteMobileUserFuelStationRelationResponse,
-  DeleteFuelstationUserResponse,
-  GetMobileUserFuelStationRelationsRequest,
-  GetMobileUserFuelStationRelationsResponse,
+  CreateMobileUserIndustryRelationRequest,
+  CreateMobileUserIndustryRelationResponse,
+  DeleteMobileUserIndustryRelationResponse,
+  DeleteIndustryUserResponse,
+  GetMobileUserIndustryRelationsRequest,
+  GetMobileUserIndustryRelationsResponse,
   GetMobileUserFormResponse,
   GetUserListRequest,
   GetUserListResponse,
@@ -45,29 +45,29 @@ export class UsersService {
     return this.http.get<GetMobileUserFormResponse>(`${environment.endpointUrl}get-mobile-user-form/${recordId}`);
   }
 
-  getMobileUserFuelStationRelations(
-    data: GetMobileUserFuelStationRelationsRequest,
-  ): Observable<GetMobileUserFuelStationRelationsResponse> {
-    return this.http.post<GetMobileUserFuelStationRelationsResponse>(
-      `${environment.endpointUrl}get-mobile-users-fuel-station-rel-list`,
+  getMobileUserIndustryRelations(
+    data: GetMobileUserIndustryRelationsRequest,
+  ): Observable<GetMobileUserIndustryRelationsResponse> {
+    return this.http.post<GetMobileUserIndustryRelationsResponse>(
+      `${environment.endpointUrl}get-mobile-users-industry-rel-list`,
       data,
     );
   }
 
-  createMobileUserFuelStationRelation(
-    data: CreateMobileUserFuelStationRelationRequest,
-  ): Observable<CreateMobileUserFuelStationRelationResponse> {
-    return this.http.post<CreateMobileUserFuelStationRelationResponse>(
-      `${environment.endpointUrl}create-mobile-users-fuel-station-rel`,
+  createMobileUserIndustryRelation(
+    data: CreateMobileUserIndustryRelationRequest,
+  ): Observable<CreateMobileUserIndustryRelationResponse> {
+    return this.http.post<CreateMobileUserIndustryRelationResponse>(
+      `${environment.endpointUrl}create-mobile-users-industry-rel`,
       data,
     );
   }
 
-  deleteMobileUserFuelStationRelation(
+  deleteMobileUserIndustryRelation(
     recordId: number,
-  ): Observable<DeleteMobileUserFuelStationRelationResponse> {
-    return this.http.get<DeleteMobileUserFuelStationRelationResponse>(
-      `${environment.endpointUrl}delete-mobile-users-fuel-station-rel/${recordId}`,
+  ): Observable<DeleteMobileUserIndustryRelationResponse> {
+    return this.http.get<DeleteMobileUserIndustryRelationResponse>(
+      `${environment.endpointUrl}delete-mobile-users-industry-rel/${recordId}`,
     );
   }
 
@@ -77,7 +77,7 @@ export class UsersService {
       name: data.name.trim(),
       email: data.email.trim(),
       mobile_number: data.mobile_number?.trim() || '',
-      industry_id: data.industry_id ?? this.authService.getStoredFuelStationId(),
+      industry_id: data.industry_id ?? this.authService.getStoredIndustryId(),
       user_role_id: data.user_role_id || null,
       street: data.street?.trim() || '',
       city_id: data.city_id || null,
@@ -117,8 +117,8 @@ export class UsersService {
     );
   }
 
-  deleteUser(id: number): Observable<DeleteFuelstationUserResponse> {
-    return this.http.get<DeleteFuelstationUserResponse>(`${environment.endpointUrl}delete-user/${id}`);
+  deleteUser(id: number): Observable<DeleteIndustryUserResponse> {
+    return this.http.get<DeleteIndustryUserResponse>(`${environment.endpointUrl}delete-user/${id}`);
   }
 
   getAllStates(): Observable<GetAllStatesResponse> {

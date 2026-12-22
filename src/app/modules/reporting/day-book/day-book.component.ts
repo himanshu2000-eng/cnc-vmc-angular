@@ -49,11 +49,11 @@ export class DayBookComponent implements OnInit {
     this.mode = this.route.snapshot.data['mode'] === 'admin' ? 'admin' : 'client';
     this.setDefaultPeriod();
     if (this.mode === 'client') {
-      const activeStationId = Number(this.topbar.fuelStationId() ?? 0);
+      const activeStationId = Number(this.topbar.industryId() ?? 0);
       if (Number.isSafeInteger(activeStationId) && activeStationId > 0) {
         this.filters.industry_id = activeStationId;
       }
-      this.topbar.fuelStationChanged$
+      this.topbar.industryChanged$
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((stationId) => {
           const nextStationId = Number(stationId);

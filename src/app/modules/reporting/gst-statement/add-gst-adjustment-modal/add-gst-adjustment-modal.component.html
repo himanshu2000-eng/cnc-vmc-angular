@@ -1,0 +1,67 @@
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="add-gst-adjustment-title">
+  <div class="modal-header">
+    <h3 id="add-gst-adjustment-title">Add Adjustment</h3>
+    <button type="button" class="close-btn" (click)="cancel()" [disabled]="isSubmitting()" aria-label="Close">
+      <app-icon name="x" [size]="22" />
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" novalidate>
+    <div class="modal-form-scroll">
+      <div class="field">
+        <label for="gst-adjustment-date">Date <span class="text-danger">*</span></label>
+        <input id="gst-adjustment-date" type="date" class="form-control" formControlName="date"
+          [class.is-invalid]="form.controls.date.touched && form.controls.date.invalid" />
+        @if (form.controls.date.touched && form.controls.date.invalid) {
+        <span class="field-error">Date is required.</span>
+        }
+      </div>
+
+      <div class="field mt-3">
+        <label for="gst-adjustment-amount">Amount <span class="text-danger">*</span></label>
+        <div class="input-with-icon" [class.is-invalid]="form.controls.amount.touched && form.controls.amount.invalid">
+          <span class="field-icon"><app-icon name="indian-rupee" [size]="18" /></span>
+          <input id="gst-adjustment-amount" type="number" min="0.01" step="0.01" formControlName="amount"
+            placeholder="Enter adjustment amount" />
+        </div>
+        @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <span class="field-error">Enter a valid amount greater than 0.</span>
+        }
+      </div>
+
+      <app-common-dropdown class="d-block mt-3" id="gst-adjustment-payment-method" label="Payment method"
+        placeholder="Select payment method" emptyMessage="No payment methods available"
+        retryLabel="Failed to load payment methods - retry" [required]="true"
+        [options]="paymentTypeOptions()" [loading]="isPaymentTypesLoading()"
+        [loadFailed]="paymentTypesLoadFailed()" [selectedLabel]="selectedPaymentTypeLabel"
+        [invalid]="form.controls.payment_type_id.touched && form.controls.payment_type_id.invalid"
+        [errorMessage]="form.controls.payment_type_id.touched && form.controls.payment_type_id.invalid ? 'Payment method is required' : ''"
+        formControlName="payment_type_id" (retry)="loadPaymentTypes()" />
+
+      <div class="field mt-3">
+        <label for="gst-adjustment-reference">Reference <span class="text-danger">*</span></label>
+        <input id="gst-adjustment-reference" type="text" class="form-control" formControlName="reference"
+          placeholder="Enter reference"
+          [class.is-invalid]="form.controls.reference.touched && form.controls.reference.invalid" />
+        @if (form.controls.reference.touched && form.controls.reference.invalid) {
+        <span class="field-error">Reference is required.</span>
+        }
+      </div>
+
+      <div class="field mt-3">
+        <label for="gst-adjustment-remarks">Remarks</label>
+        <input id="gst-adjustment-remarks" type="text" class="form-control" formControlName="remarks"
+          placeholder="Enter remarks (optional)" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="credit-btn" (click)="submit('credit')" [disabled]="isSubmitting() || form.invalid">
+        {{ submittingType() === 'credit' ? 'Processing...' : 'Credit' }}
+      </button>
+      <button type="button" class="debit-btn" (click)="submit('debit')" [disabled]="isSubmitting() || form.invalid">
+        {{ submittingType() === 'debit' ? 'Processing...' : 'Debit' }}
+      </button>
+    </div>
+  </form>
+</div>

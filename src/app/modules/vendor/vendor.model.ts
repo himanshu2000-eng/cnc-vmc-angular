@@ -22,7 +22,7 @@ export interface VendorListItem {
   city_name?: string | null;
   city_id_name?: string | null;
   industry_id?: number | null;
-  fuel_station_name?: string | null;
+  industry_name?: string | null;
   state?: string | null;
   image_url?: string | null;
   account_receivable_id?: number | null;
@@ -104,7 +104,7 @@ export interface VendorDropdownItem {
   email?: string | null;
   mobile_number?: string | null;
   industry_id?: number | null;
-  fuel_station_name?: string | null;
+  industry_name?: string | null;
   is_fuel_vendor?: boolean | null;
   type_name?: string | null;
 }

@@ -1,0 +1,11 @@
+@use '../../../../../modules/master-data/pages/data-template/tabs/data-template-tab' as *;
+
+.list-actions-wrapper {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 34px);
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  width: 76px;
+  margin: 0 auto;
+}

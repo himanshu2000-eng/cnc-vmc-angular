@@ -1,0 +1,178 @@
+<section class="journal-entry-detail-page">
+  @if (isLoading() && !transfer()) {
+    <div class="details-loader"><app-loader [centered]="true"></app-loader></div>
+  } @else if (transfer(); as item) {
+    <header class="header-breadcrumb">
+      <app-breadcrumb [showHistory]="false"
+        label="Internal Transfers"
+        [detail]="item.name || ('Transfer #' + item.id)"
+        iconSrc="assets/configuration/payment-type (2).png"
+        backAriaLabel="Back to internal transfers"
+        (navigate)="goBack()"
+      >
+        <div breadcrumb-actions class="operation-navigation">
+          <app-history-button />
+        </div>
+      </app-breadcrumb>
+    </header>
+
+    <div class="payment-details-content">
+      <div class="status-actions" aria-label="Transfer actions">
+        @if (isDraft(item.state)) {
+          <button
+            type="button"
+            class="status-action"
+            (click)="openEditModal()"
+            [disabled]="isLoading() || isActionLoading()"
+            aria-label="Edit transfer"
+          >
+            <app-icon name="pencil" [size]="15"></app-icon>
+            <span>Edit</span>
+          </button>
+          <button
+            type="button"
+            class="status-action"
+            (click)="confirmTransfer()"
+            [disabled]="isLoading() || isActionLoading()"
+            aria-label="Confirm transfer"
+          >
+            <app-icon name="check" [size]="15"></app-icon>
+            <span>{{ isConfirming() ? 'Confirming...' : 'Confirm' }}</span>
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="status-action"
+            (click)="resetToDraft()"
+            [disabled]="isLoading() || isActionLoading()"
+            aria-label="Reset to draft"
+          >
+            <app-icon name="refresh-cw" [size]="15"></app-icon>
+            <span>{{ isResettingToDraft() ? 'Resetting...' : 'Reset to Draft' }}</span>
+          </button>
+        }
+      </div>
+
+      @if (item.state) {
+        <div class="bill-status-ribbon-wrapper">
+          <div
+            class="invoice-status-ribbon"
+            [class]="'invoice-status-ribbon invoice-status-ribbon--' + getStatusTone(item.state)"
+            role="status"
+            [attr.aria-label]="'Status: ' + getStateLabel(item.state)"
+          >
+            {{ getStateLabel(item.state) }}
+          </div>
+        </div>
+      }
+
+      <main class="record-content">
+        <section class="record-header">
+          <h1 class="font-display">{{ item.name || 'Internal Transfer' }}</h1>
+        </section>
+
+        <div class="record-information" aria-label="Transfer information">
+          <div class="information-column">
+            <div class="information-item">
+              <div class="information-label">From</div>
+              <div class="information-value">{{ item.from_payment_type_name || '-' }}</div>
+            </div>
+            <div class="information-item">
+              <div class="information-label">To</div>
+              <div class="information-value">{{ item.to_payment_type_name || '-' }}</div>
+            </div>
+            <div class="information-item">
+              <div class="information-label">Date</div>
+              <div class="information-value">
+                {{ (item.date | localDateTime: 'd MMM, yyyy') || '-' }}
+              </div>
+            </div>
+          </div>
+
+          <div class="information-column">
+            <div class="information-item">
+              <div class="information-label">Amount</div>
+              <div class="information-value">{{ formatAmount(item.amount) }}</div>
+            </div>
+            <div class="information-item">
+              <div class="information-label">Narration</div>
+              <div class="information-value">{{ item.narration || '-' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <section aria-labelledby="journal-items-tab">
+          <div class="items-header">
+            <div class="detail-tabs" role="tablist" aria-label="Internal transfer details">
+              <button
+                type="button"
+                class="tab-label is-active tab-label--active"
+                id="journal-items-tab"
+                role="tab"
+                aria-selected="true"
+              >
+                Journal Items
+              </button>
+            </div>
+          </div>
+
+          <div class="items-section">
+            @if (item.journal_items?.length) {
+              <div class="lines-table-wrap">
+                <table class="lines-table lines-table--journal" aria-label="Journal items">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th class="text-start">Account</th>
+                      <th class="text-start">Description</th>
+                      <th class="text-end">Debit</th>
+                      <th class="text-end">Credit</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (jItem of item.journal_items; track jItem.id ?? $index; let index = $index) {
+                      <tr>
+                        <td>{{ index + 1 }}</td>
+                        <td class="text-start">
+                          <span class="journal-account-name">
+                            {{
+                              jItem.account_code
+                                ? jItem.account_code + ' - ' + (jItem.account_name || '')
+                                : jItem.account_name || '-'
+                            }}
+                          </span>
+                        </td>
+                        <td class="text-start">{{ jItem.description || jItem.name || '-' }}</td>
+                        <td class="text-end journal-amount-debit">{{ formatAmount(jItem.debit) }}</td>
+                        <td class="text-end journal-amount-credit">{{ formatAmount(jItem.credit) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    <tr class="journal-total-row">
+                      <td colspan="3" class="text-end fw-bold">Total:</td>
+                      <td class="text-end fw-bold">{{ formatAmount(getTotalDebit()) }}</td>
+                      <td class="text-end fw-bold">{{ formatAmount(getTotalCredit()) }}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            } @else {
+              <p class="empty-lines">No journal items available.</p>
+            }
+          </div>
+        </section>
+      </main>
+    </div>
+  } @else {
+    <app-breadcrumb
+      label="Internal Transfers"
+      backAriaLabel="Back to internal transfers"
+      (navigate)="goBack()"
+    />
+    <div class="unavailable-card">
+      <h2 class="font-display">Transfer Details Unavailable</h2>
+      <p>Return to the Internal Transfers list and select a record to view its details.</p>
+    </div>
+  }
+</section>

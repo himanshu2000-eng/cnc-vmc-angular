@@ -1,0 +1,68 @@
+<div class="pane-content">
+  <div class="pane-title-header">
+    <div class="pane-title-left">
+      <img src="assets/configuration/shift.png" alt="" class="tab-header-icon" />
+      <span>Shift Types</span>
+    </div>
+
+    <div class="pane-title-right">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search shift types" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (searchSubmit)="onSearchSubmit($event)" (clearClick)="onSearchClear()" />
+      <button type="button" class="create-btn" (click)="addUpdateShiftType()" aria-label="Add shift type">
+        <app-icon name="plus" [size]="18"></app-icon>
+        <span>Add Shift Type</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="shift-types-list">
+    <div class="table-wrap">
+      <div class="table-scroll-wrap">
+        <table class="data-table" aria-label="Shift types list table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Name</th>
+              <th scope="col">Start time</th>
+              <th scope="col">End time</th>
+              <th scope="col" class="list-actions-head">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (filteredShiftTypes().length === 0) {
+            <tr>
+              <td class="empty-text" colspan="5">
+                {{ appliedSearch().trim() ? 'No shift types match your search.' : 'No shift types configured yet.' }}
+              </td>
+            </tr>
+            } @else {
+            @for (shiftType of filteredShiftTypes(); track shiftType.id; let rowIndex = $index) {
+            <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+              <td class="list-number-cell">
+                {{ rowIndex + 1 }}
+              </td>
+              <td class="list-primary-cell">{{ shiftType.name }}</td>
+              <td class="list-secondary-cell">{{ formatShiftTime(shiftType.start_time) }}</td>
+              <td class="list-secondary-cell">{{ formatShiftTime(shiftType.end_time) }}</td>
+              <td class="list-actions-cell">
+                <div class="list-actions-wrapper">
+                  <button type="button" class="list-edit-btn" (click)="addUpdateShiftType(shiftType)"
+                    [attr.aria-label]="'Edit ' + shiftType.name">
+                    <app-icon name="pencil" [size]="15"></app-icon>
+                  </button>
+                  <button type="button" class="list-delete-btn" (click)="openDeleteConfirm(shiftType)"
+                    [attr.aria-label]="'Delete ' + shiftType.name">
+                    <app-icon name="trash-2" [size]="15"></app-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

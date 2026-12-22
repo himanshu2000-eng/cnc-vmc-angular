@@ -128,8 +128,8 @@
           <span class="audit-panel-badge" [attr.data-panel]="entry.panel_type">
             {{ entry.panel_type === 'admin' ? (viewerPanel() === 'client' ? 'System admin' : 'Admin') : 'Client' }}
           </span>
-          @if (isAdmin() && entry.fuel_station_name) {
-          <span class="audit-fs-tag">{{ entry.fuel_station_name }}</span>
+          @if (isAdmin() && entry.industry_name) {
+          <span class="audit-fs-tag">{{ entry.industry_name }}</span>
           }
         </div>
       </div>

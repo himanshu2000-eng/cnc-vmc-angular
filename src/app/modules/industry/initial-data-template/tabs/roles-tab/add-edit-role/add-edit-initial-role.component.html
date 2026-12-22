@@ -1,0 +1,166 @@
+<section class="add-edit-client-role-page">
+  @if (isLoading() && groups().length === 0) {
+  <div class="loader-wrap"><app-loader [centered]="true"></app-loader></div>
+  } @else {
+  <div class="roles-top-bar">
+    <button type="button" class="back-btn" (click)="navigateBackToRoles()" aria-label="Back to roles" title="Back to roles">
+      <app-icon name="arrow-left" [size]="20"></app-icon>
+    </button>
+    <h1 class="page-title">{{ isReadOnly() ? 'Role Details' : (isEditMode ? 'Edit Role' : 'Create Role') }}</h1>
+  </div>
+
+  <div class="role-form-header">
+    <div class="name-field-group">
+      <label for="role-name" class="name-label">Name <span class="req">*</span></label>
+      <div class="name-input-wrapper">
+        <input id="role-name" type="text" class="name-input" [class.name-input--invalid]="isNameInvalid()"
+          [value]="roleName()" (input)="onRoleNameInput($event)" (blur)="onRoleNameBlur()" placeholder="Enter role name"
+          [disabled]="isReadOnly() || isSubmitting() || isLoading()" [attr.aria-invalid]="isNameInvalid()" aria-required="true" />
+        @if (isNameInvalid()) {
+        <span class="field-error">Role name is required</span>
+        }
+      </div>
+    </div>
+
+    @if (!isReadOnly()) {
+    <div class="header-actions">
+      <button type="button" class="btn btn-save" (click)="submit()" [disabled]="isSubmitting() || isLoading()"
+        [attr.aria-label]="isEditMode ? 'Update role' : 'Create role'">
+        @if (isSubmitting()) {
+        {{ isEditMode ? 'Updating...' : 'Creating...' }}
+        } @else {
+        {{ isEditMode ? 'Update Role' : 'Create Role' }}
+        }
+      </button>
+    </div>
+    }
+  </div>
+
+  <div class="access-rights-header">
+    <div class="access-rights-header-left">
+      <h2 class="section-title">Access Rights</h2>
+    </div>
+
+    <div class="access-rights-header-right">
+      <div class="permission-search-wrapper" (click)="$event.stopPropagation()">
+        <div class="permission-search-box">
+          <app-icon name="search" [size]="16" class="search-icon"></app-icon>
+          <input type="text" class="permission-search-input" placeholder="Search permissions..." [value]="searchQuery()"
+            (input)="onSearchInput($event)" (keydown)="onSearchKeyDown($event)" (focus)="onSearchFocus()"
+            aria-label="Search permissions" />
+          @if (searchQuery()) {
+          <button type="button" class="search-clear-btn" (click)="onClearSearch()" aria-label="Clear search">
+            <app-icon name="x" [size]="14"></app-icon>
+          </button>
+          }
+        </div>
+
+        @if (isSuggestionsOpen() && filteredPermissionSuggestions().length > 0) {
+        <ul class="search-suggestions-list" role="listbox">
+          @for (item of filteredPermissionSuggestions(); track item.key; let i = $index) {
+          <li class="suggestion-item" [class.selected]="i === selectedSuggestionIndex()"
+            (click)="onSelectSuggestion(item)" role="option">
+            <span class="suggestion-name">{{ item.name }}</span>
+            <span class="suggestion-module">{{ item.module_name }}</span>
+          </li>
+          }
+        </ul>
+        }
+      </div>
+
+      <div class="select-all-wrapper">
+        <span class="select-all-label">Select all</span>
+        <label class="toggle-switch">
+          <input type="checkbox" [checked]="isAllPermissionsSelected()" (change)="onToggleSelectAll($event)"
+            [disabled]="isReadOnly() || isSubmitting() || isLoading()" aria-label="Select all permissions" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="permissions-grid">
+    <div class="grid-column">
+      @for (group of leftColumnGroups(); track group.module_name) {
+      <div class="permission-card">
+        <div class="card-header">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <rect x="3" y="3" width="7.5" height="7.5" rx="1.8" />
+              <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8" />
+              <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8" />
+              <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8" />
+            </svg>
+          </div>
+          <h3 class="card-title">{{ group.module_name }}</h3>
+        </div>
+
+        <div class="card-body">
+          @for (permission of group.permissions; track permission.key) {
+          <div class="permission-row" [attr.data-permission-key]="permission.key"
+            [class.is-highlighted]="highlightedPermissionKey() === permission.key">
+            <div class="permission-label-wrap">
+              <span class="permission-label">{{ permission.name }}</span>
+              @if (permission.tooltip) {
+              <span class="permission-tooltip-trigger" tabindex="0">
+                <app-icon name="circle-help" [size]="14"></app-icon>
+                <span class="permission-tooltip-bubble" role="tooltip">{{ permission.tooltip }}</span>
+              </span>
+              }
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [checked]="permission.is_enabled"
+                (change)="onTogglePermission(group.module_name, permission.key, $event)"
+                [disabled]="isReadOnly() || isSubmitting() || isLoading()" [attr.aria-label]="permission.name" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          }
+        </div>
+      </div>
+      }
+    </div>
+
+    <div class="grid-column">
+      @for (group of rightColumnGroups(); track group.module_name) {
+      <div class="permission-card">
+        <div class="card-header">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <rect x="3" y="3" width="7.5" height="7.5" rx="1.8" />
+              <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8" />
+              <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8" />
+              <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8" />
+            </svg>
+          </div>
+          <h3 class="card-title">{{ group.module_name }}</h3>
+        </div>
+
+        <div class="card-body">
+          @for (permission of group.permissions; track permission.key) {
+          <div class="permission-row" [attr.data-permission-key]="permission.key"
+            [class.is-highlighted]="highlightedPermissionKey() === permission.key">
+            <div class="permission-label-wrap">
+              <span class="permission-label">{{ permission.name }}</span>
+              @if (permission.tooltip) {
+              <span class="permission-tooltip-trigger" tabindex="0">
+                <app-icon name="circle-help" [size]="14"></app-icon>
+                <span class="permission-tooltip-bubble" role="tooltip">{{ permission.tooltip }}</span>
+              </span>
+              }
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [checked]="permission.is_enabled"
+                (change)="onTogglePermission(group.module_name, permission.key, $event)"
+                [disabled]="isReadOnly() || isSubmitting() || isLoading()" [attr.aria-label]="permission.name" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          }
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+  }
+</section>

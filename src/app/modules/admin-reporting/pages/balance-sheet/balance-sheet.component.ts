@@ -258,7 +258,7 @@ export class AdminBalanceSheetComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.isClientMode()) {
-      this.topbarService.fuelStationChanged$
+      this.topbarService.industryChanged$
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((stationId) => {
           // Follow the switcher: the filter defaults to the newly active station.
@@ -674,26 +674,26 @@ export class AdminBalanceSheetComponent implements OnInit {
   /** Default the filter to the fuel station currently selected in the topbar switcher. */
   private applyDefaultStationSelection(options: CommonDropdownOption[]): void {
     if (this.selectedStationIds().length > 0) return;
-    const activeStationId = Number(this.topbarService.fuelStationId() ?? 0);
+    const activeStationId = Number(this.topbarService.industryId() ?? 0);
     if (!Number.isSafeInteger(activeStationId) || activeStationId <= 0) return;
     if (!options.some((option) => Number(option.id) === activeStationId)) return;
     this.selectedStationIds.set([activeStationId]);
   }  private loadStationOptions(onLoaded?: () => void): void {
     this.isStationLoading.set(true);
     this.topbarService
-      .getAccessFuelStationList()
+      .getAccessIndustryList()
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           this.isStationLoading.set(false);
-          const stations = res?.status ? res.fuel_stations ?? res.data ?? [] : [];
+          const stations = res?.status ? res.industries ?? res.data ?? [] : [];
           const options: CommonDropdownOption[] = stations
             .map((station) => {
               const id = Number(station.industry_id);
               return {
                 id,
                 value: id,
-                name: station.fuel_station_name ?? station.fuel_station ?? '',
+                name: station.industry_name ?? station.industry ?? '',
               };
             })
             .filter((station) => Number.isSafeInteger(station.id) && station.id > 0 && station.name.trim().length > 0);

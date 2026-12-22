@@ -1,0 +1,289 @@
+<section class="industry-detail-page">
+  @if (isLoading() && !industry()) {
+  <div class="details-loader"><app-loader [centered]="true"></app-loader></div>
+  } @else if (industry(); as item) {
+  <header class="detail-toolbar">
+    <app-breadcrumb [showHistory]="false" [label]="origin?.label || 'Industries'" [middle]="origin?.recordLabel"
+      [detail]="item.name || ('Fuel station #' + (item.id || recordId()))"
+      [iconSrc]="origin?.iconSrc || 'assets/industry/fuel.png'" iconAlt="" backAriaLabel="Go to Industries list"
+      (navigate)="backToIndustries()" (middleNavigate)="backToOriginRecord()">
+      <div breadcrumb-actions class="d-flex align-items-center gap-2">
+        @if (item.has_active_subscription && item.has_customer_coa) {
+        <button type="button" class="create-btn edit-station-btn" (click)="openLoadData()"
+          [disabled]="isLoading()" aria-label="Load Data">
+          <app-icon name="file-text" [size]="16"></app-icon>
+          <span>Load Data</span>
+        </button>
+        }
+        <div class="operation-navigation" aria-label="Fuel station navigation">
+          <button type="button" class="operation-navigation-btn" [disabled]="!canNavigatePrevious()"
+            (click)="onPreviousStation()" aria-label="Open previous fuel station" title="Previous fuel station">
+            <app-icon name="chevron-left" [size]="16"></app-icon>
+          </button>
+          <button type="button" class="operation-navigation-btn" [disabled]="!canNavigateNext()"
+            (click)="onNextStation()" aria-label="Open next fuel station" title="Next fuel station">
+            <app-icon name="chevron-right" [size]="16"></app-icon>
+          </button>
+          <app-history-button />
+        </div>
+      </div>
+    </app-breadcrumb>
+  </header>
+
+  <div class="status-actions" aria-label="Fuel station actions">
+    <button type="button" class="status-action" (click)="openEditIndustry()" [disabled]="isLoading()"
+      aria-label="Edit fuel station">
+      <app-icon name="pencil" [size]="15"></app-icon>
+      <span>Edit</span>
+    </button>
+  </div>
+
+  <main class="detail-content">
+    <section class="industry-hero">
+      <span class="industry-icon" aria-hidden="true"><app-icon name="factory" [size]="34"></app-icon></span>
+      <div>
+        <h1 class="font-display">{{ item.name || 'Industry' }}</h1>
+      </div>
+    </section>
+
+    <section class="details-grid" aria-label="Industry details">
+      <article class="details-card" aria-labelledby="industry-information-title">
+        <h2 id="industry-information-title">Industry Information</h2>
+        <dl>
+          <div>
+            <dt>Name</dt>
+            <dd>{{ item.name || '-' }}</dd>
+          </div>
+          <div>
+            <dt>Street</dt>
+            <dd>{{ item.street || '-' }}</dd>
+          </div>
+          <div>
+            <dt>State</dt>
+            <dd>{{ item.state_name || '-' }}</dd>
+          </div>
+          <div>
+            <dt>City</dt>
+            <dd>{{ item.city_name || '-' }}</dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+
+    <section class="users-section" aria-labelledby="industry-users-title">
+      <div class="users-section__header">
+        <div style="display:flex; align-items:flex-end; gap:0.5rem;">
+          <button type="button" class="users-section__tab" id="industry-users-title"
+            [style.opacity]="activeTab() === 'users' ? '1' : '0.65'"
+            [style.borderBottom]="activeTab() === 'users' ? '2px solid #063bea' : '2px solid transparent'"
+            (click)="activeTab.set('users')">
+            <app-icon name="users" [size]="17"></app-icon>
+            <span>Users</span>
+            <span class="users-section__count">{{ userRelations().length }}</span>
+          </button>
+          <button type="button" class="users-section__tab" id="industry-branches-title"
+            [style.opacity]="activeTab() === 'branches' ? '1' : '0.65'"
+            [style.borderBottom]="activeTab() === 'branches' ? '2px solid #063bea' : '2px solid transparent'"
+            (click)="activeTab.set('branches')">
+            <app-icon name="building-2" [size]="17"></app-icon>
+            <span>Branches</span>
+            <span class="users-section__count">{{ branches().length }}</span>
+          </button>
+        </div>
+        @if (activeTab() === 'users') {
+        <button type="button" class="create-btn" (click)="openAddUser()" [disabled]="isLoading()">
+          <app-icon name="plus" [size]="16"></app-icon>
+          <span>Add User</span>
+        </button>
+        } @else {
+        <button type="button" class="create-btn" (click)="openAddBranchForm()" [disabled]="isLoading()">
+          <app-icon name="plus" [size]="16"></app-icon>
+          <span>Add Branch</span>
+        </button>
+        }
+      </div>
+
+      @if (activeTab() === 'users') {
+      <div class="users-section__body">
+        @if (isUserRelationsLoading()) {
+        <div class="users-state"><app-loader></app-loader></div>
+        } @else if (userRelations().length > 0) {
+        <div class="users-table-wrap">
+          <table class="users-table" aria-label="Industry users">
+            <thead>
+              <tr>
+                <th scope="col">User</th>
+                <th scope="col">Role</th>
+                <th scope="col" class="users-table__action-heading">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (relation of userRelations(); track relation.id) {
+              <tr>
+                <td>
+                  <app-entity-link entity="user" [id]="relation.mobile_user_id"
+                    [label]="relation.mobile_user_name" [origin]="linkOrigin()" />
+                </td>
+                <td>{{ relation.user_role_name || '-' }}</td>
+                <td class="users-table__action-cell">
+                  <div class="list-actions-wrapper">
+                    <button type="button" class="list-edit-btn" (click)="openEditUser(relation)"
+                      [attr.aria-label]="'Update ' + (relation.mobile_user_name || 'user')">
+                      <app-icon name="pencil" [size]="15"></app-icon>
+                    </button>
+                    <button type="button" class="list-delete-btn"
+                      [disabled]="isDeletingUser(relation.mobile_user_id)"
+                      (click)="deleteUser(relation)"
+                      [attr.aria-label]="'Delete ' + (relation.mobile_user_name || 'user')">
+                      <app-icon name="trash-2" [size]="15"></app-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        } @else {
+        <div class="users-state users-state--empty">
+          <app-icon name="users" [size]="22"></app-icon>
+          <p>No users are assigned to this industry.</p>
+        </div>
+        }
+      </div>
+      } @else {
+      <div class="users-section__body">
+        @if (isBranchesLoading()) {
+        <div class="users-state"><app-loader></app-loader></div>
+        } @else if (branches().length > 0) {
+        <div class="users-table-wrap">
+          <table class="users-table" aria-label="Industry branches">
+            <thead>
+              <tr>
+                <th scope="col">Branch Name</th>
+                <th scope="col">Code</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Address</th>
+                <th scope="col">City</th>
+                <th scope="col">State</th>
+                <th scope="col">Default</th>
+                <th scope="col" class="users-table__action-heading">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (branch of branches(); track branch.id) {
+              <tr>
+                <td>{{ branch.name }}</td>
+                <td>{{ branch.code || '-' }}</td>
+                <td>{{ branch.phone || '-' }}</td>
+                <td>{{ branch.street || '-' }}</td>
+                <td>{{ branch.city_name || '-' }}</td>
+                <td>{{ branch.state_name || '-' }}</td>
+                <td>
+                  @if (branch.is_default) {
+                  <span style="display:inline-flex; align-items:center; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600; background:#e0f2fe; color:#063bea;">Default</span>
+                  } @else {
+                  <span>-</span>
+                  }
+                </td>
+                <td class="users-table__action-cell">
+                  <div class="list-actions-wrapper">
+                    <button type="button" class="list-edit-btn" (click)="openEditBranchForm(branch)" aria-label="Edit branch">
+                      <app-icon name="pencil" [size]="15"></app-icon>
+                    </button>
+                    @if (!branch.is_default) {
+                    <button type="button" class="list-delete-btn" (click)="deleteBranch(branch)" aria-label="Delete branch">
+                      <app-icon name="trash-2" [size]="15"></app-icon>
+                    </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        } @else {
+        <div class="users-state users-state--empty">
+          <app-icon name="building-2" [size]="22"></app-icon>
+          <p>No branches found.</p>
+        </div>
+        }
+      </div>
+      }
+    </section>
+
+    @if (isBranchFormOpen()) {
+    <div class="confirm-overlay" (click)="closeBranchForm()">
+      <div class="confirm-dialog" style="max-width:520px; width:100%; text-align:left;" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+        <button type="button" class="confirm-dialog-close-btn" (click)="closeBranchForm()" [disabled]="isSavingBranch()" aria-label="Close">
+          <app-icon name="x" [size]="18"></app-icon>
+        </button>
+        <h3 style="margin:0 0 1rem; font-size:1.125rem; font-weight:700; color:#041E42;">
+          {{ editingBranchId() ? 'Edit Branch' : 'Add Branch' }}
+        </h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.875rem;">
+          <div style="grid-column:1 / -1;">
+            <label style="display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:4px;">Branch Name *</label>
+            <input type="text" class="form-control" [value]="branchName()" (input)="branchName.set($any($event.target).value)" placeholder="e.g. Ahmedabad Branch" />
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:4px;">Branch Code</label>
+            <input type="text" class="form-control" [value]="branchCode()" (input)="branchCode.set($any($event.target).value)" placeholder="e.g. AMD" />
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:4px;">Phone</label>
+            <input type="text" class="form-control" [value]="branchPhone()" (input)="branchPhone.set($any($event.target).value)" placeholder="Phone" />
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:4px;">Email</label>
+            <input type="email" class="form-control" [value]="branchEmail()" (input)="branchEmail.set($any($event.target).value)" placeholder="Email" />
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:4px;">Address Line</label>
+            <input type="text" class="form-control" [value]="branchStreet()" (input)="branchStreet.set($any($event.target).value)" placeholder="Street / Address line" />
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:4px;">State</label>
+            <select class="form-select" [value]="branchStateId() ?? ''" (change)="onBranchStateChange($any($event.target).value ? +$any($event.target).value : null)">
+              <option value="">-- Select State --</option>
+              @for (st of branchStates(); track st.id) {
+              <option [value]="st.id">{{ st.name }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:4px;">City</label>
+            <select class="form-select" [value]="branchCityId() ?? ''" (change)="branchCityId.set($any($event.target).value ? +$any($event.target).value : null)" [disabled]="!branchStateId()">
+              <option value="">-- Select City --</option>
+              @for (ct of branchCities(); track ct.id) {
+              <option [value]="ct.id">{{ ct.name }}</option>
+              }
+            </select>
+          </div>
+          <div style="grid-column:1 / -1;">
+            <label style="display:inline-flex; align-items:center; gap:0.5rem; font-size:13px; font-weight:500; color:#374151; cursor:pointer;">
+              <input type="checkbox" [checked]="branchIsDefault()" (change)="branchIsDefault.set($any($event.target).checked)" />
+              Set as default branch
+            </label>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.25rem;">
+          <button type="button" class="btn btn-outline-secondary" [disabled]="isSavingBranch()" (click)="closeBranchForm()">Cancel</button>
+          <button type="button" class="create-btn" [disabled]="isSavingBranch()" (click)="saveBranch()">
+            {{ isSavingBranch() ? 'Saving...' : 'Save Branch' }}
+          </button>
+        </div>
+      </div>
+    </div>
+    }
+  </main>
+  } @else {
+  <app-breadcrumb label="Industries" [iconSrc]="'assets/industry/fuel.png'" iconAlt=""
+    backAriaLabel="Go to Industries list" (navigate)="backToIndustries()" />
+  <section class="unavailable-card">
+    <h1 class="font-display">Industry Unavailable</h1>
+    <p>The requested fuel station could not be loaded.</p>
+  </section>
+  }
+</section>

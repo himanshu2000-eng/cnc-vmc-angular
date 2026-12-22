@@ -1,0 +1,76 @@
+<div class="pane-content">
+  <div class="pane-title-header">
+    <div class="pane-title-left">
+      <img src="assets/configuration/payment-type (2).png" alt="" class="tab-header-icon" />
+      <span>Payment Term</span>
+    </div>
+
+    <div class="pane-title-right">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search payment terms" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (fieldChange)="onSearchFieldChange($event)" (searchSubmit)="onSearchSubmit($event)" (clearClick)="onSearchClear()" />
+      <button type="button" class="create-btn" (click)="addUpdatePaymentTerm()" aria-label="Add Payment Term">
+        <app-icon name="plus" [size]="18"></app-icon>
+        <span>Add Payment Term</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="payment-terms-list">
+    @if (isLoading() && paymentTerms().length === 0) {
+    <app-loader [centered]="true"></app-loader>
+    } @else {
+    <div class="table-wrap">
+      <div class="table-scroll-wrap">
+        <table class="data-table" aria-label="Payment terms list table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Name</th>
+              <th scope="col">Days</th>
+              <th scope="col" class="list-actions-head">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (paymentTerms().length === 0) {
+            <tr>
+              <td class="empty-text" colspan="4">
+                {{ searchQuery().trim() ? 'No payment terms match your search.' : 'No payment terms configured yet.' }}
+              </td>
+            </tr>
+            } @else {
+            @for (paymentTerm of paymentTerms(); track paymentTerm.id; let rowIndex = $index) {
+            <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+              <td class="list-number-cell">
+                {{ (currentPage() - 1) * (pageSize() === allPageSize ? 0 : pageSize()) + rowIndex + 1 }}
+              </td>
+              <td class="list-primary-cell">{{ paymentTerm.name }}</td>
+              <td>{{ paymentTerm.days }}</td>
+              <td class="list-actions-cell">
+                <div class="list-actions-wrapper">
+                  <button type="button" class="list-edit-btn" (click)="addUpdatePaymentTerm(paymentTerm)"
+                    [attr.aria-label]="'Edit ' + paymentTerm.name">
+                    <app-icon name="pencil" [size]="15"></app-icon>
+                  </button>
+                  <button type="button" class="list-delete-btn" (click)="openDeleteConfirm(paymentTerm)"
+                    [attr.aria-label]="'Delete ' + paymentTerm.name">
+                    <app-icon name="trash-2" [size]="15"></app-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    }
+  </div>
+
+  @if (totalRecords() > 0) {
+  <app-pagination [totalRecords]="totalRecords()" [pageSize]="pageSize()" [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)" />
+  }
+</div>

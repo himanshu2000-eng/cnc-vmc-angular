@@ -1,0 +1,108 @@
+<div class="modal-sheet" role="dialog" aria-modal="true"
+  [attr.aria-labelledby]="isEditMode ? 'update-tax-title' : 'create-tax-title'">
+  <div class="modal-header">
+    <h3 [id]="isEditMode ? 'update-tax-title' : 'create-tax-title'">
+      {{ isEditMode ? 'Update Tax Template' : 'Create Tax Template' }}
+    </h3>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close" [disabled]="isSubmitting()">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="modal-form-scroll">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="field">
+            <label for="initial-tax-name">Tax name <span class="req">*</span></label>
+            <div class="input-with-icon" [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid">
+              <span class="field-icon"><app-icon name="receipt" [size]="18"></app-icon></span>
+              <input id="initial-tax-name" type="text" formControlName="name" placeholder="Enter tax name" />
+            </div>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field-error">Tax name is required</span>
+            }
+          </div>
+        </div>
+
+        <div class="col-12">
+          <app-common-dropdown id="initial-tax-type-dropdown" label="Tax type" icon="tags" placeholder="Select tax type"
+            emptyMessage="No tax types available" retryLabel="Failed to load tax types - retry" [required]="true"
+            [options]="taxTypeOptions()" [selectedLabel]="tax?.type_name || ''" [loading]="isTaxTypeDropdownLoading()"
+            [loadFailed]="taxTypeDropdownLoadFailed()"
+            [invalid]="form.controls.type_id.touched && form.controls.type_id.invalid"
+            [errorMessage]="taxTypeDropdownLoadFailed() ? 'Could not load tax types.' : (form.controls.type_id.touched && form.controls.type_id.invalid ? 'Tax type is required' : '')"
+            formControlName="type_id" (opened)="ensureTaxTypeOptions()" (retry)="loadTaxTypeDropdown()" />
+        </div>
+
+        <div class="col-12">
+          <div class="field">
+            <label for="initial-tax-percentage">Tax percentage</label>
+            <div class="input-with-icon"
+              [class.is-invalid]="form.controls.percentage.touched && form.controls.percentage.invalid">
+              <span class="field-icon"><app-icon name="percent" [size]="18"></app-icon></span>
+              <input id="initial-tax-percentage" type="number" min="0" step="0.01" formControlName="percentage"
+                placeholder="Enter tax percentage" />
+            </div>
+            @if (form.controls.percentage.touched && form.controls.percentage.invalid) {
+            <span class="field-error">Tax percentage must be zero or greater</span>
+            }
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="field">
+            <label for="initial-tax-min-unit-tax">Min. Floor Rate ( Per Unit )</label>
+            <div class="input-with-icon" [class.is-invalid]="
+                form.controls.min_unit_tax.touched && form.controls.min_unit_tax.invalid
+              ">
+              <span class="field-icon"><app-icon name="banknote" [size]="18"></app-icon></span>
+              <input id="initial-tax-min-unit-tax" type="number" min="0" step="0.01" formControlName="min_unit_tax"
+                placeholder="Enter min. floor rate" />
+            </div>
+            @if (form.controls.min_unit_tax.touched && form.controls.min_unit_tax.invalid) {
+            <span class="field-error">Min. floor rate must be zero or greater</span>
+            }
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="field">
+            <label>Is VAT</label>
+            <div class="status-toggle-row">
+              @if (isVat()) {
+              <span class="status-label">Yes</span>
+              } @else {
+              <span class="status-label">No</span>
+              }
+              <button type="button" class="status-switch" [class.on]="isVat()" (click)="toggleVat()"
+                [attr.aria-pressed]="isVat()" aria-label="Toggle VAT">
+                <span class="status-knob"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="field">
+            <label>Tax status</label>
+            <div class="status-toggle-row">
+              <span class="status-label">{{ isActive() ? 'Active' : 'Inactive' }}</span>
+              <button type="button" class="status-switch" [class.on]="isActive()" (click)="toggleActiveStatus()"
+                [attr.aria-pressed]="isActive()" aria-label="Toggle tax status">
+                <span class="status-knob"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        <span>{{ isSubmitting() ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Tax' : 'Create
+          Tax') }}</span>
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,60 @@
+@use '../../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.modal-sheet {
+  width: min(480px, calc(100vw - 2rem));
+
+  @media (max-width: 576px) {
+    width: calc(100vw - 1.25rem);
+  }
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid $border;
+
+  @media (max-width: 480px) {
+    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+  }
+
+  button {
+    flex: 1;
+    min-height: 42px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 700;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+  }
+}
+
+.credit-btn {
+  border: 1px solid transparent;
+  background: $secondary;
+  color: $secondary-foreground;
+
+  &:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+}
+
+.debit-btn {
+  border: 1px solid transparent;
+  background: $primary;
+  color: $primary-foreground;
+
+  &:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+}

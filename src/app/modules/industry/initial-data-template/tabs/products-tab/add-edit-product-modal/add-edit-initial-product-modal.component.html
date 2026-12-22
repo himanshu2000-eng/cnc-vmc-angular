@@ -1,0 +1,81 @@
+<div class="modal-sheet" role="dialog" aria-modal="true"
+  [attr.aria-labelledby]="isEditMode ? 'update-product-title' : 'create-product-title'">
+  <div class="modal-header">
+    <h3 [id]="isEditMode ? 'update-product-title' : 'create-product-title'">
+      {{ isEditMode ? 'Update Product Template' : 'Create Product Template' }}
+    </h3>
+    <button type="button" class="close-btn" (click)="close()" aria-label="Close" [disabled]="isSubmitting()">
+      <app-icon name="x" [size]="22"></app-icon>
+    </button>
+  </div>
+
+  <form class="modal-form" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <div class="modal-form-scroll">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="field">
+            <label for="initial-product-name">Product name <span class="req">*</span></label>
+            <div class="input-with-icon" [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid">
+              <span class="field-icon"><app-icon name="shopping-bag" [size]="18"></app-icon></span>
+              <input id="initial-product-name" type="text" formControlName="name" placeholder="Enter product name" />
+            </div>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field-error">Product name is required</span>
+            }
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="field">
+            <label for="initial-product-price">Price (₹) <span class="req">*</span></label>
+            <div class="input-with-icon"
+              [class.is-invalid]="form.controls.price.touched && form.controls.price.invalid">
+              <span class="field-icon"><app-icon name="indian-rupee" [size]="18"></app-icon></span>
+              <input id="initial-product-price" type="number" formControlName="price" placeholder="Enter price" min="0"
+                step="0.01" />
+            </div>
+            @if (form.controls.price.touched && form.controls.price.invalid) {
+            <span class="field-error">Valid price is required</span>
+            }
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="field">
+            <label for="initial-product-qty">Available quantity <span class="req">*</span></label>
+            <div class="input-with-icon"
+              [class.is-invalid]="form.controls.available_quantity.touched && form.controls.available_quantity.invalid">
+              <span class="field-icon"><app-icon name="layers" [size]="18"></app-icon></span>
+              <input id="initial-product-qty" type="number" formControlName="available_quantity"
+                placeholder="Enter quantity" min="0" />
+            </div>
+            @if (form.controls.available_quantity.touched && form.controls.available_quantity.invalid) {
+            <span class="field-error">Valid quantity is required</span>
+            }
+          </div>
+        </div>
+
+        <div class="col-12">
+          <app-common-multi-dropdown id="initial-product-purchase-tax" label="Purchase Tax" icon="percent"
+            placeholder="Select purchase taxes" emptyMessage="No taxes available" [required]="false"
+            [options]="purchaseTaxDropdownOptions()" [showSelectedAsTags]="true" formControlName="purchase_tax_ids"
+            (valueChange)="onPurchaseTaxesSelected($event)" />
+        </div>
+
+        <div class="col-12">
+          <app-common-multi-dropdown id="initial-product-sales-tax" label="Sales Tax" icon="percent"
+            placeholder="Select sales taxes" emptyMessage="No taxes available" [required]="false"
+            [options]="salesTaxDropdownOptions()" [showSelectedAsTags]="true" formControlName="sales_tax_ids"
+            (valueChange)="onSalesTaxesSelected($event)" />
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting() || form.invalid">
+        <span>{{ isSubmitting() ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Product' :
+          'Create Product') }}</span>
+      </button>
+    </div>
+  </form>
+</div>

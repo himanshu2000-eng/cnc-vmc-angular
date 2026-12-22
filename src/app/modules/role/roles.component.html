@@ -1,0 +1,138 @@
+<div class="main-section">
+  <header class="header">
+    <div class="d-flex">
+      <span class="page-header-icon" aria-hidden="true">
+        <img src="assets/roles/roles.png" alt="Roles" class="breadcrumb-icon" />
+      </span>
+      <h2 class="font-display ms-2">Roles</h2>
+    </div>
+
+    <div class="d-flex roles-actions justify-content-end gap-2">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search Here..."
+        ariaLabel="Search Roles" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (fieldChange)="onSearchFieldChange($event)" (searchSubmit)="onSearchSubmit($event)"
+        (clearClick)="onSearchClear()" />
+      <button type="button" class="create-btn" (click)="openCreateRoleModal()" aria-label="Add Role">
+        <app-icon name="plus" [size]="18"></app-icon>
+        <span>Add Role</span>
+      </button>
+      <app-history-button />
+    </div>
+  </header>
+
+  <div class="mt-3">
+    @if (isRolesLoading() && roles().length === 0) {
+    <app-loader [centered]="true"></app-loader>
+    } @else {
+    <div class="table-wrap">
+      <table class="w-100" aria-label="Roles List Table">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Name</th>
+            <th scope="col">Manage Users</th>
+            <th scope="col">Manage Roles</th>
+            <th scope="col">Master Data</th>
+            <th scope="col">Subscription</th>
+            <th scope="col">Settings</th>
+            <th scope="col" class="list-actions-head">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (roles().length === 0) {
+          <tr>
+            <td colspan="8" class="empty-text">
+              {{ searchQuery().trim() ? 'No Roles Match Your Search.' : 'No Roles Configured Yet.' }}
+            </td>
+          </tr>
+          } @else {
+          @for (role of roles(); track role.id; let rowIndex = $index) {
+          <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+            <td class="list-number-cell">
+              {{ (currentPage() - 1) * (pageSize() === allPageSize ? 0 : pageSize()) + rowIndex + 1}}
+            </td>
+            <td class="list-primary-cell">
+              <span>{{ role.name || '-' }}</span>
+            </td>
+            <td>
+              @if (role.admin_manage_users) {
+              <span class="permission-icon permission-icon--tick" aria-hidden="true">
+                <app-icon name="circle-check" [size]="18"></app-icon>
+              </span>
+              } @else {
+              <span class="permission-icon permission-icon--cross" aria-hidden="true">
+                <app-icon name="circle-x" [size]="18"></app-icon>
+              </span>
+              }
+            </td>
+            <td>
+              @if (role.admin_manage_roles) {
+              <span class="permission-icon permission-icon--tick" aria-hidden="true">
+                <app-icon name="circle-check" [size]="18"></app-icon>
+              </span>
+              } @else {
+              <span class="permission-icon permission-icon--cross" aria-hidden="true">
+                <app-icon name="circle-x" [size]="18"></app-icon>
+              </span>
+              }
+            </td>
+            <td>
+              @if (role.admin_manage_master_data) {
+              <span class="permission-icon permission-icon--tick" aria-hidden="true">
+                <app-icon name="circle-check" [size]="18"></app-icon>
+              </span>
+              } @else {
+              <span class="permission-icon permission-icon--cross" aria-hidden="true">
+                <app-icon name="circle-x" [size]="18"></app-icon>
+              </span>
+              }
+            </td>
+            <td>
+              @if (role.admin_manage_subscription) {
+              <span class="permission-icon permission-icon--tick" aria-hidden="true">
+                <app-icon name="circle-check" [size]="18"></app-icon>
+              </span>
+              } @else {
+              <span class="permission-icon permission-icon--cross" aria-hidden="true">
+                <app-icon name="circle-x" [size]="18"></app-icon>
+              </span>
+              }
+            </td>
+            <td>
+              @if (role.admin_manage_settings) {
+              <span class="permission-icon permission-icon--tick" aria-hidden="true">
+                <app-icon name="circle-check" [size]="18"></app-icon>
+              </span>
+              } @else {
+              <span class="permission-icon permission-icon--cross" aria-hidden="true">
+                <app-icon name="circle-x" [size]="18"></app-icon>
+              </span>
+              }
+            </td>
+            <td class="list-actions-cell" (click)="$event.stopPropagation()">
+              <div class="list-actions-wrapper">
+                <button type="button" class="list-edit-btn" (click)="openUpdateRoleModal(role, $event)"
+                  [disabled]="isAdminRole(role)" [attr.aria-label]="'Edit ' + (role.name || 'Role')">
+                  <app-icon name="pencil" [size]="15"></app-icon>
+                </button>
+                <button type="button" class="list-delete-btn" (click)="deleteRole(role, $event)"
+                  [disabled]="isAdminRole(role)" [attr.aria-label]="'Delete ' + (role.name || 'Role')">
+                  <app-icon name="trash-2" [size]="15"></app-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  @if (totalRecords() > 0) {
+  <app-pagination [totalRecords]="totalRecords()" [pageSize]="pageSize()" [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)" />
+  }
+</div>

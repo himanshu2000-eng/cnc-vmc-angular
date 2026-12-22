@@ -1,0 +1,95 @@
+<div class="main-section">
+  <!-- TOP HEADER & CONTROLS -->
+  <header class="header mb-3 flex-wrap gst-statements-header">
+    <div class="d-flex align-items-center gst-statements-breadcrumb">
+      <app-breadcrumb [showHistory]="false" label="GST Reporting" detail="Statements" iconSrc="assets/configuration/client-vat.png"
+        iconAlt="GST Statements" backAriaLabel="Back to GST Report" (navigate)="backToReport()" />
+    </div>
+
+    <div class="d-flex align-items-center justify-content-end gap-2 gap-sm-3 flex-wrap ms-lg-auto gst-statements-controls">
+      <app-search-bar class="gst-statements-search" [value]="searchQuery()" placeholder="Search by reference..." ariaLabel="Search GST statements"
+        variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (searchSubmit)="onSearchSubmit($event)" (clearClick)="onSearchClear()" />
+
+      <app-date-range-filter class="gst-statements-date-filter" [showPresetDropdown]="true" initialPreset="all"
+        (filterChange)="onDateFilterChange($event)" />
+      <app-history-button />
+    </div>
+  </header>
+
+  <!-- STATEMENTS LIST TABLE -->
+  <div class="mt-3">
+    @if (isListLoading() && statements().length === 0) {
+    <app-loader [centered]="true" />
+    } @else {
+    <div class="table-wrap">
+      <table class="w-100 gst-statement-list-table" aria-label="GST statement list">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Filing date</th>
+            <th scope="col">Name</th>
+            <th scope="col">From</th>
+            <th scope="col">To</th>
+            <th scope="col" class="text-end">Purchases GST</th>
+            <th scope="col" class="text-end">Sales GST</th>
+            <th scope="col" class="text-end">Net GST</th>
+            <th scope="col" class="text-center">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (statements().length === 0) {
+          <tr>
+            <td class="empty-text" colspan="9">
+              {{ emptyListMessage() }}
+            </td>
+          </tr>
+          } @else {
+          @for (item of statements(); track item.id; let rowIndex = $index) {
+          <tr class="list-table-row list-table-row--interactive list-fade" [style.animation-delay.ms]="rowIndex * 40"
+            (click)="openStatementDetails(item)">
+            <td class="list-number-cell">
+              {{ (currentPage() - 1) * (pageSize() === allPageSize ? 0 : pageSize()) + rowIndex + 1 }}
+            </td>
+            <td class="list-secondary-cell">
+              {{ (item.file_date | localDateTime: 'd MMM, yyyy') || item.file_date || '-' }}
+            </td>
+            <td class="list-primary-cell fw-bold">
+              {{ item.name || '-' }}
+            </td>
+            <td class="list-secondary-cell">
+              {{ (item.from_date | localDateTime: 'd MMM, yyyy') || item.from_date || '-' }}
+            </td>
+            <td class="list-secondary-cell">
+              {{ (item.to_date | localDateTime: 'd MMM, yyyy') || item.to_date || '-' }}
+            </td>
+            <td class="text-end fw-semibold text-success">
+              ₹ {{ item.input_vat | number: '1.2-2' }}
+            </td>
+            <td class="text-end fw-semibold text-primary">
+              ₹ {{ item.output_vat | number: '1.2-2' }}
+            </td>
+            <td class="text-end fw-bold">
+              ₹ {{ (item.net_vat ?? item.net_payable_vat) | number: '1.2-2' }}
+            </td>
+            <td class="text-center">
+              <span class="list-state-tag" [class]="'list-state-tag list-state-tag--' + getStatusTone(item.status)">
+                {{ item.status || 'Draft' }}
+              </span>
+            </td>
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  <!-- PAGINATION -->
+  @if (totalRecords() > 0) {
+  <app-pagination [totalRecords]="totalRecords()" [pageSize]="pageSize()" [currentPage]="currentPage()"
+    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)" />
+  }
+</div>

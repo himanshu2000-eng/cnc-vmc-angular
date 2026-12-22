@@ -1,0 +1,70 @@
+<div class="pane-content">
+  <div class="pane-title-header">
+    <div class="pane-title-left">
+      <img src="assets/configuration/payment-type (2).png" alt="" class="tab-header-icon" />
+      <span>Payment Methods</span>
+    </div>
+
+    <div class="pane-title-right">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search payment methods" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (searchSubmit)="onSearchSubmit($event)" (clearClick)="onSearchClear()" />
+      <button type="button" class="create-btn" (click)="addUpdatePaymentType()" aria-label="Add payment method">
+        <app-icon name="plus" [size]="18"></app-icon>
+        <span>Add Payment Method</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="payment-types-list">
+    <div class="table-wrap">
+      <div class="table-scroll-wrap">
+        <table class="data-table" aria-label="Payment methods list">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Name</th>
+              <th scope="col">Type</th>
+              <th scope="col" class="list-actions-head">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (filteredPaymentTypes().length === 0) {
+            <tr>
+              <td class="empty-text" colspan="4">
+                {{ appliedSearch().trim() ? 'No payment methods match your search.' : 'No payment methods configured yet.' }}
+              </td>
+            </tr>
+            } @else {
+            @for (paymentType of filteredPaymentTypes(); track paymentType.id; let rowIndex = $index) {
+            <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+              <td class="list-number-cell">
+                {{ rowIndex + 1 }}
+              </td>
+              <td class="list-primary-cell">{{ paymentType.name }}</td>
+              <td>
+                <span class="payment-type-badge payment-type-badge--{{ (paymentType.type_code || paymentType.type_name || 'bank').toLowerCase() }}">
+                  {{ paymentType.type_name || 'Bank' }}
+                </span>
+              </td>
+              <td class="list-actions-cell">
+                <div class="list-actions-wrapper">
+                  <button type="button" class="list-edit-btn" (click)="addUpdatePaymentType(paymentType)"
+                    [attr.aria-label]="'Edit ' + paymentType.name">
+                    <app-icon name="pencil" [size]="15"></app-icon>
+                  </button>
+                  <button type="button" class="list-delete-btn" (click)="openDeleteConfirm(paymentType)"
+                    [attr.aria-label]="'Delete ' + paymentType.name">
+                    <app-icon name="trash-2" [size]="15"></app-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

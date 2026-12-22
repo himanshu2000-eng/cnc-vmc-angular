@@ -1,0 +1,80 @@
+<div class="pane-content">
+  <div class="pane-title-header">
+    <div class="pane-title-left">
+      <img src="assets/account/charts_of_accounts.png" alt="" class="tab-header-icon" />
+      <span>Chart of Accounts</span>
+    </div>
+
+    <div class="pane-title-right">
+      <app-search-bar [value]="searchQuery()" [searchFields]="searchFields" placeholder="Search here..."
+        ariaLabel="Search accounts" variant="bordered" [compact]="true" (valueChange)="onSearchInput($event)"
+        (fieldChange)="onSearchFieldChange($event)" (searchSubmit)="onSearchSubmit($event)" (clearClick)="onSearchClear()" />
+      <button type="button" class="create-btn" (click)="addUpdateAccount()" aria-label="Add account">
+        <app-icon name="plus" [size]="18"></app-icon>
+        <span>Add Account</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="accounts-list">
+    <div class="table-wrap">
+      <div class="table-scroll-wrap">
+        <table class="data-table" aria-label="Chart of accounts list">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Code</th>
+              <th scope="col">Name</th>
+              <th scope="col">Account Type</th>
+              <th scope="col">Default Account</th>
+              <th scope="col" class="list-actions-head">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (filteredAccounts().length === 0) {
+            <tr>
+              <td class="empty-text" colspan="6">
+                {{ appliedSearch().trim() ? 'No accounts match your search.' : 'No accounts configured yet.' }}
+              </td>
+            </tr>
+            } @else {
+            @for (account of filteredAccounts(); track account.id; let rowIndex = $index) {
+            <tr class="list-table-row list-fade" [style.animation-delay.ms]="rowIndex * 40">
+              <td class="list-number-cell">
+                {{ rowIndex + 1 }}
+              </td>
+              <td class="list-primary-cell">{{ account.code }}</td>
+              <td class="list-primary-cell">{{ account.name }}</td>
+              <td>{{ account.account_type_name }}</td>
+              <td>
+                @if (account.is_default_account_in_use) {
+                <span class="permission-icon permission-icon--tick" aria-hidden="true">
+                  <app-icon name="circle-check" [size]="18"></app-icon>
+                </span>
+                } @else {
+                —
+                }
+              </td>
+              <td class="list-actions-cell">
+                <div class="list-actions-wrapper">
+                  <button type="button" class="list-edit-btn" (click)="addUpdateAccount(account)"
+                    [attr.aria-label]="'Edit ' + account.name">
+                    <app-icon name="pencil" [size]="15"></app-icon>
+                  </button>
+                  @if (!account.is_default_account_in_use) {
+                  <button type="button" class="list-delete-btn" (click)="openDeleteConfirm(account)"
+                    [attr.aria-label]="'Delete ' + account.name">
+                    <app-icon name="trash-2" [size]="15"></app-icon>
+                  </button>
+                  }
+                </div>
+              </td>
+            </tr>
+            }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

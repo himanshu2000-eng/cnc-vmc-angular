@@ -1,0 +1,76 @@
+@if (isMobileOpen()) {
+<div class="sidebar-backdrop" (click)="closeMobileSidebar()"></div>
+}
+<aside class="sidebar" [class.sidebar--open]="isMobileOpen()" [class.sidebar--collapsed]="isCollapsed()"
+  (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
+  <nav class="sidebar-nav">
+    @for (navGroup of navGroups(); track navGroup.title; let isFirstGroup = $first) {
+    @if (!isFirstGroup) {
+    <div class="nav-divider"></div>
+    }
+    <div class="nav-group">
+      @if (showNavGroupTitle(navGroup)) {
+      <h3 class="nav-group-title">{{ navGroup.title }}</h3>
+      }
+      <div class="nav-group-items">
+        @for (navItem of navGroup.items; track navItem.path) {
+        @if (navItem.children) {
+        <button type="button" class="nav-link nav-link-parent" [class.nav-link-expanded]="isExpanded(navItem.path)"
+          [class.has-active-child]="isChildActive(navItem)" [class.nav-link-active]="isCollapsedParentActive(navItem)"
+          [attr.aria-expanded]="isExpanded(navItem.path)" (click)="toggleExpand(navItem.path)">
+          <img class="nav-link-icon" [src]="getIconPath(navItem.icon)" [alt]="navItem.name">
+          <span class="nav-link-text">{{ navItem.name }}</span>
+          <app-icon class="nav-link-chevron" name="chevron-down" [size]="16"></app-icon>
+        </button>
+        @if (showChildLinks(navItem)) {
+        <div class="nav-children">
+          @for (childNavItem of navItem.children; track childNavItem.path) {
+          @if (childNavItem.children) {
+          <button type="button" class="nav-link nav-link-child nav-link-parent"
+            [class.nav-link-expanded]="isExpanded(childNavItem.path)"
+            [class.has-active-child]="isChildActive(childNavItem)"
+            [attr.aria-expanded]="isExpanded(childNavItem.path)"
+            (click)="toggleExpand(childNavItem.path)">
+            <img class="nav-link-icon" [src]="getIconPath(childNavItem.icon)" [alt]="childNavItem.name">
+            <span class="nav-link-text">{{ childNavItem.name }}</span>
+            <app-icon class="nav-link-chevron" name="chevron-down" [size]="16"></app-icon>
+          </button>
+          @if (showChildLinks(childNavItem)) {
+          <div class="nav-children nav-grandchildren">
+            @for (grandchildNavItem of childNavItem.children; track grandchildNavItem.path) {
+            <a class="nav-link nav-link-child nav-link-grandchild" [routerLink]="grandchildNavItem.path"
+              routerLinkActive="nav-link-active">
+              <img class="nav-link-icon" [src]="getIconPath(grandchildNavItem.icon)" [alt]="grandchildNavItem.name">
+              <span class="nav-link-text">{{ grandchildNavItem.name }}</span>
+            </a>
+            }
+          </div>
+          }
+          } @else {
+          <a class="nav-link nav-link-child" [routerLink]="childNavItem.path" routerLinkActive="nav-link-active">
+            <img class="nav-link-icon" [src]="getIconPath(childNavItem.icon)" [alt]="childNavItem.name">
+            <span class="nav-link-text">{{ childNavItem.name }}</span>
+          </a>
+          }
+          }
+        </div>
+        }
+        } @else {
+        <a class="nav-link" [routerLink]="navItem.path" routerLinkActive="nav-link-active">
+          <img class="nav-link-icon" [src]="getIconPath(navItem.icon)" [alt]="navItem.name">
+          <span class="nav-link-text">{{ navItem.name }}</span>
+        </a>
+        }
+        }
+      </div>
+    </div>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="logout-btn" type="button" (click)="logout()">
+      <app-icon name="log-out" [size]="20"></app-icon>
+      <span>Logout</span>
+    </button>
+  </div>
+</aside>

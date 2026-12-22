@@ -86,7 +86,7 @@ export interface PreparedEmailData {
   body_html?: string;
   attach_pdf?: boolean;
   is_customized?: boolean;
-  fuel_station_name?: string;
+  industry_name?: string;
   available_variables?: EmailTemplateVariable[];
 }
 

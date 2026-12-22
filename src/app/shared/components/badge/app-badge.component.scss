@@ -1,0 +1,37 @@
+@use '../../../../styles/variables' as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+
+  &-default {
+    background: $primary;
+    color: #fff;
+  }
+
+  &-outline {
+    background: $slate-50;
+    border-color: $border;
+    color: $slate-600;
+  }
+
+  &-success {
+    background: #d8f3e4;
+    color: $secondary;
+  }
+
+  &-warning {
+    background: #fef9c3;
+    color: #a16207;
+  }
+
+  &-destructive {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+}
