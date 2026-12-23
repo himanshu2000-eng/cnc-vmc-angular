@@ -1,5 +1,43 @@
 import { Injectable } from '@angular/core';
 import { NavGroup } from '../../../core/models/layout.model';
+import { APP_ICON_MAP, type AppIconName } from '../../../shared/components/icon/app-icon.map';
+
+const LEGACY_ICON_MAP: Record<string, AppIconName> = {
+  'subscription.png': 'credit-card',
+  'roles.png': 'shield-check',
+  'users.png': 'users',
+  'vendors.png': 'truck',
+  'customers.png': 'handshake',
+  'customer_invoice.png': 'receipt',
+  'fuel.png': 'factory',
+  'web icons 1.png': 'package',
+  'Fuel Company.png': 'building-2',
+  'Company Tank.png': 'cylinder',
+  'Company Machine.png': 'gauge',
+  'Machine Types.png': 'sliders-horizontal',
+  'Country.png': 'globe',
+  'States.png': 'map',
+  'city.png': 'map-pin',
+  'product.png': 'shopping-bag',
+  'products.png': 'shopping-bag',
+  'vat.png': 'percent',
+  'data-template.png': 'file-down',
+  'setting.png': 'settings',
+  'Mail Server Settings.png': 'mail',
+  'daily_operation.png': 'activity',
+  'layout icon.png': 'layout-dashboard',
+  'configurations.png': 'sliders-horizontal',
+  'shift.png': 'clock',
+  'payment-type (2).png': 'banknote',
+  'client-vat.png': 'percent',
+  'Browsers.png': 'monitor',
+  'sales.png': 'bar-chart-3',
+  'Vehicles.png': 'truck',
+  'mainBrowsers.png': 'monitor',
+  'charts_of_accounts.png': 'list',
+  'accounting.png': 'calculator',
+  'accounts.png': 'building-2',
+};
 
 @Injectable({
   providedIn: 'root',
@@ -50,38 +88,38 @@ export class SidebarService {
         {
           name: 'Reporting',
           path: '/admin-reporting',
-          icon: 'customer_invoice.png',
+          icon: 'bar-chart-3',
           permission: 'admin_manage_settings',
           children: [
             {
               name: 'Partner Ledger',
               path: '/admin-reporting/partner-ledger',
-              icon: 'customer_invoice.png',
+              icon: 'file-check',
             },
             {
               name: 'Balance Sheet',
               path: '/admin-reporting/balance-sheet',
-              icon: 'accounting.png',
+              icon: 'bar-chart-2',
             },
             {
               name: 'General Ledger',
               path: '/admin-reporting/general-ledger',
-              icon: 'accounting.png',
+              icon: 'book-open-check',
             },
-{
+            {
               name: 'Trial Balance',
               path: '/admin-reporting/trial-balance',
-              icon: 'accounting.png',
+              icon: 'sliders-horizontal',
             },
             {
               name: 'Day Book Report',
               path: '/admin-reporting/day-book',
-              icon: 'accounting.png',
+              icon: 'calendar',
             },
             {
               name: 'Profit & Loss',
               path: '/admin-reporting/profit-and-loss',
-              icon: 'accounting.png',
+              icon: 'activity',
             },
           ],
         },
@@ -156,231 +194,53 @@ export class SidebarService {
       title: 'Client',
       items: [
         {
+          name: 'Live Dashboard',
+          path: '/cnc/dashboard',
+          icon: 'activity',
+        },
+        {
+          name: 'Machines (CNC / VMC)',
+          path: '/cnc/machines',
+          icon: 'factory',
+        },
+        {
+          name: 'Jobs',
+          path: '/cnc/jobs',
+          icon: 'list',
+        },
+        {
+          name: 'Work Logs',
+          path: '/cnc/sessions',
+          icon: 'clock',
+        },
+        {
           name: 'Roles',
           path: '/client-roles',
-          icon: 'roles.png',
+          icon: 'shield-check',
           permissions: ['client_view_roles', 'client_manage_roles'],
         },
         {
           name: 'Users',
           path: '/client-users',
-          icon: 'users.png',
+          icon: 'users',
           permissions: ['client_view_users', 'client_manage_users'],
-        },
-        {
-          name: 'Customers',
-          path: '/client-customers',
-          icon: 'customers.png',
-          permissions: [
-            'client_view_customers',
-            'client_manage_customers',
-            'client_create_invoice',
-            'client_view_all_invoices',
-            'client_manage_invoices',
-            'client_view_payments',
-            'client_create_payment',
-            'client_manage_payments',
-          ],
-          children: [
-            {
-              name: 'Customers',
-              path: '/client-customers/customers',
-              icon: 'customers.png',
-              permissions: ['client_view_customers', 'client_manage_customers'],
-            },
-            {
-              name: 'Invoices',
-              path: '/client-customers/invoices',
-              icon: 'customer_invoice.png',
-              permissions: [
-                'client_create_invoice',
-                'client_view_all_invoices',
-                'client_manage_invoices',
-              ],
-            },
-            {
-              name: 'Payments',
-              path: '/client-customers/payments',
-              icon: 'payment-type (2).png',
-              permissions: ['client_view_payments', 'client_create_payment', 'client_manage_payments'],
-            },
-          ],
-        },
-        {
-          name: 'Vendors',
-          path: '/client-vendor',
-          icon: 'vendors.png',
-          permissions: [
-            'client_view_vendors',
-            'client_manage_vendors',
-            'client_create_bill',
-            'client_view_all_bills',
-            'client_manage_bills',
-            'client_view_payments',
-            'client_create_payment',
-            'client_manage_payments',
-          ],
-          children: [
-            {
-              name: 'Vendors',
-              path: '/client-vendor/vendors',
-              icon: 'vendors.png',
-              permissions: ['client_view_vendors', 'client_manage_vendors'],
-            },
-            {
-              name: 'Bills',
-              path: '/client-vendor/bills',
-              icon: 'customer_invoice.png',
-              permissions: [
-                'client_create_bill',
-                'client_view_all_bills',
-                'client_manage_bills',
-              ],
-            },
-            {
-              name: 'Payments',
-              path: '/client-vendor/payments',
-              icon: 'payment-type (2).png',
-              permissions: ['client_view_payments', 'client_create_payment', 'client_manage_payments'],
-            },
-          ],
         },
         {
           name: 'Branches',
           path: '/client-branches',
-          icon: 'configurations.png',
+          icon: 'building-2',
           permissions: ['client_view_branches', 'client_manage_branches'],
-        },
-        {
-          name: 'Products',
-          path: '/products',
-          icon: 'products.png',
-          permissions: [
-            'client_view_products',
-            'client_manage_products',
-          ],
-          children: [
-            {
-              name: 'Product Categories',
-              path: '/products/categories',
-              icon: 'product.png',
-              permissions: ['client_view_products', 'client_manage_products'],
-            },
-            {
-              name: 'Products',
-              path: '/products/list',
-              icon: 'product.png',
-              permissions: ['client_view_products', 'client_manage_products'],
-            },
-          ],
-        },
-        {
-          name: 'Reporting',
-          path: '/reporting',
-          icon: 'customer_invoice.png',
-          children: [
-            {
-              name: 'GST',
-              path: '/reporting/gst',
-              icon: 'client-vat.png',
-              permissions: ['client_manage_gst_report'],
-            },
-            {
-              name: 'Partner Ledger',
-              path: '/reporting/partner-ledger',
-              icon: 'customer_invoice.png',
-              permissions: ['client_manage_partner_ledger'],
-            },
-            {
-              name: 'Balance Sheet',
-              path: '/reporting/balance-sheet',
-              icon: 'accounting.png',
-            },
-            {
-              name: 'General Ledger',
-              path: '/reporting/general-ledger',
-              icon: 'accounting.png',
-            },
-            {
-              name: 'Trial Balance',
-              path: '/reporting/trial-balance',
-              icon: 'accounting.png',
-            },
-            {
-              name: 'Day Book Report',
-              path: '/reporting/day-book',
-              icon: 'accounting.png',
-            },
-            {
-              name: 'Profit & Loss',
-              path: '/reporting/profit-and-loss',
-              icon: 'accounting.png',
-            },
-            {
-              name: 'Cash Flow',
-              path: '/reporting/cash-flow-statement',
-              icon: 'accounting.png',
-            },
-          ],
-        },
-        {
-          name: 'Accounting',
-          path: '/client-accounting',
-          icon: 'accounting.png',
-          children: [
-            {
-              name: 'Chart of Accounts',
-              path: '/client-accounting/chart-of-accounts',
-              icon: 'charts_of_accounts.png',
-            },
-            {
-              name: 'Journal Entries',
-              path: '/client-accounting/journal-entries',
-              icon: 'accounting.png',
-            },
-            {
-              name: 'Internal Transfers',
-              path: '/client-accounting/internal-transfers',
-              icon: 'accounts.png',
-            },
-          ],
-        },
-        {
-          name: 'Configuration',
-          path: '/configuration',
-          icon: 'configurations.png',
-          children: [
-            {
-              name: 'Payment Methods',
-              path: '/configuration/payment-methods',
-              icon: 'payment-type (2).png',
-              permissions: ['client_view_payment_types', 'client_manage_payment_types'],
-            },
-            {
-              name: 'Taxes',
-              path: '/configuration/client-taxes',
-              icon: 'client-vat.png',
-            },
-            {
-              name: 'Reports',
-              path: '/configuration/report',
-              icon: 'customer_invoice.png',
-            },
-            {
-              name: 'Accounts',
-              path: '/configuration/accounts',
-              icon: 'accounts.png',
-            },
-            {
-              name: 'Payment Terms',
-              path: '/configuration/payment-terms',
-              icon: 'payment-type (2).png',
-            },
-          ],
         },
       ],
     },
   ];
+
+  getIconName(iconName: string): AppIconName {
+    if (iconName in APP_ICON_MAP) {
+      return iconName as AppIconName;
+    }
+    return LEGACY_ICON_MAP[iconName] ?? 'file-text';
+  }
 
   getIconPath(iconName: string): string {
     const folders: Record<string, string> = {

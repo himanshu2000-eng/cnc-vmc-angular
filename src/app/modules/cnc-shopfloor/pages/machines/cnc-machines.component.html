@@ -1,0 +1,168 @@
+<div class="cnc-page">
+  <header class="cnc-hero">
+    <div>
+      <div class="cnc-hero__title-row">
+        <h1 class="cnc-hero__title">CNC &amp; VMC Machines</h1>
+        <span class="cnc-pill cnc-pill--cnc">{{ machines().length }} total</span>
+      </div>
+      <p class="cnc-hero__subtitle">
+        Manage CNC &amp; VMC machines and assign multiple operators to each machine.
+      </p>
+    </div>
+    <div class="cnc-hero__actions">
+      <div class="cnc-filter-pills">
+        <button type="button" class="cnc-filter-pill" [class.is-active]="typeFilter() === ''" (click)="typeFilter.set(''); loadMachines()">All</button>
+        <button type="button" class="cnc-filter-pill" [class.is-active]="typeFilter() === 'CNC'" (click)="typeFilter.set('CNC'); loadMachines()">CNC</button>
+        <button type="button" class="cnc-filter-pill" [class.is-active]="typeFilter() === 'VMC'" (click)="typeFilter.set('VMC'); loadMachines()">VMC</button>
+      </div>
+      <input type="search" class="cnc-input cnc-search" placeholder="Search code, name or model…" [ngModel]="search()" (ngModelChange)="search.set($event)" (keyup.enter)="loadMachines()" />
+      <button type="button" class="cnc-btn cnc-btn--ghost" (click)="loadMachines()">Search</button>
+      @if (isManager()) {
+      <button type="button" class="cnc-btn cnc-btn--primary" (click)="openCreate()">
+        <app-icon name="plus" [size]="16"></app-icon>
+        Add Machine
+      </button>
+      }
+    </div>
+  </header>
+
+  <section class="cnc-card">
+    @if (loading()) {
+    <app-loader></app-loader>
+    } @else if (machines().length === 0) {
+    <div class="cnc-empty">
+      <app-icon name="factory" [size]="32"></app-icon>
+      <p>No machines found.</p>
+    </div>
+    } @else {
+    <div class="cnc-table-wrap">
+      <table class="cnc-table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Machine Name</th>
+            <th>Type</th>
+            <th>Make / Model</th>
+            <th>Live Status</th>
+            <th>Assigned Operators</th>
+            @if (isManager()) { <th>Actions</th> }
+          </tr>
+        </thead>
+        <tbody>
+          @for (machine of machines(); track machine.id) {
+          <tr>
+            <td class="cnc-mono">{{ machine.code }}</td>
+            <td><strong>{{ machine.name }}</strong><span class="cnc-subtext">{{ machine.branch_name || 'Main Branch' }}</span></td>
+            <td>
+              <span class="cnc-pill" [class.cnc-pill--cnc]="machine.machine_type === 'CNC'" [class.cnc-pill--vmc]="machine.machine_type === 'VMC'">
+                {{ machine.machine_type }}
+              </span>
+            </td>
+            <td>{{ machine.manufacturer || '—' }}<span class="cnc-subtext">{{ machine.model_number || '' }}</span></td>
+            <td>
+              <span class="cnc-pill" [class.cnc-pill--running]="machine.live_status === 'running'" [class.cnc-pill--idle]="machine.live_status === 'idle'" [class.cnc-pill--inactive]="machine.live_status === 'inactive'">
+                @if (machine.live_status === 'running') { <span class="cnc-live-dot"></span> }
+                {{ machine.live_status | titlecase }}
+              </span>
+              @if (machine.active_sessions.length > 0) {
+              <span class="cnc-subtext">{{ machine.active_sessions[0].user_name }} · {{ machine.active_sessions[0].job_code }}</span>
+              }
+            </td>
+            <td>
+              <div class="cnc-chips">
+                @for (user of machine.assigned_users; track user.id) {
+                <span class="cnc-chip">{{ user.name }}</span>
+                } @empty {
+                <span class="cnc-subtext">Unassigned</span>
+                }
+              </div>
+            </td>
+            @if (isManager()) {
+            <td>
+              <div class="cnc-toolbar">
+                <button type="button" class="cnc-btn cnc-btn--ghost cnc-btn--sm" (click)="openEdit(machine)">
+                  <app-icon name="pencil" [size]="14"></app-icon>
+                  Edit / Assign
+                </button>
+                <button type="button" class="cnc-btn cnc-btn--danger cnc-btn--sm" (click)="deleteMachine(machine)">
+                  <app-icon name="trash-2" [size]="14"></app-icon>
+                </button>
+              </div>
+            </td>
+            }
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+</div>
+
+@if (showModal()) {
+<div class="cnc-modal-backdrop" (click)="closeModal()">
+  <div class="cnc-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <div class="cnc-modal__header">
+      <h3>{{ editingId() !== null ? 'Edit Machine & Assign Operators' : 'Add CNC / VMC Machine' }}</h3>
+      <button type="button" class="cnc-icon-close" (click)="closeModal()" aria-label="Close">
+        <app-icon name="x" [size]="18"></app-icon>
+      </button>
+    </div>
+    <div class="cnc-modal__body">
+      <div class="cnc-form-grid">
+        <div class="cnc-field">
+          <label for="m-code">Machine Code *</label>
+          <input id="m-code" class="cnc-input" placeholder="e.g. CNC-03" [ngModel]="formCode()" (ngModelChange)="formCode.set($event)" />
+        </div>
+        <div class="cnc-field">
+          <label for="m-type">Machine Type *</label>
+          <select id="m-type" class="cnc-select" [ngModel]="formType()" (ngModelChange)="formType.set($event)">
+            <option value="CNC">CNC</option>
+            <option value="VMC">VMC</option>
+          </select>
+        </div>
+        <div class="cnc-field cnc-field--full">
+          <label for="m-name">Machine Name *</label>
+          <input id="m-name" class="cnc-input" placeholder="e.g. Turning Center 03" [ngModel]="formName()" (ngModelChange)="formName.set($event)" />
+        </div>
+        <div class="cnc-field">
+          <label for="m-mfg">Manufacturer</label>
+          <input id="m-mfg" class="cnc-input" placeholder="e.g. Haas, Mazak, BFW" [ngModel]="formManufacturer()" (ngModelChange)="formManufacturer.set($event)" />
+        </div>
+        <div class="cnc-field">
+          <label for="m-model">Model Number</label>
+          <input id="m-model" class="cnc-input" placeholder="e.g. ST-20" [ngModel]="formModel()" (ngModelChange)="formModel.set($event)" />
+        </div>
+        <div class="cnc-field cnc-field--full">
+          <label for="m-notes">Notes</label>
+          <textarea id="m-notes" rows="2" class="cnc-textarea" [ngModel]="formNotes()" (ngModelChange)="formNotes.set($event)"></textarea>
+        </div>
+        <label class="cnc-check-item cnc-field--full">
+          <input type="checkbox" [ngModel]="formActive()" (ngModelChange)="formActive.set($event)" />
+          <span>Machine is active and available for production</span>
+        </label>
+        <div class="cnc-field cnc-field--full">
+          <label>Assigned Operators (multi-select)</label>
+          <div class="cnc-check-list">
+            @for (op of operators(); track op.id) {
+            <label class="cnc-check-item">
+              <input type="checkbox" [checked]="isUserSelected(op.id)" (change)="toggleUser(op.id, $any($event.target).checked)" />
+              <span><strong>{{ op.name }}</strong><span class="cnc-subtext">{{ op.role_name }}</span></span>
+            </label>
+            } @empty {
+            <span class="cnc-subtext">No industry users available yet.</span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cnc-modal__footer">
+      <button type="button" class="cnc-btn cnc-btn--ghost" (click)="closeModal()">Cancel</button>
+      <button type="button" class="cnc-btn cnc-btn--primary" [disabled]="saving()" (click)="saveMachine()">
+        {{ saving() ? 'Saving…' : (editingId() !== null ? 'Save Changes' : 'Create Machine') }}
+      </button>
+    </div>
+  </div>
+</div>
+}
+

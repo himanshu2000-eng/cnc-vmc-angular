@@ -1,0 +1,405 @@
+<div class="cnc-page">
+  <header class="cnc-hero">
+    <div>
+      <div class="cnc-hero__title-row">
+        <h1 class="cnc-hero__title">Live Shop Floor Dashboard</h1>
+        <span class="cnc-pill" [class.cnc-pill--live]="liveState() === 'connected'" [class.cnc-pill--polling]="liveState() !== 'connected'">
+          <span class="cnc-live-dot"></span>
+          {{ liveState() === 'connected' ? 'Live Socket' : (liveState() === 'connecting' ? 'Connecting…' : 'Auto-Refresh') }}
+        </span>
+        @if (me()?.role_name) {
+        <span class="cnc-pill cnc-pill--cnc">{{ me()?.role_name }}</span>
+        }
+      </div>
+      <p class="cnc-hero__subtitle">
+        {{ dashboard()?.industry_name || 'CNC / VMC Operations' }} — Real-time operator, machine &amp; job progress without walking the floor.
+      </p>
+    </div>
+
+    <div class="cnc-hero__actions">
+      <div class="cnc-filter-pills" role="group" aria-label="Filter machines by type">
+        <button type="button" class="cnc-filter-pill" [class.is-active]="machineFilter() === ''" (click)="setFilter('')">All</button>
+        <button type="button" class="cnc-filter-pill" [class.is-active]="machineFilter() === 'CNC'" (click)="setFilter('CNC')">CNC</button>
+        <button type="button" class="cnc-filter-pill" [class.is-active]="machineFilter() === 'VMC'" (click)="setFilter('VMC')">VMC</button>
+      </div>
+      <button type="button" class="cnc-btn cnc-btn--ghost" (click)="loadDashboard(true)">
+        <app-icon name="refresh-cw" [size]="16"></app-icon>
+        Refresh
+      </button>
+      @if (isManager()) {
+      <a class="cnc-btn cnc-btn--secondary" routerLink="/cnc/machines">
+        <app-icon name="factory" [size]="16"></app-icon>
+        Machines
+      </a>
+      <a class="cnc-btn cnc-btn--primary" routerLink="/cnc/jobs">
+        <app-icon name="plus" [size]="16"></app-icon>
+        Manage Jobs
+      </a>
+      }
+    </div>
+  </header>
+
+  @if (error()) {
+  <div class="cnc-error">{{ error() }}</div>
+  }
+
+  @if (loading() && !dashboard()) {
+  <div class="cnc-card"><app-loader></app-loader></div>
+  } @else if (dashboard(); as data) {
+  <!-- KPI Strip -->
+  <section class="cnc-kpi-grid" aria-label="Shop floor summary metrics">
+    <article class="cnc-kpi-card cnc-kpi-card--running">
+      <span class="cnc-kpi-card__label">Machines Running</span>
+      <strong class="cnc-kpi-card__value cnc-mono">{{ data.kpis.running_machines }} <span>/ {{ data.kpis.total_machines }}</span></strong>
+      <span class="cnc-kpi-card__meta">{{ data.kpis.idle_machines }} idle right now</span>
+    </article>
+
+    <article class="cnc-kpi-card">
+      <span class="cnc-kpi-card__label">Active Operators</span>
+      <strong class="cnc-kpi-card__value cnc-mono">{{ data.kpis.active_operators }}</strong>
+      <span class="cnc-kpi-card__meta">{{ data.active_sessions.length }} live session(s)</span>
+    </article>
+
+    <article class="cnc-kpi-card">
+      <span class="cnc-kpi-card__label">Jobs Status</span>
+      <strong class="cnc-kpi-card__value cnc-mono">{{ data.kpis.in_progress_jobs }} <span>active</span></strong>
+      <span class="cnc-kpi-card__meta">{{ data.kpis.pending_jobs }} pending · {{ data.kpis.paused_jobs }} paused · {{ data.kpis.completed_jobs }} done</span>
+    </article>
+
+    <article class="cnc-kpi-card">
+      <span class="cnc-kpi-card__label">Production Output</span>
+      <strong class="cnc-kpi-card__value cnc-mono">{{ data.kpis.completed_pieces }} <span>/ {{ data.kpis.target_pieces }} pcs</span></strong>
+      <div class="cnc-progress">
+        <div class="cnc-progress__bar cnc-progress__bar--success" [style.width.%]="outputPercent()"></div>
+      </div>
+    </article>
+
+    <article class="cnc-kpi-card" [class.cnc-kpi-card--warn]="data.kpis.over_budget_jobs > 0 || data.kpis.active_breaks > 0">
+      <span class="cnc-kpi-card__label">Hours / Breaks</span>
+      <strong class="cnc-kpi-card__value cnc-mono">{{ data.kpis.actual_hours }} <span>/ {{ data.kpis.expected_hours }} hrs</span></strong>
+      <span class="cnc-kpi-card__meta">{{ data.kpis.active_breaks }} on break · {{ data.kpis.total_breaks }} breaks ({{ data.kpis.total_break_minutes }}m)</span>
+    </article>
+  </section>
+
+  <!-- Over-Budget Alert Banner -->
+  @if (data.over_budget_alerts.length > 0) {
+  <section class="cnc-alert-banner" role="alert">
+    <div class="cnc-alert-banner__head">
+      <app-icon name="alert-triangle" [size]="18"></app-icon>
+      <strong>{{ data.over_budget_alerts.length }} job(s) exceeded expected hours</strong>
+    </div>
+    <div class="cnc-chips">
+      @for (alert of data.over_budget_alerts; track alert.job_id) {
+      <span class="cnc-pill cnc-pill--urgent">
+        {{ alert.job_code }} · {{ alert.actual_hours }}h / {{ alert.expected_hours }}h ({{ alert.completed_pieces }}/{{ alert.target_pieces }} pcs)
+      </span>
+      }
+    </div>
+  </section>
+  }
+
+  <!-- Live Machine Board -->
+  <section class="cnc-card">
+    <div class="cnc-card__head">
+      <h2 class="cnc-card__title">
+        <app-icon name="factory" [size]="18"></app-icon>
+        Live Machine Floor ({{ data.machines.length }})
+      </h2>
+      <span class="cnc-subtext">Shows which operator is running which job on each CNC / VMC machine</span>
+    </div>
+
+    @if (data.machines.length === 0) {
+    <div class="cnc-empty">
+      <app-icon name="factory" [size]="32"></app-icon>
+      <p>No machines found yet. {{ isManager() ? 'Add CNC or VMC machines to start monitoring.' : 'Ask your manager to assign you to a machine.' }}</p>
+    </div>
+    } @else {
+    <div class="cnc-machine-grid">
+      @for (machine of data.machines; track trackMachine($index, machine)) {
+      <article class="cnc-machine-card" [class.is-running]="machine.live_status === 'running'" [class.is-inactive]="machine.live_status === 'inactive'">
+        <div class="cnc-machine-card__top">
+          <div>
+            <div class="cnc-machine-card__code-row">
+              <span class="cnc-machine-card__code">{{ machine.code }}</span>
+              <span class="cnc-pill" [class.cnc-pill--cnc]="machine.machine_type === 'CNC'" [class.cnc-pill--vmc]="machine.machine_type === 'VMC'">{{ machine.machine_type }}</span>
+            </div>
+            <h3 class="cnc-machine-card__name">{{ machine.name }}</h3>
+            @if (machine.manufacturer || machine.model_number) {
+            <span class="cnc-subtext">{{ machine.manufacturer }} {{ machine.model_number }}</span>
+            }
+          </div>
+          <span class="cnc-pill" [class.cnc-pill--running]="machine.live_status === 'running'" [class.cnc-pill--idle]="machine.live_status === 'idle'" [class.cnc-pill--inactive]="machine.live_status === 'inactive'">
+            @if (machine.live_status === 'running') { <span class="cnc-live-dot"></span> }
+            {{ machine.live_status | uppercase }}
+          </span>
+        </div>
+
+        @if (machine.active_sessions.length > 0) {
+        <div class="cnc-live-sessions">
+          @for (session of machine.active_sessions; track session.id) {
+          <div class="cnc-session-tile">
+            <div class="cnc-session-tile__head">
+              <div class="cnc-session-tile__op">
+                <span class="cnc-avatar">{{ getInitials(session.user_name) }}</span>
+                <div>
+                  <strong>{{ session.user_name }}</strong>
+                  <span class="cnc-subtext">{{ session.job_code }} · {{ session.job_title }}</span>
+                </div>
+              </div>
+              <div class="cnc-timer" [class.is-over]="isSessionOverBudget(session)">
+                {{ formatElapsed(session) }}
+              </div>
+            </div>
+
+            <div class="cnc-session-tile__metrics">
+              <div>
+                <div class="cnc-metric-line">
+                  <span>Pieces</span>
+                  <strong class="cnc-mono">{{ session.job_completed_pieces }} / {{ session.target_pieces }}</strong>
+                </div>
+                <div class="cnc-progress">
+                  <div class="cnc-progress__bar cnc-progress__bar--success" [style.width.%]="getPiecePercent(session)"></div>
+                </div>
+              </div>
+              <div>
+                <div class="cnc-metric-line">
+                  <span>Run vs Expected</span>
+                  <strong class="cnc-mono">{{ session.expected_hours }}h est</strong>
+                </div>
+                <div class="cnc-progress">
+                  <div class="cnc-progress__bar" [class.cnc-progress__bar--danger]="isSessionOverBudget(session)" [style.width.%]="getSessionHoursPercent(session)"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cnc-session-tile__foot">
+              <span class="cnc-chip">{{ session.source === 'mobile' ? 'Mobile App' : 'Web' }}</span>
+              @if (isManager() || session.user_id === me()?.user_id) {
+              <button type="button" class="cnc-btn cnc-btn--danger cnc-btn--sm" (click)="openStopModal(session)">
+                Stop
+              </button>
+              }
+            </div>
+          </div>
+          }
+        </div>
+        } @else {
+        <div class="cnc-machine-idle">
+          <app-icon name="clock" [size]="18"></app-icon>
+          <span>No active job running on this machine</span>
+        </div>
+        }
+
+        <div class="cnc-machine-card__foot">
+          <span class="cnc-subtext">Assigned Operators ({{ machine.assigned_users.length }})</span>
+          <div class="cnc-chips">
+            @for (op of machine.assigned_users; track op.id) {
+            <span class="cnc-chip">{{ op.name }}</span>
+            } @empty {
+            <span class="cnc-subtext">None assigned</span>
+            }
+          </div>
+        </div>
+      </article>
+      }
+    </div>
+    }
+  </section>
+
+  <!-- Active Breaks Section -->
+  @if (data.active_breaks.length > 0) {
+  <section class="cnc-alert-banner" role="status">
+    <div class="cnc-alert-banner__head">
+      <app-icon name="clock" [size]="18"></app-icon>
+      <strong>Workers Currently on Break ({{ data.active_breaks.length }}) — Job ETA shifts automatically</strong>
+    </div>
+    <div class="cnc-table-wrap" style="background: #fff;">
+      <table class="cnc-table">
+        <thead>
+          <tr>
+            <th>Operator</th>
+            <th>Machine &amp; Job</th>
+            <th>Break Reason</th>
+            <th>Break Duration</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (br of data.active_breaks; track br.id) {
+          <tr>
+            <td><strong>{{ br.user_name }}</strong></td>
+            <td><strong>{{ br.machine_code }}</strong> · {{ br.job_code }}<span class="cnc-subtext">{{ br.job_title }}</span></td>
+            <td><span class="cnc-pill cnc-pill--paused">{{ br.reason }}</span></td>
+            <td class="cnc-mono">{{ formatBreakElapsed(br) }}</td>
+            <td>{{ br.notes || '—' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  }
+
+  <!-- Recent Activity Table -->
+  <section class="cnc-card">
+    <div class="cnc-card__head">
+      <h2 class="cnc-card__title">
+        <app-icon name="clock" [size]="18"></app-icon>
+        Recent Work Activity
+      </h2>
+      <a class="cnc-btn cnc-btn--ghost cnc-btn--sm" routerLink="/cnc/sessions">View All Logs</a>
+    </div>
+
+    @if (data.recent_sessions.length === 0) {
+    <div class="cnc-empty"><p>No work sessions logged yet.</p></div>
+    } @else {
+    <div class="cnc-table-wrap">
+      <table class="cnc-table">
+        <thead>
+          <tr>
+            <th>Operator</th>
+            <th>Machine</th>
+            <th>Job</th>
+            <th>Status</th>
+            <th>Duration</th>
+            <th>Pieces Logged</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (session of data.recent_sessions; track session.id) {
+          <tr>
+            <td><strong>{{ session.user_name }}</strong><span class="cnc-subtext">{{ session.user_email }}</span></td>
+            <td><strong>{{ session.machine_code }}</strong><span class="cnc-subtext">{{ session.machine_type }}</span></td>
+            <td><strong>{{ session.job_code }}</strong><span class="cnc-subtext">{{ session.job_title }}</span></td>
+            <td>
+              <span class="cnc-pill" [class.cnc-pill--running]="session.status === 'running'" [class.cnc-pill--idle]="session.status === 'stopped'">
+                {{ session.status | titlecase }}
+              </span>
+            </td>
+            <td class="cnc-mono">{{ formatElapsed(session) }}</td>
+            <td class="cnc-mono">{{ session.pieces_completed }} pcs</td>
+            <td><span class="cnc-chip">{{ session.source === 'mobile' ? 'Mobile' : 'Web' }}</span></td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+  <!-- Job History Summary -->
+  <section class="cnc-card">
+    <div class="cnc-card__head">
+      <h2 class="cnc-card__title">
+        <app-icon name="list" [size]="18"></app-icon>
+        Job History &amp; Break Summary
+      </h2>
+      <a class="cnc-btn cnc-btn--ghost cnc-btn--sm" routerLink="/cnc/jobs">Open All Jobs</a>
+    </div>
+    @if (data.job_history.length === 0) {
+    <div class="cnc-empty"><p>No job history recorded yet.</p></div>
+    } @else {
+    <div class="cnc-table-wrap">
+      <table class="cnc-table">
+        <thead>
+          <tr>
+            <th>Job</th>
+            <th>Status</th>
+            <th>Operators Worked</th>
+            <th>Machines</th>
+            <th>Work / Expected</th>
+            <th>Breaks</th>
+            <th>Pieces</th>
+            <th>ETA / Completed</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (h of data.job_history; track h.job_id) {
+          <tr>
+            <td><strong>{{ h.job_code }}</strong><span class="cnc-subtext">{{ h.title }}</span></td>
+            <td><span class="cnc-pill" [ngClass]="'cnc-pill--' + h.status">{{ h.status.replace('_', ' ') | titlecase }}</span></td>
+            <td>
+              <div class="cnc-chips">
+                @for (op of h.operators_worked; track op) { <span class="cnc-chip">{{ op }}</span> } @empty { <span class="cnc-subtext">—</span> }
+              </div>
+            </td>
+            <td>
+              <div class="cnc-chips">
+                @for (mc of h.machines_used; track mc) { <span class="cnc-pill cnc-pill--cnc">{{ mc }}</span> } @empty { <span class="cnc-subtext">—</span> }
+              </div>
+            </td>
+            <td class="cnc-mono">{{ h.actual_hours }}h / {{ h.expected_hours }}h</td>
+            <td class="cnc-mono">{{ h.break_count }} ({{ formatTotalSeconds(h.total_break_seconds) }})</td>
+            <td class="cnc-mono">{{ h.completed_pieces }} / {{ h.target_pieces }}</td>
+            <td>
+              @if (h.estimated_end_time) {
+              <span>{{ h.estimated_end_time | date:'short' }}</span>
+              <span class="cnc-subtext">{{ h.status === 'completed' ? 'Completed' : 'Live ETA' }}</span>
+              } @else {
+              <span class="cnc-subtext">Not started</span>
+              }
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+  }
+</div>
+
+<!-- Stop Session Modal -->
+@if (stopTarget(); as target) {
+<div class="cnc-modal-backdrop" (click)="closeStopModal()">
+  <div class="cnc-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <div class="cnc-modal__header">
+      <h3>Stop Work Session — {{ target.machine_code }}</h3>
+      <button type="button" class="cnc-icon-close" (click)="closeStopModal()" aria-label="Close">
+        <app-icon name="x" [size]="18"></app-icon>
+      </button>
+    </div>
+    <div class="cnc-modal__body">
+      <p class="cnc-subtext">
+        Operator: <strong>{{ target.user_name }}</strong> · Job: <strong>{{ target.job_code }} — {{ target.job_title }}</strong>
+      </p>
+      <div class="cnc-form-grid">
+        <div class="cnc-field">
+          <label for="dash-stop-pcs">Pieces Completed in this Run</label>
+          <input id="dash-stop-pcs" type="number" min="0" class="cnc-input" [ngModel]="stopPieces()" (ngModelChange)="stopPieces.set($event)" />
+        </div>
+        <div class="cnc-field cnc-field--full">
+          <label>Break / Stop Reason *</label>
+          <div class="cnc-chips">
+            @for (reason of breakReasons(); track reason) {
+            <button
+              type="button"
+              class="cnc-btn cnc-btn--sm"
+              [class.cnc-btn--primary]="stopReason() === reason"
+              [class.cnc-btn--ghost]="stopReason() !== reason"
+              (click)="stopReason.set(reason); stopMarkCompleted.set(reason === 'Job Completed')">
+              {{ reason }}
+            </button>
+            }
+          </div>
+        </div>
+        <div class="cnc-field cnc-field--full">
+          <label for="dash-stop-notes">Notes (optional)</label>
+          <textarea id="dash-stop-notes" rows="2" class="cnc-textarea" [ngModel]="stopNotes()" (ngModelChange)="stopNotes.set($event)"></textarea>
+        </div>
+        <label class="cnc-check-item cnc-field--full">
+          <input type="checkbox" [ngModel]="stopMarkCompleted()" (ngModelChange)="setStopMarkCompleted($event)" />
+          <span>Mark job as Completed</span>
+        </label>
+      </div>
+    </div>
+    <div class="cnc-modal__footer">
+      <button type="button" class="cnc-btn cnc-btn--ghost" (click)="closeStopModal()">Cancel</button>
+      <button type="button" class="cnc-btn cnc-btn--danger" [disabled]="isStopping()" (click)="confirmStop()">
+        {{ isStopping() ? 'Stopping…' : 'Confirm Stop' }}
+      </button>
+    </div>
+  </div>
+</div>
+}
+

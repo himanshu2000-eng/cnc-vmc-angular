@@ -6,6 +6,7 @@ import { NavGroup, NavItem } from '../../../core/models/layout.model';
 import { SidebarService } from './sidebar.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { TopbarService } from '../topbar/topbar.service';
+import { type AppIconName } from '../../../shared/components/icon/app-icon.map';
 
 @Component({
   selector: 'app-sidebar',
@@ -39,9 +40,12 @@ export class SidebarComponent implements OnInit {
   readonly navGroups = computed<NavGroup[]>(() => {
     const userType = this.authService.currentUser()?.type?.toLowerCase().trim();
     const isAdminUser = userType === 'admin';
+    const isClientUser = userType === 'client';
     const isSuperUser = this.authService.hasPermission('is_super_user');
+    const industryId = Number(this.selectedIndustryId());
+    const hasIndustry = Number.isFinite(industryId) && industryId > 0;
     const showAdminNavigation = isAdminUser || isSuperUser;
-    const showClientNavigation = false;
+    const showClientNavigation = isClientUser || (isAdminUser && hasIndustry);
     const canAccessAllClientItems = isAdminUser || isSuperUser;
     const visibleGroups: NavGroup[] = [];
 
@@ -216,6 +220,10 @@ export class SidebarComponent implements OnInit {
   logout(): void {
     this.authService.logout();
     void this.router.navigate(['/login']);
+  }
+
+  getIconName(iconName: string): AppIconName {
+    return this.sidebarService.getIconName(iconName);
   }
 
   getIconPath(iconName: string): string {

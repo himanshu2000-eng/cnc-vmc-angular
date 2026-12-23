@@ -1,0 +1,149 @@
+<div class="cnc-page">
+  <header class="cnc-hero">
+    <div>
+      <div class="cnc-hero__title-row">
+        <h1 class="cnc-hero__title">Work Logs &amp; Breaks</h1>
+        <span class="cnc-pill cnc-pill--cnc">
+          {{ activeTab() === 'sessions' ? (sessions().length + ' sessions') : (breaks().length + ' breaks') }}
+        </span>
+      </div>
+      <p class="cnc-hero__subtitle">
+        Complete start/stop history and break reasons across CNC &amp; VMC machines.
+      </p>
+    </div>
+
+    <div class="cnc-hero__actions">
+      <div class="cnc-filter-pills" role="tablist">
+        <button type="button" class="cnc-filter-pill" [class.is-active]="activeTab() === 'sessions'" (click)="switchTab('sessions')">Work Sessions</button>
+        <button type="button" class="cnc-filter-pill" [class.is-active]="activeTab() === 'breaks'" (click)="switchTab('breaks')">Breaks</button>
+      </div>
+
+      @if (activeTab() === 'sessions') {
+      <select class="cnc-select" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event); loadSessions(true)">
+        <option value="">All Statuses</option>
+        <option value="running">Running Now</option>
+        <option value="stopped">Stopped</option>
+      </select>
+      } @else {
+      <select class="cnc-select" [ngModel]="breakStatusFilter()" (ngModelChange)="breakStatusFilter.set($event); loadBreaks(true)">
+        <option value="">All Breaks</option>
+        <option value="active">On Break Now</option>
+        <option value="ended">Resumed / Ended</option>
+      </select>
+      <select class="cnc-select" [ngModel]="breakReasonFilter()" (ngModelChange)="breakReasonFilter.set($event); loadBreaks(true)">
+        <option value="">All Reasons</option>
+        @for (r of breakReasons; track r) {
+        <option [value]="r">{{ r }}</option>
+        }
+      </select>
+      }
+
+      <select class="cnc-select" [ngModel]="machineIdFilter()" (ngModelChange)="machineIdFilter.set($event); activeTab() === 'sessions' ? loadSessions(true) : loadBreaks(true)">
+        <option [ngValue]="null">All Machines</option>
+        @for (m of machines(); track m.id) {
+        <option [ngValue]="m.id">{{ m.code }} — {{ m.name }}</option>
+        }
+      </select>
+      <button type="button" class="cnc-btn cnc-btn--ghost" (click)="activeTab() === 'sessions' ? loadSessions(true) : loadBreaks(true)">
+        <app-icon name="refresh-cw" [size]="16"></app-icon>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <section class="cnc-card">
+    @if (loading()) {
+    <app-loader></app-loader>
+    } @else if (activeTab() === 'sessions') {
+      @if (sessions().length === 0) {
+      <div class="cnc-empty">
+        <app-icon name="clock" [size]="32"></app-icon>
+        <p>No work sessions recorded for this filter.</p>
+      </div>
+      } @else {
+      <div class="cnc-table-wrap">
+        <table class="cnc-table">
+          <thead>
+            <tr>
+              <th>Operator</th>
+              <th>Machine</th>
+              <th>Job</th>
+              <th>Status</th>
+              <th>Started</th>
+              <th>Duration</th>
+              <th>Pieces</th>
+              <th>Source</th>
+              <th>Reason / Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of sessions(); track s.id) {
+            <tr>
+              <td><strong>{{ s.user_name }}</strong><span class="cnc-subtext">{{ s.user_email }}</span></td>
+              <td><strong>{{ s.machine_code }}</strong><span class="cnc-subtext">{{ s.machine_type }}</span></td>
+              <td><strong>{{ s.job_code }}</strong><span class="cnc-subtext">{{ s.job_title }}</span></td>
+              <td>
+                <span class="cnc-pill" [class.cnc-pill--running]="s.status === 'running'" [class.cnc-pill--idle]="s.status === 'stopped'">
+                  @if (s.status === 'running') { <span class="cnc-live-dot"></span> }
+                  {{ s.status | titlecase }}
+                </span>
+              </td>
+              <td>{{ s.started_at | date:'short' }}</td>
+              <td class="cnc-mono">{{ formatElapsed(s) }}</td>
+              <td class="cnc-mono">{{ s.pieces_completed }} pcs</td>
+              <td><span class="cnc-chip">{{ s.source === 'mobile' ? 'Mobile App' : 'Web' }}</span></td>
+              <td>{{ s.stop_reason || s.notes || '—' }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+    } @else {
+      @if (breaks().length === 0) {
+      <div class="cnc-empty">
+        <app-icon name="clock" [size]="32"></app-icon>
+        <p>No breaks recorded for this filter.</p>
+      </div>
+      } @else {
+      <div class="cnc-table-wrap">
+        <table class="cnc-table">
+          <thead>
+            <tr>
+              <th>Operator</th>
+              <th>Machine</th>
+              <th>Job</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Started</th>
+              <th>Ended</th>
+              <th>Duration</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of breaks(); track b.id) {
+            <tr>
+              <td><strong>{{ b.user_name }}</strong><span class="cnc-subtext">{{ b.user_email }}</span></td>
+              <td><strong>{{ b.machine_code }}</strong><span class="cnc-subtext">{{ b.machine_type }}</span></td>
+              <td><strong>{{ b.job_code }}</strong><span class="cnc-subtext">{{ b.job_title }}</span></td>
+              <td><span class="cnc-pill cnc-pill--paused">{{ b.reason }}</span></td>
+              <td>
+                <span class="cnc-pill" [class.cnc-pill--paused]="b.status === 'active'" [class.cnc-pill--idle]="b.status === 'ended'">
+                  {{ b.status === 'active' ? 'On Break' : 'Resumed' }}
+                </span>
+              </td>
+              <td>{{ b.started_at | date:'short' }}</td>
+              <td>{{ b.ended_at ? (b.ended_at | date:'short') : '—' }}</td>
+              <td class="cnc-mono">{{ formatBreakElapsed(b) }}</td>
+              <td>{{ b.notes || '—' }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+    }
+  </section>
+</div>
+

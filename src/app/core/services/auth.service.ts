@@ -796,12 +796,12 @@ export class AuthService {
   });
 
   /**
-   * Landing URL: client -> /operation.
+   * Landing URL: client -> /cnc/dashboard.
    * Admin -> first sidebar item whose admin_manage_* permission is true.
    */
   getRedirectUrl(userType?: string): string {
     const type = (userType ?? this.currentUserSignal()?.type ?? '').toLowerCase().trim();
-    if (type === 'client') return '/operation';
+    if (type === 'client') return '/cnc/dashboard';
 
     const adminRoutes: { path: string; permission: string }[] = [
       { path: '/subscriptions', permission: 'admin_manage_subscription' },
@@ -844,23 +844,53 @@ export class AuthService {
 
   private async performBrowserLogin(email: string, password: string | null, turnstileToken: string): Promise<{ user: User; requires2fa: boolean; userId?: number; userType?: string; twoFaEnabled?: boolean; message?: string }> {
     if (!password) throw new Error('Enter your password.');
-    const response = await firstValueFrom(this.http.post<{ login_token?: string; challenge?: string; user_id?: number }>(
+    const response = await firstValueFrom(this.http.post<{
+      login_token?: string;
+      challenge?: string;
+      user_id?: number;
+      user_type?: string;
+      role_name?: string;
+      industry_id?: number | null;
+      name?: string;
+      email?: string;
+    }>(
       `${environment.endpointUrl}browser-auth/login`,
       { email, password, turnstile_token: environment.turnstileSiteKey ? turnstileToken : '' },
     ));
+    const userType = (response.user_type || 'admin').toLowerCase().trim() === 'client' ? 'client' : 'admin';
+    const roleName = response.role_name?.trim() || (userType === 'admin' ? 'Admin' : 'User');
+    const industryId = response.industry_id != null && Number(response.industry_id) > 0 ? Number(response.industry_id) : null;
     this.pendingBrowserEmail = email;
-    const user: User = { id: response.user_id ? String(response.user_id) : '', name: email, email, role: 'Admin', type: 'admin', stationName: '', industryId: null, authorizeToken: response.login_token || '' };
+    const user: User = {
+      id: response.user_id ? String(response.user_id) : '',
+      name: response.name?.trim() || email,
+      email: response.email?.trim() || email,
+      role: roleName,
+      type: userType,
+      stationName: '',
+      industryId,
+      authorizeToken: response.login_token || '',
+    };
     if (response.login_token) {
       this.browserChallenge = null;
       this.persistAuthToken(response.login_token);
+      if (industryId !== null) {
+        this.setIndustryId(industryId);
+      } else {
+        this.setIndustryId(null);
+      }
       this.persistUser(user);
       await firstValueFrom(this.refreshAccessRights());
       await firstValueFrom(this.fetchMyProfile());
-      return { user: this.currentUserSignal() ?? user, requires2fa: false, userType: 'admin' };
+      const latest = this.currentUserSignal();
+      if (latest?.accessRights?.industry_id && Number(latest.accessRights.industry_id) > 0) {
+        this.setIndustryId(Number(latest.accessRights.industry_id));
+      }
+      return { user: this.currentUserSignal() ?? user, requires2fa: false, userType };
     }
     if (!response.challenge || !response.user_id) throw new Error('Sign-in response was incomplete.');
     this.browserChallenge = response.challenge;
-    return { user, requires2fa: true, userId: response.user_id, userType: 'admin', twoFaEnabled: true };
+    return { user, requires2fa: true, userId: response.user_id, userType, twoFaEnabled: true };
   }
 
   readonly pendingResetToken = signal<string | null>(null);
@@ -1167,6 +1197,11 @@ export class AuthService {
 
   getStoredIndustryId(): number | null {
     return this.industryIdSignal() ?? this.readStoredIndustryId();
+  }
+
+  getAuthToken(): string | null {
+    const stored = localStorage.getItem(AUTH_TOKEN_KEY)?.trim();
+    return stored || this.currentUserSignal()?.authorizeToken?.trim() || null;
   }
 
   setIndustryId(industryId: number | null): void {

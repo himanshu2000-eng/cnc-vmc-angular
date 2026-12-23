@@ -18,7 +18,7 @@
         <button type="button" class="nav-link nav-link-parent" [class.nav-link-expanded]="isExpanded(navItem.path)"
           [class.has-active-child]="isChildActive(navItem)" [class.nav-link-active]="isCollapsedParentActive(navItem)"
           [attr.aria-expanded]="isExpanded(navItem.path)" (click)="toggleExpand(navItem.path)">
-          <img class="nav-link-icon" [src]="getIconPath(navItem.icon)" [alt]="navItem.name">
+          <app-icon class="nav-link-icon" [name]="getIconName(navItem.icon)" [size]="18"></app-icon>
           <span class="nav-link-text">{{ navItem.name }}</span>
           <app-icon class="nav-link-chevron" name="chevron-down" [size]="16"></app-icon>
         </button>
@@ -31,7 +31,7 @@
             [class.has-active-child]="isChildActive(childNavItem)"
             [attr.aria-expanded]="isExpanded(childNavItem.path)"
             (click)="toggleExpand(childNavItem.path)">
-            <img class="nav-link-icon" [src]="getIconPath(childNavItem.icon)" [alt]="childNavItem.name">
+            <app-icon class="nav-link-icon" [name]="getIconName(childNavItem.icon)" [size]="17"></app-icon>
             <span class="nav-link-text">{{ childNavItem.name }}</span>
             <app-icon class="nav-link-chevron" name="chevron-down" [size]="16"></app-icon>
           </button>
@@ -40,7 +40,7 @@
             @for (grandchildNavItem of childNavItem.children; track grandchildNavItem.path) {
             <a class="nav-link nav-link-child nav-link-grandchild" [routerLink]="grandchildNavItem.path"
               routerLinkActive="nav-link-active">
-              <img class="nav-link-icon" [src]="getIconPath(grandchildNavItem.icon)" [alt]="grandchildNavItem.name">
+              <app-icon class="nav-link-icon" [name]="getIconName(grandchildNavItem.icon)" [size]="16"></app-icon>
               <span class="nav-link-text">{{ grandchildNavItem.name }}</span>
             </a>
             }
@@ -48,7 +48,7 @@
           }
           } @else {
           <a class="nav-link nav-link-child" [routerLink]="childNavItem.path" routerLinkActive="nav-link-active">
-            <img class="nav-link-icon" [src]="getIconPath(childNavItem.icon)" [alt]="childNavItem.name">
+            <app-icon class="nav-link-icon" [name]="getIconName(childNavItem.icon)" [size]="17"></app-icon>
             <span class="nav-link-text">{{ childNavItem.name }}</span>
           </a>
           }
@@ -57,7 +57,7 @@
         }
         } @else {
         <a class="nav-link" [routerLink]="navItem.path" routerLinkActive="nav-link-active">
-          <img class="nav-link-icon" [src]="getIconPath(navItem.icon)" [alt]="navItem.name">
+          <app-icon class="nav-link-icon" [name]="getIconName(navItem.icon)" [size]="18"></app-icon>
           <span class="nav-link-text">{{ navItem.name }}</span>
         </a>
         }
