@@ -39,6 +39,13 @@ export class CncMachinesComponent implements OnInit {
 
   readonly isManager = computed(() => this.me()?.is_manager ?? false);
 
+  hasPerm(key: string): boolean {
+    const profile = this.me();
+    if (!profile) return false;
+    if (profile.is_admin) return true;
+    return profile.effective_permissions?.includes(key) ?? false;
+  }
+
   ngOnInit(): void {
     this.reload();
     this.topbar.industryChanged$

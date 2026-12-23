@@ -37,6 +37,22 @@ export class CncDashboardComponent implements OnInit, OnDestroy {
   readonly liveState = this.api.connectionState;
   readonly isManager = computed(() => this.me()?.is_manager ?? false);
 
+  hasPerm(key: string): boolean {
+    const profile = this.me();
+    if (!profile) return false;
+    if (profile.is_admin) return true;
+    return profile.effective_permissions?.includes(key) ?? false;
+  }
+
+  canStopSession(session: CncWorkSession): boolean {
+    const profile = this.me();
+    if (!profile) return false;
+    if (session.user_id === profile.user_id) {
+      return this.hasPerm('cnc.session.stop_own') || this.hasPerm('cnc.session.force_stop');
+    }
+    return this.hasPerm('cnc.session.force_stop');
+  }
+
   readonly outputPercent = computed(() => {
     const k = this.dashboard()?.kpis;
     if (!k || k.target_pieces <= 0) return 0;

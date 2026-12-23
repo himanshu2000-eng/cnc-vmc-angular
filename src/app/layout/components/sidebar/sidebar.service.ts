@@ -220,6 +220,12 @@ export class SidebarService {
           permissions: ['client_view_roles', 'client_manage_roles'],
         },
         {
+          name: 'Permissions',
+          path: '/client-roles/permissions',
+          icon: 'lock',
+          permissions: ['client_manage_roles'],
+        },
+        {
           name: 'Users',
           path: '/client-users',
           icon: 'users',

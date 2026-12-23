@@ -1,0 +1,208 @@
+<div class="main-section pm-page">
+  <header class="header pm-header">
+    <div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="page-header-icon" aria-hidden="true">
+          <app-icon name="shield-check" [size]="22"></app-icon>
+        </span>
+        <h2 class="font-display mb-0">Permission Matrix</h2>
+      </div>
+      <p class="pm-subtitle">
+        Configure database-driven CNC/VMC permissions per role. Changes are audited and invalidate cache immediately.
+      </p>
+    </div>
+
+    <div class="pm-actions">
+      <button type="button" class="pm-btn pm-btn--ghost" (click)="toggleAudit()">
+        <app-icon name="history" [size]="16"></app-icon>
+        {{ showAudit() ? 'Hide Audit' : 'Audit Log' }}
+      </button>
+      <button type="button" class="pm-btn pm-btn--ghost" (click)="showNewRoleModal.set(true)">
+        <app-icon name="plus" [size]="16"></app-icon>
+        Custom Role
+      </button>
+      @if (hasUnsavedChanges()) {
+      <button type="button" class="pm-btn pm-btn--ghost" (click)="resetDraft()" [disabled]="saving()">
+        Reset
+      </button>
+      <button type="button" class="pm-btn pm-btn--primary" (click)="saveChanges()" [disabled]="saving()">
+        <app-icon name="save" [size]="16"></app-icon>
+        {{ saving() ? 'Saving…' : 'Save (' + dirtyKeys().length + ')' }}
+      </button>
+      }
+    </div>
+  </header>
+
+  @if (error()) {
+  <div class="pm-alert">{{ error() }}</div>
+  }
+
+  @if (hasUnsavedChanges()) {
+  <div class="pm-unsaved" role="status">
+    <span>You have <strong>{{ dirtyKeys().length }}</strong> unsaved permission change(s) for <strong>{{ selectedRoleName() }}</strong>.</span>
+  </div>
+  }
+
+  @if (loadingRoles()) {
+  <app-loader [centered]="true"></app-loader>
+  } @else {
+  <div class="pm-layout">
+    <!-- Role Selector Sidebar -->
+    <aside class="pm-roles" aria-label="Roles">
+      <h3 class="pm-roles__title">Roles ({{ roles().length }})</h3>
+      @for (role of roles(); track role.id) {
+      <button
+        type="button"
+        class="pm-role-item"
+        [class.is-active]="selectedRoleId() === role.id"
+        (click)="selectRole(role.id)">
+        <div>
+          <strong>{{ role.name }}</strong>
+          <span class="pm-meta">{{ role.is_system_role ? 'Default role' : 'Custom role' }} · {{ role.user_count }} user(s)</span>
+        </div>
+        <span class="pm-count">{{ role.granted_count }}</span>
+      </button>
+      }
+    </aside>
+
+    <!-- Matrix Content -->
+    <section class="pm-matrix">
+      <div class="pm-toolbar">
+        <div>
+          <h3 class="mb-0">{{ selectedRoleName() || 'Select a role' }}</h3>
+          <span class="pm-meta">Toggle permissions below and save to apply immediately.</span>
+        </div>
+        <input
+          type="search"
+          class="pm-search"
+          placeholder="Search permissions…"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)" />
+      </div>
+
+      @if (loadingMatrix()) {
+      <app-loader [centered]="true"></app-loader>
+      } @else {
+        @for (group of groups(); track group.module) {
+        <div class="pm-group" [class.is-reserved]="group.isReserved">
+          <div class="pm-group__head">
+            <div>
+              <strong>{{ group.label }}</strong>
+              <span class="pm-meta ms-2">{{ group.selectedCount }} / {{ group.items.length }} enabled</span>
+            </div>
+            @if (!group.isReserved) {
+            <label class="pm-select-all">
+              <input
+                type="checkbox"
+                [checked]="group.allSelected"
+                (change)="toggleGroupAll(group, $any($event.target).checked)" />
+              <span>Select all</span>
+            </label>
+            } @else {
+            <span class="pm-badge">Future Namespace</span>
+            }
+          </div>
+
+          <div class="pm-table-wrap">
+            <table class="pm-table">
+              <thead>
+                <tr>
+                  <th style="width: 56px;">Allow</th>
+                  <th>Permission Key</th>
+                  <th>Resource</th>
+                  <th>Action</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of group.items; track item.permission_key) {
+                <tr [class.is-dirty]="dirtyKeys().includes(item.permission_key)">
+                  <td>
+                    <input
+                      type="checkbox"
+                      [checked]="isChecked(item.permission_key)"
+                      [disabled]="item.is_reserved"
+                      [attr.aria-label]="item.permission_key"
+                      (change)="togglePermission(item, $any($event.target).checked)" />
+                  </td>
+                  <td><code>{{ item.permission_key }}</code></td>
+                  <td>{{ item.resource | titlecase }}</td>
+                  <td><span class="pm-badge">{{ item.action }}</span></td>
+                  <td class="pm-desc">{{ item.description }}</td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+        }
+      }
+    </section>
+  </div>
+  }
+
+  @if (showAudit()) {
+  <section class="pm-audit">
+    <div class="pm-toolbar">
+      <h3 class="mb-0">Permission Change Audit Trail</h3>
+      <button type="button" class="pm-btn pm-btn--ghost pm-btn--sm" (click)="loadAuditLogs()">Refresh</button>
+    </div>
+    @if (loadingAudit()) {
+    <app-loader [centered]="true"></app-loader>
+    } @else if (auditEntries().length === 0) {
+    <p class="pm-meta mb-0">No permission changes recorded yet.</p>
+    } @else {
+    <div class="pm-table-wrap">
+      <table class="pm-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Actor</th>
+            <th>Target</th>
+            <th>Permission</th>
+            <th>Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of auditEntries(); track entry.id) {
+          <tr>
+            <td>{{ entry.created_at | date:'short' }}</td>
+            <td><strong>{{ entry.actor_name || 'System' }}</strong><span class="pm-meta d-block">{{ entry.actor_email }}</span></td>
+            <td>{{ entry.record_label || entry.model_name }}</td>
+            <td><code>{{ entry.changed_fields.permission_key }}</code></td>
+            <td>
+              <span class="pm-badge">{{ entry.changed_fields.previous_value === null ? 'none' : (entry.changed_fields.previous_value ? 'allow' : 'deny') }}</span>
+              →
+              <span class="pm-badge pm-badge--new">{{ entry.changed_fields.new_value === null ? 'cleared' : (entry.changed_fields.new_value ? 'allow' : 'deny') }}</span>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+  }
+</div>
+
+@if (showNewRoleModal()) {
+<div class="pm-modal-backdrop" (click)="showNewRoleModal.set(false)">
+  <div class="pm-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <h3>Create Custom Industry Role</h3>
+    <p class="pm-meta">Creates a role scoped strictly to the active industry.</p>
+    <input
+      type="text"
+      class="pm-search w-100 mt-2"
+      placeholder="e.g. Shift Lead, Night Supervisor"
+      [ngModel]="newRoleName()"
+      (ngModelChange)="newRoleName.set($event)" />
+    <div class="pm-modal__actions">
+      <button type="button" class="pm-btn pm-btn--ghost" (click)="showNewRoleModal.set(false)">Cancel</button>
+      <button type="button" class="pm-btn pm-btn--primary" [disabled]="creatingRole() || newRoleName().trim().length < 2" (click)="createRole()">
+        {{ creatingRole() ? 'Creating…' : 'Create Role' }}
+      </button>
+    </div>
+  </div>
+</div>
+}
+

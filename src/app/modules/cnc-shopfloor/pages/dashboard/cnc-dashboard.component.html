@@ -174,7 +174,7 @@
 
             <div class="cnc-session-tile__foot">
               <span class="cnc-chip">{{ session.source === 'mobile' ? 'Mobile App' : 'Web' }}</span>
-              @if (isManager() || session.user_id === me()?.user_id) {
+              @if (canStopSession(session)) {
               <button type="button" class="cnc-btn cnc-btn--danger cnc-btn--sm" (click)="openStopModal(session)">
                 Stop
               </button>

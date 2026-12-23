@@ -110,12 +110,28 @@ export interface CncMe {
   industry_id: number;
   industry_name: string;
   branch_id: number | null;
+  allowed_branch_ids?: number[] | null;
   is_admin: boolean;
   is_manager: boolean;
+  effective_permissions?: string[];
   assigned_machine_count: number;
   pending_job_count: number;
   active_session: CncWorkSession | null;
   break_reasons?: string[];
+}
+
+export interface MyEffectivePermissions {
+  user_id: number;
+  user_name: string;
+  user_type: 'admin' | 'client';
+  role_id: number | null;
+  role_name: string;
+  industry_id: number;
+  industry_name: string;
+  branch_id: number | null;
+  allowed_branch_ids: number[] | null;
+  is_admin: boolean;
+  effective_permissions: string[];
 }
 
 export interface CncMachine {

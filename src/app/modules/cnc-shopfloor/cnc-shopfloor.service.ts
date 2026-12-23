@@ -18,6 +18,7 @@ import {
   JobStatus,
   LiveConnectionState,
   MachineType,
+  MyEffectivePermissions,
 } from './cnc-shopfloor.model';
 
 @Injectable({ providedIn: 'root' })
@@ -38,6 +39,10 @@ export class CncShopfloorService {
 
   getMe(): Observable<ApiResponse<CncMe>> {
     return this.http.get<ApiResponse<CncMe>>(`${this.baseUrl}/me`);
+  }
+
+  getMyPermissions(): Observable<ApiResponse<MyEffectivePermissions>> {
+    return this.http.get<ApiResponse<MyEffectivePermissions>>(`${environment.endpointUrl}rbac/my-permissions`);
   }
 
   getOperators(): Observable<ApiResponse<CncOperator[]>> {

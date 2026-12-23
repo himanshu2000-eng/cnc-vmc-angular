@@ -21,6 +21,10 @@
         (clearClick)="onSearchClear()"
       />
       @if (canManageRoles()) {
+        <a routerLink="/client-roles/permissions" class="create-btn" aria-label="Manage permission matrix">
+          <app-icon name="lock" [size]="17"></app-icon>
+          <span>Permissions</span>
+        </a>
         <button type="button" class="create-btn" (click)="openCreateRole()" aria-label="Add role">
           <app-icon name="plus" [size]="18"></app-icon>
           <span>Add Role</span>
