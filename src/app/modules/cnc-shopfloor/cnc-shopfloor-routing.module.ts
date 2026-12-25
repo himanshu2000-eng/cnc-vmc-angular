@@ -5,6 +5,7 @@ import { CncDashboardComponent } from './pages/dashboard/cnc-dashboard.component
 import { CncMachinesComponent } from './pages/machines/cnc-machines.component';
 import { CncJobsComponent } from './pages/jobs/cnc-jobs.component';
 import { CncSessionsComponent } from './pages/sessions/cnc-sessions.component';
+import { ManufacturingHubComponent } from './pages/manufacturing/manufacturing-hub.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -12,6 +13,7 @@ const routes: Routes = [
   { path: 'machines', component: CncMachinesComponent, canActivate: [rbacPermissionGuard], data: { permission: 'cnc.machine.view' } },
   { path: 'jobs', component: CncJobsComponent, canActivate: [rbacPermissionGuard], data: { permission: 'cnc.job.view' } },
   { path: 'sessions', component: CncSessionsComponent, canActivate: [rbacPermissionGuard], data: { permission: 'cnc.session.view' } },
+  { path: 'manufacturing', component: ManufacturingHubComponent, canActivate: [rbacPermissionGuard], data: { permission: 'manufacturing.job_type.view' } },
 ];
 
 @NgModule({

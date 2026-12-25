@@ -5,6 +5,7 @@ import { CncDashboardComponent } from './pages/dashboard/cnc-dashboard.component
 import { CncMachinesComponent } from './pages/machines/cnc-machines.component';
 import { CncJobsComponent } from './pages/jobs/cnc-jobs.component';
 import { CncSessionsComponent } from './pages/sessions/cnc-sessions.component';
+import { ManufacturingHubComponent } from './pages/manufacturing/manufacturing-hub.component';
 
 @NgModule({
   declarations: [
@@ -12,6 +13,7 @@ import { CncSessionsComponent } from './pages/sessions/cnc-sessions.component';
     CncMachinesComponent,
     CncJobsComponent,
     CncSessionsComponent,
+    ManufacturingHubComponent,
   ],
   imports: [
     SharedModule,

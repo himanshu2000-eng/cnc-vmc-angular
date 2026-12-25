@@ -1,0 +1,395 @@
+<div class="mfg-hub">
+  <header class="mfg-header">
+    <div>
+      <h1>Configurable Manufacturing & Routing</h1>
+      <p>Manage Job Types, versioned Routing DAGs, BOMs, material ownership, inspections, and return challans.</p>
+    </div>
+    <button type="button" class="btn-outline" (click)="refreshAll()" [disabled]="loading">
+      {{ loading ? 'Refreshing...' : 'Refresh' }}
+    </button>
+  </header>
+
+  <div *ngIf="toast" class="banner banner-ok">{{ toast }}</div>
+  <div *ngIf="error" class="banner banner-err">{{ error }}</div>
+
+  <nav class="tab-bar" role="tablist">
+    <button type="button" [class.active]="activeTab === 'overview'" (click)="setTab('overview')">Overview</button>
+    <button type="button" [class.active]="activeTab === 'job-types'" (click)="setTab('job-types')">Job Types</button>
+    <button type="button" [class.active]="activeTab === 'routings'" (click)="setTab('routings')">Routing Templates</button>
+    <button type="button" [class.active]="activeTab === 'boms'" (click)="setTab('boms')">BOMs</button>
+    <button type="button" [class.active]="activeTab === 'create-job'" (click)="setTab('create-job')">New Routed Job</button>
+    <button type="button" [class.active]="activeTab === 'inspector'" (click)="setTab('inspector')">Job Inspector & DAG</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <section *ngIf="activeTab === 'overview'" class="panel">
+    <div class="kpi-grid" *ngIf="summary">
+      <div class="kpi-card"><span>Total Operations</span><strong>{{ summary.total_operations }}</strong></div>
+      <div class="kpi-card accent-blue"><span>Running</span><strong>{{ summary.running_operations }}</strong></div>
+      <div class="kpi-card accent-orange"><span>Ready</span><strong>{{ summary.ready_operations }}</strong></div>
+      <div class="kpi-card accent-green"><span>Completed</span><strong>{{ summary.completed_operations }}</strong></div>
+      <div class="kpi-card"><span>On Hold</span><strong>{{ summary.on_hold_operations }}</strong></div>
+      <div class="kpi-card"><span>Pending Inspections</span><strong>{{ summary.pending_inspections }}</strong></div>
+      <div class="kpi-card"><span>Total WIP Qty</span><strong>{{ summary.total_wip_qty }}</strong></div>
+      <div class="kpi-card accent-orange"><span>Customer Material Pending</span><strong>{{ summary.customer_material_outstanding }}</strong></div>
+    </div>
+
+    <h3>Jobs by Type</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>Job Type Code</th><th>Count</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of summary?.jobs_by_type">
+          <td><code>{{ row.job_type_code }}</code></td>
+          <td>{{ row.count }}</td>
+        </tr>
+        <tr *ngIf="!summary?.jobs_by_type?.length">
+          <td colspan="2" class="muted">No manufacturing jobs recorded yet.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- JOB TYPES -->
+  <section *ngIf="activeTab === 'job-types'" class="panel">
+    <h3>Configured Job Types</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th><th>Code</th><th>Ownership</th><th>Flags</th><th>Delivery / Billing</th><th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let jt of jobTypes">
+          <td><strong>{{ jt.name }}</strong><div class="muted small">{{ jt.description }}</div></td>
+          <td><code>{{ jt.code }}</code></td>
+          <td><span class="chip">{{ jt.material_ownership_policy }}</span></td>
+          <td class="chips-cell">
+            <span class="chip" *ngIf="jt.requires_customer_inward">Inward</span>
+            <span class="chip" *ngIf="jt.requires_bom">BOM</span>
+            <span class="chip" *ngIf="jt.requires_routing">Routing</span>
+            <span class="chip" *ngIf="jt.requires_quality_inspection">QI</span>
+            <span class="chip" *ngIf="jt.assembly_enabled">Assembly</span>
+            <span class="chip" *ngIf="jt.partial_transfer_enabled">Partial</span>
+            <span class="chip" *ngIf="jt.finished_goods_enabled">FG</span>
+          </td>
+          <td class="small">{{ jt.delivery_mode }} / {{ jt.billing_mode }}</td>
+          <td><span class="chip" [class.chip-ok]="jt.is_active">{{ jt.is_active ? 'Active' : 'Inactive' }}</span></td>
+          <td>
+            <button *ngIf="!jt.is_system" type="button" class="btn-sm" (click)="toggleJobTypeActive(jt)">
+              {{ jt.is_active ? 'Disable' : 'Enable' }}
+            </button>
+            <span *ngIf="jt.is_system" class="muted small">Default</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="sub-card">
+      <h4>Create Custom Job Type</h4>
+      <div class="form-grid">
+        <label>Code <input [(ngModel)]="newJobType.code" placeholder="precision_job_work" /></label>
+        <label>Name <input [(ngModel)]="newJobType.name" placeholder="Precision Job Work" /></label>
+        <label>Ownership
+          <select [(ngModel)]="newJobType.material_ownership_policy">
+            <option value="customer_owned">Customer Owned</option>
+            <option value="company_owned">Company Owned</option>
+            <option value="mixed">Mixed Ownership</option>
+          </select>
+        </label>
+        <label>Delivery Mode <input [(ngModel)]="newJobType.delivery_mode" /></label>
+        <label>Billing Mode <input [(ngModel)]="newJobType.billing_mode" /></label>
+        <label>Description <input [(ngModel)]="newJobType.description" placeholder="Workflow summary" /></label>
+      </div>
+      <div class="check-row">
+        <label><input type="checkbox" [(ngModel)]="newJobType.requires_customer_inward" /> Customer Inward</label>
+        <label><input type="checkbox" [(ngModel)]="newJobType.requires_bom" /> Requires BOM</label>
+        <label><input type="checkbox" [(ngModel)]="newJobType.requires_routing" /> Requires Routing</label>
+        <label><input type="checkbox" [(ngModel)]="newJobType.requires_quality_inspection" /> Quality Inspection</label>
+        <label><input type="checkbox" [(ngModel)]="newJobType.assembly_enabled" /> Assembly</label>
+        <label><input type="checkbox" [(ngModel)]="newJobType.partial_transfer_enabled" /> Partial Transfer</label>
+        <label><input type="checkbox" [(ngModel)]="newJobType.finished_goods_enabled" /> Finished Goods</label>
+      </div>
+      <button type="button" class="btn-primary" (click)="saveJobType()">Create Job Type</button>
+    </div>
+  </section>
+
+  <!-- ROUTING TEMPLATES -->
+  <section *ngIf="activeTab === 'routings'" class="panel">
+    <h3>Versioned Routing Templates</h3>
+    <div class="card-list">
+      <div class="sub-card" *ngFor="let r of routings">
+        <div class="card-head">
+          <strong>{{ r.name }} (<code>{{ r.code }}</code>)</strong>
+          <span class="chip chip-ok">v{{ r.current_version }}</span>
+        </div>
+        <p class="muted small">{{ r.description }}</p>
+        <div class="op-strip">
+          <span class="chip" *ngFor="let op of r.operations">
+            {{ op.operation_code }}: {{ op.operation_name }} ({{ op.transfer_mode }})
+          </span>
+        </div>
+        <div class="small muted" *ngIf="r.dependencies.length">
+          Edges:
+          <span *ngFor="let d of r.dependencies; let last = last">
+            {{ d.predecessor_code }} → {{ d.successor_code }} (x{{ d.required_ratio }}){{ last ? '' : ' · ' }}
+          </span>
+        </div>
+      </div>
+      <p *ngIf="!routings.length" class="muted">No routing templates yet. Create your first template below.</p>
+    </div>
+
+    <div class="sub-card">
+      <h4>Create Routing Template (DAG)</h4>
+      <div class="form-grid">
+        <label>Code <input [(ngModel)]="newRouting.code" placeholder="RT-FULL-ASM" /></label>
+        <label>Name <input [(ngModel)]="newRouting.name" placeholder="Full Manufacturing + VMC Parallel" /></label>
+        <label>Description <input [(ngModel)]="newRouting.description" placeholder="Optional notes" /></label>
+      </div>
+      <h5>Operations</h5>
+      <div class="inline-row" *ngFor="let op of newRoutingOps; let i = index">
+        <input [(ngModel)]="op.operation_code" placeholder="OP10" style="width:90px" />
+        <input [(ngModel)]="op.operation_name" placeholder="Operation Name" />
+        <input type="number" [(ngModel)]="op.sequence_order" style="width:80px" />
+        <select [(ngModel)]="op.transfer_mode" style="width:100px">
+          <option value="partial">Partial</option>
+          <option value="batch">Batch</option>
+        </select>
+        <label class="chk-inline"><input type="checkbox" [(ngModel)]="op.is_assembly" /> Asm</label>
+        <label class="chk-inline"><input type="checkbox" [(ngModel)]="op.requires_inspection" /> QI</label>
+        <button type="button" class="btn-sm" (click)="removeRoutingOp(i)">Remove</button>
+      </div>
+      <button type="button" class="btn-outline" (click)="addRoutingOp()">+ Add Operation</button>
+
+      <h5>Dependencies (Predecessor → Successor)</h5>
+      <div class="inline-row" *ngFor="let dep of newRoutingDeps; let i = index">
+        <input [(ngModel)]="dep.predecessor_code" placeholder="OP10" style="width:120px" />
+        <span>→</span>
+        <input [(ngModel)]="dep.successor_code" placeholder="OP20" style="width:120px" />
+        <label class="chk-inline">Ratio <input type="number" [(ngModel)]="dep.required_ratio" min="0.1" step="0.5" style="width:70px" /></label>
+        <button type="button" class="btn-sm" (click)="removeRoutingDep(i)">Remove</button>
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn-outline" (click)="addRoutingDep()">+ Add Edge</button>
+        <button type="button" class="btn-outline" (click)="validateNewDag()">Validate DAG</button>
+        <button type="button" class="btn-primary" (click)="saveRouting()">Save Template</button>
+      </div>
+      <p *ngIf="dagStatusMsg" class="small" style="margin-top:8px"><strong>{{ dagStatusMsg }}</strong></p>
+    </div>
+  </section>
+
+  <!-- BOMS -->
+  <section *ngIf="activeTab === 'boms'" class="panel">
+    <h3>Bills of Materials (BOM)</h3>
+    <div class="sub-card" *ngFor="let b of boms">
+      <div class="card-head">
+        <strong>{{ b.name }} (<code>{{ b.code }}</code>)</strong>
+        <span class="chip chip-ok">v{{ b.version }}</span>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Code</th><th>Component</th><th>Qty/Unit</th><th>UoM</th><th>Ownership</th><th>Scrap %</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let l of b.lines">
+            <td><code>{{ l.component_code || '-' }}</code></td>
+            <td>{{ l.component_name }}</td>
+            <td>{{ l.qty_per_unit }}</td>
+            <td>{{ l.uom }}</td>
+            <td><span class="chip">{{ l.ownership_rule }}</span></td>
+            <td>{{ l.scrap_allowance_pct }}%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-card">
+      <h4>Create BOM</h4>
+      <div class="form-grid">
+        <label>Code <input [(ngModel)]="newBom.code" placeholder="BOM-ASM-01" /></label>
+        <label>Name <input [(ngModel)]="newBom.name" placeholder="Mechanical Assembly" /></label>
+        <label>Version <input type="number" [(ngModel)]="newBom.version" min="1" /></label>
+        <label>Revision Notes <input [(ngModel)]="newBom.revision_notes" /></label>
+      </div>
+      <div class="inline-row" *ngFor="let l of newBomLines; let i = index">
+        <input [(ngModel)]="l.component_code" placeholder="Code" style="width:100px" />
+        <input [(ngModel)]="l.component_name" placeholder="Component Name" />
+        <input type="number" [(ngModel)]="l.qty_per_unit" min="0.01" step="0.5" style="width:80px" />
+        <input [(ngModel)]="l.uom" placeholder="pcs" style="width:70px" />
+        <select [(ngModel)]="l.ownership_rule" style="width:140px">
+          <option value="company_owned">Company Owned</option>
+          <option value="customer_owned">Customer Owned</option>
+          <option value="mixed">Mixed</option>
+        </select>
+        <button type="button" class="btn-sm" (click)="removeBomLine(i)">Remove</button>
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn-outline" (click)="addBomLine()">+ Add Component</button>
+        <button type="button" class="btn-primary" (click)="saveBom()">Save BOM</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CREATE ROUTED JOB -->
+  <section *ngIf="activeTab === 'create-job'" class="panel">
+    <h3>Create Configurable Manufacturing Job</h3>
+    <div class="form-grid">
+      <label>Job Title <input [(ngModel)]="newJobForm.title" placeholder="Customer Steel Cylinder Batch" /></label>
+      <label>Job Code (optional) <input [(ngModel)]="newJobForm.job_code" placeholder="Auto-generated if blank" /></label>
+      <label>Job Type
+        <select [(ngModel)]="newJobForm.job_type_id">
+          <option *ngFor="let jt of jobTypes" [ngValue]="jt.id">{{ jt.name }} ({{ jt.material_ownership_policy }})</option>
+        </select>
+      </label>
+      <label>Routing Template
+        <select [(ngModel)]="newJobForm.routing_template_id">
+          <option [ngValue]="null">None (Single Op)</option>
+          <option *ngFor="let r of routings" [ngValue]="r.id">{{ r.name }} (v{{ r.current_version }})</option>
+        </select>
+      </label>
+      <label>BOM
+        <select [(ngModel)]="newJobForm.bom_id">
+          <option [ngValue]="null">None</option>
+          <option *ngFor="let b of boms" [ngValue]="b.id">{{ b.name }} (v{{ b.version }})</option>
+        </select>
+      </label>
+      <label>Part Number <input [(ngModel)]="newJobForm.part_number" /></label>
+      <label>Drawing Number <input [(ngModel)]="newJobForm.drawing_number" /></label>
+      <label>Drawing Revision <input [(ngModel)]="newJobForm.drawing_revision" /></label>
+      <label>Target Qty <input type="number" [(ngModel)]="newJobForm.target_pieces" min="1" /></label>
+      <label>Expected Hours <input type="number" [(ngModel)]="newJobForm.expected_hours" min="0.5" /></label>
+      <label>Priority
+        <select [(ngModel)]="newJobForm.priority">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+      </label>
+    </div>
+    <button type="button" class="btn-primary" (click)="createRoutedJob()">Create & Inspect Job</button>
+  </section>
+
+  <!-- JOB INSPECTOR & DAG -->
+  <section *ngIf="activeTab === 'inspector'" class="panel">
+    <div class="inline-row" style="margin-bottom:16px">
+      <label style="flex:1">Select Job
+        <select [(ngModel)]="selectedJobId" (ngModelChange)="loadJobDetail($event)">
+          <option [ngValue]="null">-- Choose a job --</option>
+          <option *ngFor="let j of jobs" [ngValue]="j.id">{{ j.job_code }} — {{ j.title }} ({{ j.status }})</option>
+        </select>
+      </label>
+    </div>
+
+    <ng-container *ngIf="jobDetail as d">
+      <div class="sub-card">
+        <div class="card-head">
+          <div>
+            <h3>{{ d['job'].job_code }} — {{ d['job'].title }}</h3>
+            <div class="muted small">
+              Type: <strong>{{ d['job'].job_type_code || 'legacy' }}</strong> ·
+              Ownership: <strong>{{ d['job'].material_ownership }}</strong> ·
+              Lifecycle: <span class="chip chip-ok">{{ d['job'].lifecycle_status }}</span> ·
+              Target: {{ d['job'].target_pieces }} pcs · Completed: {{ d['job'].completed_pieces }} pcs
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn-sm" (click)="transitionSelectedJob('confirmed')">Confirm</button>
+            <button type="button" class="btn-sm" (click)="transitionSelectedJob('released')">Release</button>
+            <button type="button" class="btn-sm" (click)="transitionSelectedJob('on_hold')">Hold</button>
+            <button type="button" class="btn-sm" (click)="transitionSelectedJob('completed')">Complete</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SVG DAG Visualization -->
+      <div class="sub-card" *ngIf="inspectorDagNodes.length">
+        <h4>Operation Routing DAG</h4>
+        <div class="dag-legend">
+          <span class="chip" style="border-color:#cbd5e1">Pending</span>
+          <span class="chip" style="border-color:#ff8000;background:#fff7ed">Ready</span>
+          <span class="chip" style="border-color:#063bea;background:#eff6ff">Running</span>
+          <span class="chip" style="border-color:#ef4444;background:#fef2f2">Blocked</span>
+          <span class="chip" style="border-color:#10b981;background:#ecfdf5">Completed</span>
+        </div>
+        <div class="svg-wrap">
+          <svg [attr.width]="900" [attr.height]="inspectorDagNodes.length > 4 ? 240 : 120">
+            <g *ngFor="let e of inspectorDagEdges">
+              <line [attr.x1]="e.x1" [attr.y1]="e.y1" [attr.x2]="e.x2" [attr.y2]="e.y2" stroke="#64748b" stroke-width="2" />
+              <text [attr.x]="(e.x1 + e.x2) / 2" [attr.y]="(e.y1 + e.y2) / 2 - 6" font-size="10" fill="#475569" text-anchor="middle">{{ e.label }}</text>
+            </g>
+            <g *ngFor="let n of inspectorDagNodes">
+              <rect [attr.x]="n.x" [attr.y]="n.y" width="168" height="60" rx="8"
+                    [attr.fill]="nodeFill(n.status)" [attr.stroke]="nodeStroke(n.status)" stroke-width="2" />
+              <text [attr.x]="n.x + 10" [attr.y]="n.y + 20" font-size="11" font-weight="700" fill="#142332">{{ n.code }}: {{ n.label }}</text>
+              <text [attr.x]="n.x + 10" [attr.y]="n.y + 38" font-size="10" fill="#475569">{{ n.sublabel }}</text>
+              <text [attr.x]="n.x + 10" [attr.y]="n.y + 52" font-size="9" font-weight="600" [attr.fill]="nodeStroke(n.status)">{{ n.status.toUpperCase() }}</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Customer Material Balance + Movement -->
+      <div class="sub-card">
+        <h4>Material Ownership & Customer Inward Balance</h4>
+        <div class="kpi-grid small-kpis">
+          <div class="kpi-card"><span>Received</span><strong>{{ d['customer_material_balance'].received_qty }}</strong></div>
+          <div class="kpi-card"><span>Returned</span><strong>{{ d['customer_material_balance'].returned_qty }}</strong></div>
+          <div class="kpi-card"><span>Scrap / Loss</span><strong>{{ d['customer_material_balance'].scrap_loss_qty }}</strong></div>
+          <div class="kpi-card accent-orange"><span>Returnable Balance</span><strong>{{ d['customer_material_balance'].returnable_qty }}</strong></div>
+        </div>
+        <div class="form-grid" style="margin-top:10px">
+          <label>Material <input [(ngModel)]="materialForm.material_name" placeholder="Steel Cylinders" /></label>
+          <label>Ownership
+            <select [(ngModel)]="materialForm.ownership">
+              <option value="customer_owned">Customer Owned</option>
+              <option value="company_owned">Company Owned</option>
+            </select>
+          </label>
+          <label>Movement
+            <select [(ngModel)]="materialForm.movement_type">
+              <option value="customer_inward">Customer Inward</option>
+              <option value="company_issue">Company Issue</option>
+              <option value="scrap">Scrap / Loss</option>
+              <option value="customer_return">Customer Return</option>
+            </select>
+          </label>
+          <label>Qty <input type="number" [(ngModel)]="materialForm.quantity" min="0.1" /></label>
+          <label>Lot # <input [(ngModel)]="materialForm.lot_number" /></label>
+          <label>Ref Doc <input [(ngModel)]="materialForm.reference_doc" /></label>
+        </div>
+        <button type="button" class="btn-primary" (click)="submitMaterial()">Record Movement</button>
+      </div>
+
+      <!-- Quality Inspection & Delivery -->
+      <div class="two-col">
+        <div class="sub-card">
+          <h4>Record Quality Inspection</h4>
+          <div class="form-grid">
+            <label>Inspected <input type="number" [(ngModel)]="inspectionForm.inspected_qty" /></label>
+            <label>Accepted <input type="number" [(ngModel)]="inspectionForm.accepted_qty" /></label>
+            <label>Rework <input type="number" [(ngModel)]="inspectionForm.rework_qty" /></label>
+            <label>Scrap <input type="number" [(ngModel)]="inspectionForm.scrap_qty" /></label>
+            <label>Defect Reason <input [(ngModel)]="inspectionForm.defect_reason" /></label>
+          </div>
+          <button type="button" class="btn-primary" (click)="submitInspection()">Save Inspection</button>
+        </div>
+
+        <div class="sub-card">
+          <h4>Create Return Challan / Dispatch</h4>
+          <div class="form-grid">
+            <label>Type
+              <select [(ngModel)]="deliveryForm.delivery_type">
+                <option value="customer_return_challan">Customer Return Challan</option>
+                <option value="finished_goods_dispatch">Finished Goods Dispatch</option>
+              </select>
+            </label>
+            <label>Quantity <input type="number" [(ngModel)]="deliveryForm.quantity" /></label>
+            <label>Challan # <input [(ngModel)]="deliveryForm.challan_number" /></label>
+            <label>Service Amount <input type="number" [(ngModel)]="deliveryForm.service_amount" /></label>
+          </div>
+          <button type="button" class="btn-primary" (click)="submitDelivery()">Create Delivery</button>
+        </div>
+      </div>
+    </ng-container>
+  </section>
+</div>

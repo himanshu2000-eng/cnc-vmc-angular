@@ -209,6 +209,11 @@ export class SidebarService {
           icon: 'list',
         },
         {
+          name: 'Routing & BOM',
+          path: '/cnc/manufacturing',
+          icon: 'settings',
+        },
+        {
           name: 'Work Logs',
           path: '/cnc/sessions',
           icon: 'clock',
